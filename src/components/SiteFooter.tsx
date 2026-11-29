@@ -33,9 +33,6 @@ export function SiteFooter() {
         <div className="site-footer__contact">
           <span className="site-footer__col-label">get in touch</span>
           <a href="mailto:shapetakeraudio@gmail.com">shapetakeraudio@gmail.com</a>
-          <a href="https://paypal.me/jpanzarella8" target="_blank" rel="noopener noreferrer">
-            tip me
-          </a>
         </div>
       </div>
 
