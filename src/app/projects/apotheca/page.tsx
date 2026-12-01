@@ -84,6 +84,10 @@ export default async function ApothecaPage() {
                 read the announcement
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
+              <Link className="inline-link" href="/projects/apotheca/manual">
+                <BookOpen size={16} aria-hidden="true" />
+                try the interactive manual
+              </Link>
               <Link
                 className="inline-link"
                 href="https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md"
