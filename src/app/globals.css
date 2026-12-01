@@ -1644,6 +1644,25 @@ h3 {
   gap: 1rem;
 }
 
+/* The manuals page: one section per piece of software, the VCV Rack modules by type within theirs. */
+.manual-group {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+.manual-group__title {
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.manual-group__type {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
 .manual-index__item {
   display: flex;
   align-items: center;
@@ -1656,7 +1675,8 @@ h3 {
   box-shadow: var(--surface-shadow);
 }
 
-.manual-index__item h2 {
+.manual-index__item h2,
+.manual-index__item h3 {
   margin-top: 0.34rem;
   font-size: clamp(2rem, 4vw, 3.2rem);
 }
