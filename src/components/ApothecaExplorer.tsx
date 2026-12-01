@@ -22,6 +22,7 @@ export type ApothecaScreen = {
   id: string;
   title: string;
   tab: string;
+  kind?: string; // "drums" or "synth": a track's screens (PTRN and INST keep to the kind when a tab is clicked)
   about: string;
   still: string;
   width: number;
@@ -88,7 +89,9 @@ export function ApothecaExplorer() {
       const matching = data.screens.filter((s) => s.tab === tab);
       if (!matching.length) return null;
       const at = matching.findIndex((s) => s.id === screen.id);
-      return matching[(at + 1) % matching.length].id;
+      if (at >= 0) return matching[(at + 1) % matching.length].id; // the tab again: its other screen
+      // From another tab: the same track's kind where there is one (the drum grid's INST is the kit), else the first.
+      return (matching.find((s) => screen.kind && s.kind === screen.kind) ?? matching[0]).id;
     },
     [screen]
   );
