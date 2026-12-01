@@ -1,1764 +1,1719 @@
 {
- "generated": "by scripts/interactive-manual.sh in the apotheca repository; do not edit",
- "build": "1121",
- "tabs": [
-  "SONG",
-  "PTRN",
-  "INST",
-  "FX",
-  "MOD",
-  "PADS",
-  "SET"
- ],
- "screens": [
-  {
-   "id": "song",
-   "title": "SONG",
-   "tab": "SONG",
-   "about": "Where Apotheca starts. Scenes run down, tracks across: a song is its scenes played in turn, each as many times as its REPEATS box says.",
-   "still": "/apotheca/manual/song.png",
-   "width": 640,
-   "height": 480,
-   "hotspots": [
+  "generated": "by scripts/interactive-manual.sh in the apotheca repository; do not edit",
+  "build": "1121",
+  "tabs": [
+    "SONG",
+    "PTRN",
+    "INST",
+    "FX",
+    "MOD",
+    "PADS",
+    "SET"
+  ],
+  "screens": [
     {
-     "id": "song.cells",
-     "rect": [
-      72,
-      80,
-      335,
-      348
-     ],
-     "title": "CELLS",
-     "overview": "A cell is one track in one scene: its pattern, 1 to 8 bars. The dots and lines are its hits and notes.",
-     "buttons": [
-      {
-       "key": "A",
-       "does": "open it on PTRN"
-      },
-      {
-       "key": "HLD-A",
-       "does": "left / right: bars; up / down: transpose"
-      },
-      {
-       "key": "R1",
-       "does": "copy, then paste"
-      },
-      {
-       "key": "B",
-       "does": "empty"
-      },
-      {
-       "key": "HLD-B",
-       "does": "delete the track"
-      }
-     ],
-     "tip": "A paste spends the copy, so the next R1 copies again. SEL + B undoes it.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song",
-     "clip": {
-      "id": "manual-song-cells",
-      "mp4": "/apotheca/manual/clips/manual-song-cells.mp4",
-      "webm": "/apotheca/manual/clips/manual-song-cells.webm",
-      "poster": "/apotheca/manual/clips/manual-song-cells.png",
-      "seconds": 7.3
-     }
+      "id": "song",
+      "title": "SONG",
+      "tab": "SONG",
+      "about": "Where Apotheca starts. Scenes run down, tracks across: a song is its scenes played in turn, each as many times as its REPEATS box says.",
+      "still": "/apotheca/manual/song.png",
+      "width": 640,
+      "height": 480,
+      "hotspots": [
+        {
+          "id": "song.cells",
+          "rect": [
+            72,
+            80,
+            335,
+            348
+          ],
+          "title": "CELLS",
+          "overview": "A cell is one track in one scene: its pattern, 1 to 8 bars. The dots and lines are its hits and notes.",
+          "buttons": [
+            {
+              "key": "A",
+              "does": "open it on PTRN"
+            },
+            {
+              "key": "HLD-A",
+              "does": "left / right: bars; up / down: transpose"
+            },
+            {
+              "key": "R1",
+              "does": "copy, then paste"
+            },
+            {
+              "key": "B",
+              "does": "empty"
+            },
+            {
+              "key": "HLD-B",
+              "does": "delete the track"
+            }
+          ],
+          "tip": "A paste spends the copy, so the next R1 copies again. SEL + B undoes it.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song",
+          "clip": {
+            "id": "manual-song-cells",
+            "mp4": "/apotheca/manual/clips/manual-song-cells.mp4",
+            "poster": "/apotheca/manual/clips/manual-song-cells.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "hints",
+          "rect": [
+            0,
+            456,
+            640,
+            24
+          ],
+          "title": "THE HINT BAR",
+          "overview": "What the buttons do here, where the cursor is now. It changes as the cursor moves or a button is held.",
+          "buttons": [
+            {
+              "key": "A",
+              "does": "place, open, pick"
+            },
+            {
+              "key": "B",
+              "does": "delete, empty, go back"
+            },
+            {
+              "key": "X",
+              "does": "hear it"
+            }
+          ],
+          "tip": "Only what is particular to the spot is listed; the help card has the rest.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen"
+        },
+        {
+          "id": "song.heads",
+          "rect": [
+            72,
+            34,
+            335,
+            40
+          ],
+          "title": "TRACK HEADS",
+          "overview": "One head per track: its number and its instrument. Up from the top scene the cursor is on a head.",
+          "buttons": [
+            {
+              "key": "Y",
+              "does": "mute"
+            },
+            {
+              "key": "X",
+              "does": "solo"
+            },
+            {
+              "key": "HLD-A",
+              "does": "the mixer: level and pan"
+            },
+            {
+              "key": "A",
+              "does": "another instrument"
+            },
+            {
+              "key": "R1",
+              "does": "its name"
+            },
+            {
+              "key": "HLD-B",
+              "does": "delete the track"
+            }
+          ],
+          "tip": "Y and X work on any cell of the track too. A head not at its usual level or pan has a small brass square.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song",
+          "clip": {
+            "id": "manual-song-heads",
+            "mp4": "/apotheca/manual/clips/manual-song-heads.mp4",
+            "poster": "/apotheca/manual/clips/manual-song-heads.png",
+            "seconds": 8.1
+          }
+        },
+        {
+          "id": "song.repeats",
+          "rect": [
+            34,
+            80,
+            34,
+            348
+          ],
+          "title": "REPEATS",
+          "overview": "How many times each scene plays before the next. While a scene plays, its blocks fill.",
+          "buttons": [
+            {
+              "key": "A",
+              "does": "1 > 2 > 4 > 8"
+            },
+            {
+              "key": "HLD-A",
+              "does": "up / down: 1 to 16"
+            },
+            {
+              "key": "R1",
+              "does": "copy / paste the scene"
+            },
+            {
+              "key": "HLD-B",
+              "does": "empty the scene"
+            }
+          ],
+          "tip": "Hold L1 on the box: up / down is the scene's own tempo, left / right its steps.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song",
+          "clip": {
+            "id": "manual-song-repeats",
+            "mp4": "/apotheca/manual/clips/manual-song-repeats.mp4",
+            "poster": "/apotheca/manual/clips/manual-song-repeats.png",
+            "seconds": 6.5
+          }
+        },
+        {
+          "id": "song.scenes",
+          "rect": [
+            8,
+            80,
+            24,
+            348
+          ],
+          "title": "SCENE NUMBERS",
+          "overview": "Each row is a scene. The one playing has its number in purple; a purple line marks where the song ends.",
+          "buttons": [
+            {
+              "key": "SEL + Y",
+              "does": "NEXT SCENE: a copy to add to"
+            }
+          ],
+          "tip": "Scenes, not a timeline: up to 64 of them.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#next-scene-carry-on-from-a-copy"
+        },
+        {
+          "id": "song.add-track",
+          "rect": [
+            408,
+            34,
+            111,
+            40
+          ],
+          "title": "+ TRACK",
+          "overview": "Adds a track: DRUMS, a synth or the SAMPLER, up to twelve.",
+          "buttons": [
+            {
+              "key": "A",
+              "does": "add a track"
+            },
+            {
+              "key": "B",
+              "does": "cancel"
+            }
+          ],
+          "tip": "Hold L1 on a head and press R1 to copy a whole track instead.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song",
+          "clip": {
+            "id": "manual-song-add-track",
+            "mp4": "/apotheca/manual/clips/manual-song-add-track.mp4",
+            "poster": "/apotheca/manual/clips/manual-song-add-track.png",
+            "seconds": 6.4
+          }
+        },
+        {
+          "id": "song.master",
+          "rect": [
+            520,
+            34,
+            111,
+            40
+          ],
+          "title": "MASTER",
+          "overview": "Everything, after the tracks are mixed: its level and pan, as a track's.",
+          "buttons": [
+            {
+              "key": "HLD-A",
+              "does": "level and pan of everything"
+            },
+            {
+              "key": "B",
+              "does": "with A held: 0 DB, middle"
+            }
+          ],
+          "tip": "Press the stick in (L3) from any screen to land here.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-mixer-a-tracks-level-and-pan",
+          "clip": {
+            "id": "manual-song-master",
+            "mp4": "/apotheca/manual/clips/manual-song-master.mp4",
+            "poster": "/apotheca/manual/clips/manual-song-master.png",
+            "seconds": 5.7
+          }
+        },
+        {
+          "id": "hints.help",
+          "rect": [
+            542,
+            458,
+            96,
+            20
+          ],
+          "title": "HELP",
+          "overview": "Hold MENU and a card comes up: what the buttons do on every screen, and the battery.",
+          "buttons": [
+            {
+              "key": "MENU",
+              "does": "held: the help card"
+            }
+          ],
+          "tip": "On a handheld whose MENU button the firmware keeps, hold SEL by itself instead.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#apotheca-manual",
+          "clip": {
+            "id": "manual-help",
+            "mp4": "/apotheca/manual/clips/manual-help.mp4",
+            "poster": "/apotheca/manual/clips/manual-help.png",
+            "seconds": 4.7
+          }
+        },
+        {
+          "id": "topbar.words",
+          "rect": [
+            378,
+            2,
+            78,
+            22
+          ],
+          "title": "THE SONG'S NAME",
+          "overview": "The song open now. A new song names itself with two words, so nothing has to be typed.",
+          "buttons": [
+            {
+              "key": "SEL",
+              "does": "the list of songs"
+            }
+          ],
+          "tip": "Nothing to save: every change is written to the song's file a couple of seconds after it is made.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#apotheca-manual"
+        },
+        {
+          "id": "topbar.tempo",
+          "rect": [
+            543,
+            2,
+            66,
+            22
+          ],
+          "title": "TEMPO",
+          "overview": "The song's tempo in beats a minute.",
+          "buttons": [
+            {
+              "key": "SEL + UP DOWN",
+              "does": "a beat a minute"
+            },
+            {
+              "key": "SEL + LEFT RIGHT",
+              "does": "ten at a time"
+            }
+          ],
+          "tip": "On SET's TEMPO row, A tapped in time sets it.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
+          "clip": {
+            "id": "manual-song-tempo",
+            "mp4": "/apotheca/manual/clips/manual-song-tempo.mp4",
+            "poster": "/apotheca/manual/clips/manual-song-tempo.png",
+            "seconds": 5.7
+          }
+        },
+        {
+          "id": "topbar.playing",
+          "rect": [
+            469,
+            2,
+            65,
+            22
+          ],
+          "title": "PLAYING NOW",
+          "overview": "Which scene plays, and how far through it: one block for each time round, filling as the bars go by.",
+          "buttons": [
+            {
+              "key": "START",
+              "does": "play / stop"
+            }
+          ],
+          "tip": "Watch the blocks fill to see the change to the next scene coming.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song"
+        },
+        {
+          "id": "song.song-end",
+          "rect": [
+            34,
+            212,
+            34,
+            40
+          ],
+          "title": "SONG END",
+          "overview": "Just past the last scene: what the song does at its end. A loop arrow goes round; a square stops.",
+          "buttons": [
+            {
+              "key": "A",
+              "does": "LOOP / STOP"
+            },
+            {
+              "key": "B",
+              "does": "back to LOOP"
+            }
+          ],
+          "tip": "On STOP, echoes and tails still ring out after the last step.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song",
+          "clip": {
+            "id": "manual-song-end",
+            "mp4": "/apotheca/manual/clips/manual-song-end.mp4",
+            "poster": "/apotheca/manual/clips/manual-song-end.png",
+            "seconds": 5.1
+          }
+        },
+        {
+          "id": "tab.song",
+          "rect": [
+            41,
+            2,
+            46,
+            22
+          ],
+          "title": "SONG",
+          "overview": "The whole song: its scenes, its tracks, the mixer. Apotheca starts here.",
+          "buttons": [
+            {
+              "key": "SEL",
+              "does": "SONG, from any screen"
+            },
+            {
+              "key": "L2 / R2",
+              "does": "the tabs"
+            }
+          ],
+          "tip": "A tap of SEL from anywhere comes back here; on SONG it opens the list of songs.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.ptrn",
+          "rect": [
+            90,
+            2,
+            46,
+            22
+          ],
+          "title": "PTRN",
+          "overview": "The cell being worked on: a drum grid for a drum track, a piano roll for a synth or a sampler.",
+          "buttons": [
+            {
+              "key": "A",
+              "does": "on a SONG cell: opens it here"
+            },
+            {
+              "key": "L2 / R2",
+              "does": "the tabs"
+            }
+          ],
+          "tip": "PTRN is PATTERN, short so the seven tabs fit.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-drums",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.pads",
+          "rect": [
+            249,
+            2,
+            45,
+            22
+          ],
+          "title": "PADS",
+          "overview": "The buttons as an instrument: eight pads, the drum lanes or eight notes, to play right on the handheld.",
+          "buttons": [
+            {
+              "key": "L1 / R1",
+              "does": "the track before / after"
+            },
+            {
+              "key": "START",
+              "does": "play / stop"
+            }
+          ],
+          "tip": "With recording on and the song playing, every hit is written into the cell that plays.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pads-playing-on-the-device",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.inst",
+          "rect": [
+            138,
+            2,
+            41,
+            22
+          ],
+          "title": "INST",
+          "overview": "The track's instrument: its synth's pages, its sampler or its drum kit, and their presets.",
+          "buttons": [
+            {
+              "key": "HLD-A",
+              "does": "turns a knob with the stick"
+            },
+            {
+              "key": "B",
+              "does": "a macro back to the middle"
+            }
+          ],
+          "tip": "On FOLDER and PRESET, B with A still held puts back the sound you started from.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#inst-a-synth",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.mod",
+          "rect": [
+            208,
+            2,
+            38,
+            22
+          ],
+          "title": "MOD",
+          "overview": "The track's two MODs: a knob that moves by itself, an LFO or a STEPPER, in time with the song.",
+          "buttons": [
+            {
+              "key": "HLD-X",
+              "does": "on any knob: its MOD"
+            },
+            {
+              "key": "HLD-A",
+              "does": "turns a setting"
+            }
+          ],
+          "tip": "A knob with a MOD wears a brass tick that moves while the song plays.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#mod-a-knob-that-moves-by-itself",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "topbar.l2",
+          "rect": [
+            2,
+            2,
+            37,
+            22
+          ],
+          "title": "L2",
+          "overview": "The shoulder button for the screen before. The tabs go round: L2 on SONG is SET.",
+          "buttons": [
+            {
+              "key": "L2",
+              "does": "the screen before"
+            },
+            {
+              "key": "R2",
+              "does": "the screen after"
+            }
+          ],
+          "tip": "Leave SONG with the cursor on a cell and L2 or R2 takes that cell along to the other screens.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "topbar.r2",
+          "rect": [
+            336,
+            2,
+            36,
+            22
+          ],
+          "title": "R2",
+          "overview": "The shoulder button for the screen after: SONG, PTRN, INST, FX, MOD, PADS, SET, and round again.",
+          "buttons": [
+            {
+              "key": "R2",
+              "does": "the screen after"
+            },
+            {
+              "key": "L2",
+              "does": "the screen before"
+            }
+          ],
+          "tip": "On the drum grid R2 with R1 held paints random levels instead; by itself it is always the next screen.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.set",
+          "rect": [
+            296,
+            2,
+            35,
+            22
+          ],
+          "title": "SET",
+          "overview": "The song's settings and the handheld's: TEMPO, KEY and SCALE, BOUNCE, the look, the volume, WIFI.",
+          "buttons": [
+            {
+              "key": "L1 / R1",
+              "does": "the heading before / after"
+            },
+            {
+              "key": "B",
+              "does": "a setting back to its usual"
+            }
+          ],
+          "tip": "The build number is at the top right of SET.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#setup-the-set-tab",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.fx",
+          "rect": [
+            181,
+            2,
+            25,
+            22
+          ],
+          "title": "FX",
+          "overview": "The track's three effects, its sends to ECHO and SPACE, the two buses and the master's effects. Everything in view.",
+          "buttons": [
+            {
+              "key": "HLD-A",
+              "does": "turns a dial, or tries effects on a line"
+            },
+            {
+              "key": "HLD-Y",
+              "does": "moves a line up or down"
+            }
+          ],
+          "tip": "Hold A on a line and step through the effects by ear; B with A still held puts back what was there.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#fx",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "topbar.play",
+          "rect": [
+            617,
+            2,
+            18,
+            22
+          ],
+          "title": "PLAY / STOP",
+          "overview": "A triangle while it plays, a red square when stopped.",
+          "buttons": [
+            {
+              "key": "START",
+              "does": "play / stop"
+            }
+          ],
+          "tip": "From SONG, START plays the song; from the other screens, the scene being worked on.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
+          "clip": {
+            "id": "manual-start",
+            "mp4": "/apotheca/manual/clips/manual-start.mp4",
+            "poster": "/apotheca/manual/clips/manual-start.png",
+            "seconds": 4.7
+          }
+        }
+      ]
     },
     {
-     "id": "hints",
-     "rect": [
-      0,
-      456,
-      640,
-      24
-     ],
-     "title": "THE HINT BAR",
-     "overview": "What the buttons do here, where the cursor is now. It changes as the cursor moves or a button is held.",
-     "buttons": [
-      {
-       "key": "A",
-       "does": "place, open, pick"
-      },
-      {
-       "key": "B",
-       "does": "delete, empty, go back"
-      },
-      {
-       "key": "X",
-       "does": "hear it"
-      }
-     ],
-     "tip": "Only what is particular to the spot is listed; the help card has the rest.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen"
+      "id": "drums",
+      "title": "DRUM GRID",
+      "tab": "PTRN",
+      "about": "A drum track's cell, one bar at a time: eight lanes, sixteen steps. A block is a hit; how tall it is, is how loud.",
+      "still": "/apotheca/manual/drums.png",
+      "width": 640,
+      "height": 480,
+      "hotspots": [
+        {
+          "id": "grid.steps",
+          "rect": [
+            116,
+            54,
+            510,
+            325
+          ],
+          "title": "THE GRID",
+          "overview": "A block is a hit: taller is louder, off centre is nudged, faded is a chance. The purple column is the step playing.",
+          "buttons": [
+            {
+              "key": "A",
+              "does": "place a hit"
+            },
+            {
+              "key": "HLD-A",
+              "does": "level and nudge"
+            },
+            {
+              "key": "Y",
+              "does": "chance"
+            },
+            {
+              "key": "B",
+              "does": "delete"
+            },
+            {
+              "key": "HLD-X",
+              "does": "its step effects"
+            },
+            {
+              "key": "HLD-R1",
+              "does": "paint"
+            }
+          ],
+          "tip": "Y on an empty step places a maybe: a hit at 50%.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-drums",
+          "clip": {
+            "id": "manual-grid-steps",
+            "mp4": "/apotheca/manual/clips/manual-grid-steps.mp4",
+            "poster": "/apotheca/manual/clips/manual-grid-steps.png",
+            "seconds": 8.1
+          }
+        },
+        {
+          "id": "grid.strip",
+          "rect": [
+            8,
+            384,
+            624,
+            70
+          ],
+          "title": "UNDER THE CURSOR",
+          "overview": "What is under the cursor, spelled out: the lane, the step, the hit's level, nudge, chance and start.",
+          "buttons": [
+            {
+              "key": "HLD-X",
+              "does": "on a hit: its step effects here"
+            }
+          ],
+          "tip": "With X held each button stands right under the thing it sets.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#step-effects"
+        },
+        {
+          "id": "grid.lane-names",
+          "rect": [
+            8,
+            54,
+            104,
+            325
+          ],
+          "title": "LANES",
+          "overview": "Eight drums, one lane each. The name's box is also its volume: filled as far as the drum is turned up.",
+          "buttons": [
+            {
+              "key": "X",
+              "does": "hear the drum"
+            },
+            {
+              "key": "HLD-A",
+              "does": "its volume"
+            },
+            {
+              "key": "HLD-Y",
+              "does": "up / down: the lane dice"
+            },
+            {
+              "key": "Y",
+              "does": "roll the lane anew"
+            },
+            {
+              "key": "HLD-X",
+              "does": "its FEEL"
+            }
+          ],
+          "tip": "With Y held, R1 and L1 spread hits evenly over the bar (EVEN).",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-drums",
+          "clip": {
+            "id": "manual-grid-lanes",
+            "mp4": "/apotheca/manual/clips/manual-grid-lanes.mp4",
+            "poster": "/apotheca/manual/clips/manual-grid-lanes.png",
+            "seconds": 7.4
+          }
+        },
+        {
+          "id": "hints",
+          "rect": [
+            0,
+            456,
+            640,
+            24
+          ],
+          "title": "THE HINT BAR",
+          "overview": "What the buttons do here, where the cursor is now. It changes as the cursor moves or a button is held.",
+          "buttons": [
+            {
+              "key": "A",
+              "does": "place, open, pick"
+            },
+            {
+              "key": "B",
+              "does": "delete, empty, go back"
+            },
+            {
+              "key": "X",
+              "does": "hear it"
+            }
+          ],
+          "tip": "Only what is particular to the spot is listed; the help card has the rest.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen"
+        },
+        {
+          "id": "grid.step-numbers",
+          "rect": [
+            116,
+            29,
+            510,
+            22
+          ],
+          "title": "STEPS",
+          "overview": "The sixteen steps of the bar, counted through the cell: bar 2 reads 17 to 32.",
+          "buttons": [
+            {
+              "key": "SEL + L2 / R2",
+              "does": "the scene a step shorter / longer"
+            }
+          ],
+          "tip": "A scene of fewer steps shades the ones it never plays.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#a-scene-of-any-length"
+        },
+        {
+          "id": "hints.help",
+          "rect": [
+            542,
+            458,
+            96,
+            20
+          ],
+          "title": "HELP",
+          "overview": "Hold MENU and a card comes up: what the buttons do on every screen, and the battery.",
+          "buttons": [
+            {
+              "key": "MENU",
+              "does": "held: the help card"
+            }
+          ],
+          "tip": "On a handheld whose MENU button the firmware keeps, hold SEL by itself instead.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#apotheca-manual",
+          "clip": {
+            "id": "manual-help",
+            "mp4": "/apotheca/manual/clips/manual-help.mp4",
+            "poster": "/apotheca/manual/clips/manual-help.png",
+            "seconds": 4.7
+          }
+        },
+        {
+          "id": "topbar.tempo",
+          "rect": [
+            543,
+            2,
+            66,
+            22
+          ],
+          "title": "TEMPO",
+          "overview": "Up from the top lane the cursor stops on the tempo. Tap A in time and the tempo follows.",
+          "buttons": [
+            {
+              "key": "A",
+              "does": "tapped in time: the tempo"
+            },
+            {
+              "key": "HLD-A",
+              "does": "up / down: a beat a minute"
+            },
+            {
+              "key": "HLD-Y",
+              "does": "up / down: the song's swing"
+            }
+          ],
+          "tip": "From the second tap it takes the beat of the last five; a pause of two seconds starts again.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-drums",
+          "clip": {
+            "id": "manual-grid-tempo",
+            "mp4": "/apotheca/manual/clips/manual-grid-tempo.mp4",
+            "poster": "/apotheca/manual/clips/manual-grid-tempo.png",
+            "seconds": 5.7
+          }
+        },
+        {
+          "id": "topbar.words",
+          "rect": [
+            378,
+            2,
+            66,
+            22
+          ],
+          "title": "TRACK AND BAR",
+          "overview": "The track, the bar of its cell on screen and the scene. Left of the tempo it is the BARS stop.",
+          "buttons": [
+            {
+              "key": "HLD-A",
+              "does": "on BARS: the bar before / after, how many bars"
+            },
+            {
+              "key": "HLD-L1",
+              "does": "up / down: the bar before / after"
+            }
+          ],
+          "tip": "A cell can be 1, 2, 4 or 8 bars long; it reads 1/2 on the first of two.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#longer-phrases"
+        },
+        {
+          "id": "topbar.playing",
+          "rect": [
+            469,
+            2,
+            65,
+            22
+          ],
+          "title": "PLAYING NOW",
+          "overview": "Which scene plays, and how far through it: one block for each time round, filling as the bars go by.",
+          "buttons": [
+            {
+              "key": "START",
+              "does": "play / stop"
+            }
+          ],
+          "tip": "Watch the blocks fill to see the change to the next scene coming.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song"
+        },
+        {
+          "id": "tab.song",
+          "rect": [
+            41,
+            2,
+            46,
+            22
+          ],
+          "title": "SONG",
+          "overview": "The whole song: its scenes, its tracks, the mixer. Apotheca starts here.",
+          "buttons": [
+            {
+              "key": "SEL",
+              "does": "SONG, from any screen"
+            },
+            {
+              "key": "L2 / R2",
+              "does": "the tabs"
+            }
+          ],
+          "tip": "A tap of SEL from anywhere comes back here; on SONG it opens the list of songs.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.ptrn",
+          "rect": [
+            90,
+            2,
+            46,
+            22
+          ],
+          "title": "PTRN",
+          "overview": "The cell being worked on: a drum grid for a drum track, a piano roll for a synth or a sampler.",
+          "buttons": [
+            {
+              "key": "A",
+              "does": "on a SONG cell: opens it here"
+            },
+            {
+              "key": "L2 / R2",
+              "does": "the tabs"
+            }
+          ],
+          "tip": "PTRN is PATTERN, short so the seven tabs fit.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-drums",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.pads",
+          "rect": [
+            249,
+            2,
+            45,
+            22
+          ],
+          "title": "PADS",
+          "overview": "The buttons as an instrument: eight pads, the drum lanes or eight notes, to play right on the handheld.",
+          "buttons": [
+            {
+              "key": "L1 / R1",
+              "does": "the track before / after"
+            },
+            {
+              "key": "START",
+              "does": "play / stop"
+            }
+          ],
+          "tip": "With recording on and the song playing, every hit is written into the cell that plays.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pads-playing-on-the-device",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.inst",
+          "rect": [
+            138,
+            2,
+            41,
+            22
+          ],
+          "title": "INST",
+          "overview": "The track's instrument: its synth's pages, its sampler or its drum kit, and their presets.",
+          "buttons": [
+            {
+              "key": "HLD-A",
+              "does": "turns a knob with the stick"
+            },
+            {
+              "key": "B",
+              "does": "a macro back to the middle"
+            }
+          ],
+          "tip": "On FOLDER and PRESET, B with A still held puts back the sound you started from.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#inst-a-synth",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.mod",
+          "rect": [
+            208,
+            2,
+            38,
+            22
+          ],
+          "title": "MOD",
+          "overview": "The track's two MODs: a knob that moves by itself, an LFO or a STEPPER, in time with the song.",
+          "buttons": [
+            {
+              "key": "HLD-X",
+              "does": "on any knob: its MOD"
+            },
+            {
+              "key": "HLD-A",
+              "does": "turns a setting"
+            }
+          ],
+          "tip": "A knob with a MOD wears a brass tick that moves while the song plays.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#mod-a-knob-that-moves-by-itself",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "topbar.l2",
+          "rect": [
+            2,
+            2,
+            37,
+            22
+          ],
+          "title": "L2",
+          "overview": "The shoulder button for the screen before. The tabs go round: L2 on SONG is SET.",
+          "buttons": [
+            {
+              "key": "L2",
+              "does": "the screen before"
+            },
+            {
+              "key": "R2",
+              "does": "the screen after"
+            }
+          ],
+          "tip": "Leave SONG with the cursor on a cell and L2 or R2 takes that cell along to the other screens.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "topbar.r2",
+          "rect": [
+            336,
+            2,
+            36,
+            22
+          ],
+          "title": "R2",
+          "overview": "The shoulder button for the screen after: SONG, PTRN, INST, FX, MOD, PADS, SET, and round again.",
+          "buttons": [
+            {
+              "key": "R2",
+              "does": "the screen after"
+            },
+            {
+              "key": "L2",
+              "does": "the screen before"
+            }
+          ],
+          "tip": "On the drum grid R2 with R1 held paints random levels instead; by itself it is always the next screen.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.set",
+          "rect": [
+            296,
+            2,
+            35,
+            22
+          ],
+          "title": "SET",
+          "overview": "The song's settings and the handheld's: TEMPO, KEY and SCALE, BOUNCE, the look, the volume, WIFI.",
+          "buttons": [
+            {
+              "key": "L1 / R1",
+              "does": "the heading before / after"
+            },
+            {
+              "key": "B",
+              "does": "a setting back to its usual"
+            }
+          ],
+          "tip": "The build number is at the top right of SET.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#setup-the-set-tab",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.fx",
+          "rect": [
+            181,
+            2,
+            25,
+            22
+          ],
+          "title": "FX",
+          "overview": "The track's three effects, its sends to ECHO and SPACE, the two buses and the master's effects. Everything in view.",
+          "buttons": [
+            {
+              "key": "HLD-A",
+              "does": "turns a dial, or tries effects on a line"
+            },
+            {
+              "key": "HLD-Y",
+              "does": "moves a line up or down"
+            }
+          ],
+          "tip": "Hold A on a line and step through the effects by ear; B with A still held puts back what was there.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#fx",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "topbar.play",
+          "rect": [
+            617,
+            2,
+            18,
+            22
+          ],
+          "title": "PLAY / STOP",
+          "overview": "A triangle while it plays, a red square when stopped.",
+          "buttons": [
+            {
+              "key": "START",
+              "does": "play / stop"
+            }
+          ],
+          "tip": "From SONG, START plays the song; from the other screens, the scene being worked on.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
+          "clip": {
+            "id": "manual-start",
+            "mp4": "/apotheca/manual/clips/manual-start.mp4",
+            "poster": "/apotheca/manual/clips/manual-start.png",
+            "seconds": 4.7
+          }
+        }
+      ]
     },
     {
-     "id": "song.heads",
-     "rect": [
-      72,
-      34,
-      335,
-      40
-     ],
-     "title": "TRACK HEADS",
-     "overview": "One head per track: its number and its instrument. Up from the top scene the cursor is on a head.",
-     "buttons": [
-      {
-       "key": "Y",
-       "does": "mute"
-      },
-      {
-       "key": "X",
-       "does": "solo"
-      },
-      {
-       "key": "HLD-A",
-       "does": "the mixer: level and pan"
-      },
-      {
-       "key": "A",
-       "does": "another instrument"
-      },
-      {
-       "key": "R1",
-       "does": "its name"
-      },
-      {
-       "key": "HLD-B",
-       "does": "delete the track"
-      }
-     ],
-     "tip": "Y and X work on any cell of the track too. A head not at its usual level or pan has a small brass square.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song",
-     "clip": {
-      "id": "manual-song-heads",
-      "mp4": "/apotheca/manual/clips/manual-song-heads.mp4",
-      "webm": "/apotheca/manual/clips/manual-song-heads.webm",
-      "poster": "/apotheca/manual/clips/manual-song-heads.png",
-      "seconds": 8.1
-     }
-    },
-    {
-     "id": "song.repeats",
-     "rect": [
-      34,
-      80,
-      34,
-      348
-     ],
-     "title": "REPEATS",
-     "overview": "How many times each scene plays before the next. While a scene plays, its blocks fill.",
-     "buttons": [
-      {
-       "key": "A",
-       "does": "1 > 2 > 4 > 8"
-      },
-      {
-       "key": "HLD-A",
-       "does": "up / down: 1 to 16"
-      },
-      {
-       "key": "R1",
-       "does": "copy / paste the scene"
-      },
-      {
-       "key": "HLD-B",
-       "does": "empty the scene"
-      }
-     ],
-     "tip": "Hold L1 on the box: up / down is the scene's own tempo, left / right its steps.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song",
-     "clip": {
-      "id": "manual-song-repeats",
-      "mp4": "/apotheca/manual/clips/manual-song-repeats.mp4",
-      "webm": "/apotheca/manual/clips/manual-song-repeats.webm",
-      "poster": "/apotheca/manual/clips/manual-song-repeats.png",
-      "seconds": 6.5
-     }
-    },
-    {
-     "id": "song.scenes",
-     "rect": [
-      8,
-      80,
-      24,
-      348
-     ],
-     "title": "SCENE NUMBERS",
-     "overview": "Each row is a scene. The one playing has its number in purple; a purple line marks where the song ends.",
-     "buttons": [
-      {
-       "key": "SEL + Y",
-       "does": "NEXT SCENE: a copy to add to"
-      }
-     ],
-     "tip": "Scenes, not a timeline: up to 64 of them.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#next-scene-carry-on-from-a-copy"
-    },
-    {
-     "id": "song.add-track",
-     "rect": [
-      408,
-      34,
-      111,
-      40
-     ],
-     "title": "+ TRACK",
-     "overview": "Adds a track: DRUMS, a synth or the SAMPLER, up to twelve.",
-     "buttons": [
-      {
-       "key": "A",
-       "does": "add a track"
-      },
-      {
-       "key": "B",
-       "does": "cancel"
-      }
-     ],
-     "tip": "Hold L1 on a head and press R1 to copy a whole track instead.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song",
-     "clip": {
-      "id": "manual-song-add-track",
-      "mp4": "/apotheca/manual/clips/manual-song-add-track.mp4",
-      "webm": "/apotheca/manual/clips/manual-song-add-track.webm",
-      "poster": "/apotheca/manual/clips/manual-song-add-track.png",
-      "seconds": 6.4
-     }
-    },
-    {
-     "id": "song.master",
-     "rect": [
-      520,
-      34,
-      111,
-      40
-     ],
-     "title": "MASTER",
-     "overview": "Everything, after the tracks are mixed: its level and pan, as a track's.",
-     "buttons": [
-      {
-       "key": "HLD-A",
-       "does": "level and pan of everything"
-      },
-      {
-       "key": "B",
-       "does": "with A held: 0 DB, middle"
-      }
-     ],
-     "tip": "Press the stick in (L3) from any screen to land here.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-mixer-a-tracks-level-and-pan",
-     "clip": {
-      "id": "manual-song-master",
-      "mp4": "/apotheca/manual/clips/manual-song-master.mp4",
-      "webm": "/apotheca/manual/clips/manual-song-master.webm",
-      "poster": "/apotheca/manual/clips/manual-song-master.png",
-      "seconds": 5.7
-     }
-    },
-    {
-     "id": "hints.help",
-     "rect": [
-      542,
-      458,
-      96,
-      20
-     ],
-     "title": "HELP",
-     "overview": "Hold MENU and a card comes up: what the buttons do on every screen, and the battery.",
-     "buttons": [
-      {
-       "key": "MENU",
-       "does": "held: the help card"
-      }
-     ],
-     "tip": "On a handheld whose MENU button the firmware keeps, hold SEL by itself instead.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#apotheca-manual",
-     "clip": {
-      "id": "manual-help",
-      "mp4": "/apotheca/manual/clips/manual-help.mp4",
-      "webm": "/apotheca/manual/clips/manual-help.webm",
-      "poster": "/apotheca/manual/clips/manual-help.png",
-      "seconds": 4.7
-     }
-    },
-    {
-     "id": "topbar.words",
-     "rect": [
-      378,
-      2,
-      78,
-      22
-     ],
-     "title": "THE SONG'S NAME",
-     "overview": "The song open now. A new song names itself with two words, so nothing has to be typed.",
-     "buttons": [
-      {
-       "key": "SEL",
-       "does": "the list of songs"
-      }
-     ],
-     "tip": "Nothing to save: every change is written to the song's file a couple of seconds after it is made.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#apotheca-manual"
-    },
-    {
-     "id": "topbar.tempo",
-     "rect": [
-      543,
-      2,
-      66,
-      22
-     ],
-     "title": "TEMPO",
-     "overview": "The song's tempo in beats a minute.",
-     "buttons": [
-      {
-       "key": "SEL + UP DOWN",
-       "does": "a beat a minute"
-      },
-      {
-       "key": "SEL + LEFT RIGHT",
-       "does": "ten at a time"
-      }
-     ],
-     "tip": "On SET's TEMPO row, A tapped in time sets it.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
-     "clip": {
-      "id": "manual-song-tempo",
-      "mp4": "/apotheca/manual/clips/manual-song-tempo.mp4",
-      "webm": "/apotheca/manual/clips/manual-song-tempo.webm",
-      "poster": "/apotheca/manual/clips/manual-song-tempo.png",
-      "seconds": 5.7
-     }
-    },
-    {
-     "id": "topbar.playing",
-     "rect": [
-      469,
-      2,
-      65,
-      22
-     ],
-     "title": "PLAYING NOW",
-     "overview": "Which scene plays, and how far through it: one block for each time round, filling as the bars go by.",
-     "buttons": [
-      {
-       "key": "START",
-       "does": "play / stop"
-      }
-     ],
-     "tip": "Watch the blocks fill to see the change to the next scene coming.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song"
-    },
-    {
-     "id": "song.song-end",
-     "rect": [
-      34,
-      212,
-      34,
-      40
-     ],
-     "title": "SONG END",
-     "overview": "Just past the last scene: what the song does at its end. A loop arrow goes round; a square stops.",
-     "buttons": [
-      {
-       "key": "A",
-       "does": "LOOP / STOP"
-      },
-      {
-       "key": "B",
-       "does": "back to LOOP"
-      }
-     ],
-     "tip": "On STOP, echoes and tails still ring out after the last step.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song",
-     "clip": {
-      "id": "manual-song-end",
-      "mp4": "/apotheca/manual/clips/manual-song-end.mp4",
-      "webm": "/apotheca/manual/clips/manual-song-end.webm",
-      "poster": "/apotheca/manual/clips/manual-song-end.png",
-      "seconds": 5.1
-     }
-    },
-    {
-     "id": "tab.song",
-     "rect": [
-      41,
-      2,
-      46,
-      22
-     ],
-     "title": "SONG",
-     "overview": "The whole song: its scenes, its tracks, the mixer. Apotheca starts here.",
-     "buttons": [
-      {
-       "key": "SEL",
-       "does": "SONG, from any screen"
-      },
-      {
-       "key": "L2 / R2",
-       "does": "the tabs"
-      }
-     ],
-     "tip": "A tap of SEL from anywhere comes back here; on SONG it opens the list of songs.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.ptrn",
-     "rect": [
-      90,
-      2,
-      46,
-      22
-     ],
-     "title": "PTRN",
-     "overview": "The cell being worked on: a drum grid for a drum track, a piano roll for a synth or a sampler.",
-     "buttons": [
-      {
-       "key": "A",
-       "does": "on a SONG cell: opens it here"
-      },
-      {
-       "key": "L2 / R2",
-       "does": "the tabs"
-      }
-     ],
-     "tip": "PTRN is PATTERN, short so the seven tabs fit.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-drums",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.pads",
-     "rect": [
-      249,
-      2,
-      45,
-      22
-     ],
-     "title": "PADS",
-     "overview": "The buttons as an instrument: eight pads, the drum lanes or eight notes, to play right on the handheld.",
-     "buttons": [
-      {
-       "key": "L1 / R1",
-       "does": "the track before / after"
-      },
-      {
-       "key": "START",
-       "does": "play / stop"
-      }
-     ],
-     "tip": "With recording on and the song playing, every hit is written into the cell that plays.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pads-playing-on-the-device",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.inst",
-     "rect": [
-      138,
-      2,
-      41,
-      22
-     ],
-     "title": "INST",
-     "overview": "The track's instrument: its synth's pages, its sampler or its drum kit, and their presets.",
-     "buttons": [
-      {
-       "key": "HLD-A",
-       "does": "turns a knob with the stick"
-      },
-      {
-       "key": "B",
-       "does": "a macro back to the middle"
-      }
-     ],
-     "tip": "On FOLDER and PRESET, B with A still held puts back the sound you started from.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#inst-a-synth",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.mod",
-     "rect": [
-      208,
-      2,
-      38,
-      22
-     ],
-     "title": "MOD",
-     "overview": "The track's two MODs: a knob that moves by itself, an LFO or a STEPPER, in time with the song.",
-     "buttons": [
-      {
-       "key": "HLD-X",
-       "does": "on any knob: its MOD"
-      },
-      {
-       "key": "HLD-A",
-       "does": "turns a setting"
-      }
-     ],
-     "tip": "A knob with a MOD wears a brass tick that moves while the song plays.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#mod-a-knob-that-moves-by-itself",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "topbar.l2",
-     "rect": [
-      2,
-      2,
-      37,
-      22
-     ],
-     "title": "L2",
-     "overview": "The shoulder button for the screen before. The tabs go round: L2 on SONG is SET.",
-     "buttons": [
-      {
-       "key": "L2",
-       "does": "the screen before"
-      },
-      {
-       "key": "R2",
-       "does": "the screen after"
-      }
-     ],
-     "tip": "Leave SONG with the cursor on a cell and L2 or R2 takes that cell along to the other screens.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "topbar.r2",
-     "rect": [
-      336,
-      2,
-      36,
-      22
-     ],
-     "title": "R2",
-     "overview": "The shoulder button for the screen after: SONG, PTRN, INST, FX, MOD, PADS, SET, and round again.",
-     "buttons": [
-      {
-       "key": "R2",
-       "does": "the screen after"
-      },
-      {
-       "key": "L2",
-       "does": "the screen before"
-      }
-     ],
-     "tip": "On the drum grid R2 with R1 held paints random levels instead; by itself it is always the next screen.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.set",
-     "rect": [
-      296,
-      2,
-      35,
-      22
-     ],
-     "title": "SET",
-     "overview": "The song's settings and the handheld's: TEMPO, KEY and SCALE, BOUNCE, the look, the volume, WIFI.",
-     "buttons": [
-      {
-       "key": "L1 / R1",
-       "does": "the heading before / after"
-      },
-      {
-       "key": "B",
-       "does": "a setting back to its usual"
-      }
-     ],
-     "tip": "The build number is at the top right of SET.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#setup-the-set-tab",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.fx",
-     "rect": [
-      181,
-      2,
-      25,
-      22
-     ],
-     "title": "FX",
-     "overview": "The track's three effects, its sends to ECHO and SPACE, the two buses and the master's effects. Everything in view.",
-     "buttons": [
-      {
-       "key": "HLD-A",
-       "does": "turns a dial, or tries effects on a line"
-      },
-      {
-       "key": "HLD-Y",
-       "does": "moves a line up or down"
-      }
-     ],
-     "tip": "Hold A on a line and step through the effects by ear; B with A still held puts back what was there.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#fx",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "topbar.play",
-     "rect": [
-      617,
-      2,
-      18,
-      22
-     ],
-     "title": "PLAY / STOP",
-     "overview": "A triangle while it plays, a red square when stopped.",
-     "buttons": [
-      {
-       "key": "START",
-       "does": "play / stop"
-      }
-     ],
-     "tip": "From SONG, START plays the song; from the other screens, the scene being worked on.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
-     "clip": {
-      "id": "manual-start",
-      "mp4": "/apotheca/manual/clips/manual-start.mp4",
-      "webm": "/apotheca/manual/clips/manual-start.webm",
-      "poster": "/apotheca/manual/clips/manual-start.png",
-      "seconds": 4.7
-     }
+      "id": "roll",
+      "title": "PIANO ROLL",
+      "tab": "PTRN",
+      "about": "A synth track's cell, a piano roll on its side: the keys across the top, the bar running down the screen, step 1 at the top.",
+      "still": "/apotheca/manual/roll.png",
+      "width": 640,
+      "height": 480,
+      "hotspots": [
+        {
+          "id": "roll.grid",
+          "rect": [
+            28,
+            69,
+            598,
+            334
+          ],
+          "title": "NOTES",
+          "overview": "A note is as tall as it is long and filled across as far as it is loud.",
+          "buttons": [
+            {
+              "key": "A",
+              "does": "place a note"
+            },
+            {
+              "key": "HLD-A",
+              "does": "level and length"
+            },
+            {
+              "key": "HLD-Y",
+              "does": "pick a chord"
+            },
+            {
+              "key": "B",
+              "does": "delete"
+            },
+            {
+              "key": "HLD-R1",
+              "does": "carry it anywhere"
+            },
+            {
+              "key": "HLD-X",
+              "does": "ratchet, glide, throw"
+            }
+          ],
+          "tip": "B with R1 still held puts a carried note back where it was.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-a-synth",
+          "clip": {
+            "id": "manual-roll-grid",
+            "mp4": "/apotheca/manual/clips/manual-roll-grid.mp4",
+            "poster": "/apotheca/manual/clips/manual-roll-grid.png",
+            "seconds": 8.0
+          }
+        },
+        {
+          "id": "roll.strip",
+          "rect": [
+            4,
+            405,
+            632,
+            49
+          ],
+          "title": "UNDER THE CURSOR",
+          "overview": "The key, the step, and the note's level and length; then how many notes the cell holds.",
+          "buttons": [
+            {
+              "key": "HLD-X",
+              "does": "on a note: its effects here"
+            }
+          ],
+          "tip": "A cell holds up to 64 notes.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#note-effects"
+        },
+        {
+          "id": "roll.keys",
+          "rect": [
+            28,
+            30,
+            598,
+            37
+          ],
+          "title": "KEYS",
+          "overview": "A keyboard across the top, two octaves at a time. The key under the cursor is lit.",
+          "buttons": [
+            {
+              "key": "L1",
+              "does": "zoom: 1, 2 or 3 octaves"
+            },
+            {
+              "key": "X",
+              "does": "hear the key"
+            }
+          ],
+          "tip": "The stick runs along the keys twice as fast as the D-pad held; the keys scroll.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-a-synth",
+          "clip": {
+            "id": "manual-roll-keys",
+            "mp4": "/apotheca/manual/clips/manual-roll-keys.mp4",
+            "poster": "/apotheca/manual/clips/manual-roll-keys.png",
+            "seconds": 5.7
+          }
+        },
+        {
+          "id": "hints",
+          "rect": [
+            0,
+            456,
+            640,
+            24
+          ],
+          "title": "THE HINT BAR",
+          "overview": "What the buttons do here, where the cursor is now. It changes as the cursor moves or a button is held.",
+          "buttons": [
+            {
+              "key": "A",
+              "does": "place, open, pick"
+            },
+            {
+              "key": "B",
+              "does": "delete, empty, go back"
+            },
+            {
+              "key": "X",
+              "does": "hear it"
+            }
+          ],
+          "tip": "Only what is particular to the spot is listed; the help card has the rest.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen"
+        },
+        {
+          "id": "roll.step-numbers",
+          "rect": [
+            2,
+            69,
+            24,
+            334
+          ],
+          "title": "STEPS",
+          "overview": "The bar's sixteen steps, running down the screen.",
+          "buttons": [
+            {
+              "key": "HLD-L1",
+              "does": "up / down: the bar before / after; left / right: how many bars"
+            }
+          ],
+          "tip": "Up from step 1 of the first bar is the TEMPO stop.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-a-synth"
+        },
+        {
+          "id": "topbar.words",
+          "rect": [
+            378,
+            2,
+            76,
+            22
+          ],
+          "title": "TRACK AND BAR",
+          "overview": "The track, the bar of its cell on screen and the scene. Left of the tempo it is the BARS stop.",
+          "buttons": [
+            {
+              "key": "HLD-A",
+              "does": "on BARS: the bar before / after, how many bars"
+            },
+            {
+              "key": "HLD-L1",
+              "does": "up / down: the bar before / after"
+            }
+          ],
+          "tip": "A cell can be 1, 2, 4 or 8 bars long; it reads 1/2 on the first of two.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#longer-phrases"
+        },
+        {
+          "id": "topbar.tempo",
+          "rect": [
+            543,
+            2,
+            66,
+            22
+          ],
+          "title": "TEMPO",
+          "overview": "Up from step 1 the cursor stops on the tempo. Tap A in time and the tempo follows.",
+          "buttons": [
+            {
+              "key": "A",
+              "does": "tapped in time: the tempo"
+            },
+            {
+              "key": "HLD-A",
+              "does": "up / down: a beat a minute"
+            },
+            {
+              "key": "HLD-Y",
+              "does": "up / down: the song's swing"
+            }
+          ],
+          "tip": "The same stop as the drum grid's, so the tempo is never two screens away.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-a-synth",
+          "clip": {
+            "id": "manual-grid-tempo",
+            "mp4": "/apotheca/manual/clips/manual-grid-tempo.mp4",
+            "poster": "/apotheca/manual/clips/manual-grid-tempo.png",
+            "seconds": 5.7
+          }
+        },
+        {
+          "id": "topbar.playing",
+          "rect": [
+            469,
+            2,
+            65,
+            22
+          ],
+          "title": "PLAYING NOW",
+          "overview": "Which scene plays, and how far through it: one block for each time round, filling as the bars go by.",
+          "buttons": [
+            {
+              "key": "START",
+              "does": "play / stop"
+            }
+          ],
+          "tip": "Watch the blocks fill to see the change to the next scene coming.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song"
+        },
+        {
+          "id": "tab.song",
+          "rect": [
+            41,
+            2,
+            46,
+            22
+          ],
+          "title": "SONG",
+          "overview": "The whole song: its scenes, its tracks, the mixer. Apotheca starts here.",
+          "buttons": [
+            {
+              "key": "SEL",
+              "does": "SONG, from any screen"
+            },
+            {
+              "key": "L2 / R2",
+              "does": "the tabs"
+            }
+          ],
+          "tip": "A tap of SEL from anywhere comes back here; on SONG it opens the list of songs.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.ptrn",
+          "rect": [
+            90,
+            2,
+            46,
+            22
+          ],
+          "title": "PTRN",
+          "overview": "The cell being worked on: a drum grid for a drum track, a piano roll for a synth or a sampler.",
+          "buttons": [
+            {
+              "key": "A",
+              "does": "on a SONG cell: opens it here"
+            },
+            {
+              "key": "L2 / R2",
+              "does": "the tabs"
+            }
+          ],
+          "tip": "PTRN is PATTERN, short so the seven tabs fit.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-drums",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.pads",
+          "rect": [
+            249,
+            2,
+            45,
+            22
+          ],
+          "title": "PADS",
+          "overview": "The buttons as an instrument: eight pads, the drum lanes or eight notes, to play right on the handheld.",
+          "buttons": [
+            {
+              "key": "L1 / R1",
+              "does": "the track before / after"
+            },
+            {
+              "key": "START",
+              "does": "play / stop"
+            }
+          ],
+          "tip": "With recording on and the song playing, every hit is written into the cell that plays.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pads-playing-on-the-device",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.inst",
+          "rect": [
+            138,
+            2,
+            41,
+            22
+          ],
+          "title": "INST",
+          "overview": "The track's instrument: its synth's pages, its sampler or its drum kit, and their presets.",
+          "buttons": [
+            {
+              "key": "HLD-A",
+              "does": "turns a knob with the stick"
+            },
+            {
+              "key": "B",
+              "does": "a macro back to the middle"
+            }
+          ],
+          "tip": "On FOLDER and PRESET, B with A still held puts back the sound you started from.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#inst-a-synth",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.mod",
+          "rect": [
+            208,
+            2,
+            38,
+            22
+          ],
+          "title": "MOD",
+          "overview": "The track's two MODs: a knob that moves by itself, an LFO or a STEPPER, in time with the song.",
+          "buttons": [
+            {
+              "key": "HLD-X",
+              "does": "on any knob: its MOD"
+            },
+            {
+              "key": "HLD-A",
+              "does": "turns a setting"
+            }
+          ],
+          "tip": "A knob with a MOD wears a brass tick that moves while the song plays.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#mod-a-knob-that-moves-by-itself",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "topbar.l2",
+          "rect": [
+            2,
+            2,
+            37,
+            22
+          ],
+          "title": "L2",
+          "overview": "The shoulder button for the screen before. The tabs go round: L2 on SONG is SET.",
+          "buttons": [
+            {
+              "key": "L2",
+              "does": "the screen before"
+            },
+            {
+              "key": "R2",
+              "does": "the screen after"
+            }
+          ],
+          "tip": "Leave SONG with the cursor on a cell and L2 or R2 takes that cell along to the other screens.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "topbar.r2",
+          "rect": [
+            336,
+            2,
+            36,
+            22
+          ],
+          "title": "R2",
+          "overview": "The shoulder button for the screen after: SONG, PTRN, INST, FX, MOD, PADS, SET, and round again.",
+          "buttons": [
+            {
+              "key": "R2",
+              "does": "the screen after"
+            },
+            {
+              "key": "L2",
+              "does": "the screen before"
+            }
+          ],
+          "tip": "On the drum grid R2 with R1 held paints random levels instead; by itself it is always the next screen.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.set",
+          "rect": [
+            296,
+            2,
+            35,
+            22
+          ],
+          "title": "SET",
+          "overview": "The song's settings and the handheld's: TEMPO, KEY and SCALE, BOUNCE, the look, the volume, WIFI.",
+          "buttons": [
+            {
+              "key": "L1 / R1",
+              "does": "the heading before / after"
+            },
+            {
+              "key": "B",
+              "does": "a setting back to its usual"
+            }
+          ],
+          "tip": "The build number is at the top right of SET.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#setup-the-set-tab",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "tab.fx",
+          "rect": [
+            181,
+            2,
+            25,
+            22
+          ],
+          "title": "FX",
+          "overview": "The track's three effects, its sends to ECHO and SPACE, the two buses and the master's effects. Everything in view.",
+          "buttons": [
+            {
+              "key": "HLD-A",
+              "does": "turns a dial, or tries effects on a line"
+            },
+            {
+              "key": "HLD-Y",
+              "does": "moves a line up or down"
+            }
+          ],
+          "tip": "Hold A on a line and step through the effects by ear; B with A still held puts back what was there.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#fx",
+          "clip": {
+            "id": "manual-tabs",
+            "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
+            "poster": "/apotheca/manual/clips/manual-tabs.png",
+            "seconds": 7.3
+          }
+        },
+        {
+          "id": "topbar.play",
+          "rect": [
+            617,
+            2,
+            18,
+            22
+          ],
+          "title": "PLAY / STOP",
+          "overview": "A triangle while it plays, a red square when stopped.",
+          "buttons": [
+            {
+              "key": "START",
+              "does": "play / stop"
+            }
+          ],
+          "tip": "From SONG, START plays the song; from the other screens, the scene being worked on.",
+          "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
+          "clip": {
+            "id": "manual-start",
+            "mp4": "/apotheca/manual/clips/manual-start.mp4",
+            "poster": "/apotheca/manual/clips/manual-start.png",
+            "seconds": 4.7
+          }
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "drums",
-   "title": "DRUM GRID",
-   "tab": "PTRN",
-   "about": "A drum track's cell, one bar at a time: eight lanes, sixteen steps. A block is a hit; how tall it is, is how loud.",
-   "still": "/apotheca/manual/drums.png",
-   "width": 640,
-   "height": 480,
-   "hotspots": [
-    {
-     "id": "grid.steps",
-     "rect": [
-      116,
-      54,
-      510,
-      325
-     ],
-     "title": "THE GRID",
-     "overview": "A block is a hit: taller is louder, off centre is nudged, faded is a chance. The purple column is the step playing.",
-     "buttons": [
-      {
-       "key": "A",
-       "does": "place a hit"
-      },
-      {
-       "key": "HLD-A",
-       "does": "level and nudge"
-      },
-      {
-       "key": "Y",
-       "does": "chance"
-      },
-      {
-       "key": "B",
-       "does": "delete"
-      },
-      {
-       "key": "HLD-X",
-       "does": "its step effects"
-      },
-      {
-       "key": "HLD-R1",
-       "does": "paint"
-      }
-     ],
-     "tip": "Y on an empty step places a maybe: a hit at 50%.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-drums",
-     "clip": {
-      "id": "manual-grid-steps",
-      "mp4": "/apotheca/manual/clips/manual-grid-steps.mp4",
-      "webm": "/apotheca/manual/clips/manual-grid-steps.webm",
-      "poster": "/apotheca/manual/clips/manual-grid-steps.png",
-      "seconds": 8.1
-     }
-    },
-    {
-     "id": "grid.strip",
-     "rect": [
-      8,
-      384,
-      624,
-      70
-     ],
-     "title": "UNDER THE CURSOR",
-     "overview": "What is under the cursor, spelled out: the lane, the step, the hit's level, nudge, chance and start.",
-     "buttons": [
-      {
-       "key": "HLD-X",
-       "does": "on a hit: its step effects here"
-      }
-     ],
-     "tip": "With X held each button stands right under the thing it sets.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#step-effects"
-    },
-    {
-     "id": "grid.lane-names",
-     "rect": [
-      8,
-      54,
-      104,
-      325
-     ],
-     "title": "LANES",
-     "overview": "Eight drums, one lane each. The name's box is also its volume: filled as far as the drum is turned up.",
-     "buttons": [
-      {
-       "key": "X",
-       "does": "hear the drum"
-      },
-      {
-       "key": "HLD-A",
-       "does": "its volume"
-      },
-      {
-       "key": "HLD-Y",
-       "does": "up / down: the lane dice"
-      },
-      {
-       "key": "Y",
-       "does": "roll the lane anew"
-      },
-      {
-       "key": "HLD-X",
-       "does": "its FEEL"
-      }
-     ],
-     "tip": "With Y held, R1 and L1 spread hits evenly over the bar (EVEN).",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-drums",
-     "clip": {
-      "id": "manual-grid-lanes",
-      "mp4": "/apotheca/manual/clips/manual-grid-lanes.mp4",
-      "webm": "/apotheca/manual/clips/manual-grid-lanes.webm",
-      "poster": "/apotheca/manual/clips/manual-grid-lanes.png",
-      "seconds": 7.4
-     }
-    },
-    {
-     "id": "hints",
-     "rect": [
-      0,
-      456,
-      640,
-      24
-     ],
-     "title": "THE HINT BAR",
-     "overview": "What the buttons do here, where the cursor is now. It changes as the cursor moves or a button is held.",
-     "buttons": [
-      {
-       "key": "A",
-       "does": "place, open, pick"
-      },
-      {
-       "key": "B",
-       "does": "delete, empty, go back"
-      },
-      {
-       "key": "X",
-       "does": "hear it"
-      }
-     ],
-     "tip": "Only what is particular to the spot is listed; the help card has the rest.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen"
-    },
-    {
-     "id": "grid.step-numbers",
-     "rect": [
-      116,
-      29,
-      510,
-      22
-     ],
-     "title": "STEPS",
-     "overview": "The sixteen steps of the bar, counted through the cell: bar 2 reads 17 to 32.",
-     "buttons": [
-      {
-       "key": "SEL + L2 / R2",
-       "does": "the scene a step shorter / longer"
-      }
-     ],
-     "tip": "A scene of fewer steps shades the ones it never plays.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#a-scene-of-any-length"
-    },
-    {
-     "id": "hints.help",
-     "rect": [
-      542,
-      458,
-      96,
-      20
-     ],
-     "title": "HELP",
-     "overview": "Hold MENU and a card comes up: what the buttons do on every screen, and the battery.",
-     "buttons": [
-      {
-       "key": "MENU",
-       "does": "held: the help card"
-      }
-     ],
-     "tip": "On a handheld whose MENU button the firmware keeps, hold SEL by itself instead.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#apotheca-manual",
-     "clip": {
-      "id": "manual-help",
-      "mp4": "/apotheca/manual/clips/manual-help.mp4",
-      "webm": "/apotheca/manual/clips/manual-help.webm",
-      "poster": "/apotheca/manual/clips/manual-help.png",
-      "seconds": 4.7
-     }
-    },
-    {
-     "id": "topbar.tempo",
-     "rect": [
-      543,
-      2,
-      66,
-      22
-     ],
-     "title": "TEMPO",
-     "overview": "Up from the top lane the cursor stops on the tempo. Tap A in time and the tempo follows.",
-     "buttons": [
-      {
-       "key": "A",
-       "does": "tapped in time: the tempo"
-      },
-      {
-       "key": "HLD-A",
-       "does": "up / down: a beat a minute"
-      },
-      {
-       "key": "HLD-Y",
-       "does": "up / down: the song's swing"
-      }
-     ],
-     "tip": "From the second tap it takes the beat of the last five; a pause of two seconds starts again.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-drums",
-     "clip": {
-      "id": "manual-grid-tempo",
-      "mp4": "/apotheca/manual/clips/manual-grid-tempo.mp4",
-      "webm": "/apotheca/manual/clips/manual-grid-tempo.webm",
-      "poster": "/apotheca/manual/clips/manual-grid-tempo.png",
-      "seconds": 5.7
-     }
-    },
-    {
-     "id": "topbar.words",
-     "rect": [
-      378,
-      2,
-      66,
-      22
-     ],
-     "title": "TRACK AND BAR",
-     "overview": "The track, the bar of its cell on screen and the scene. Left of the tempo it is the BARS stop.",
-     "buttons": [
-      {
-       "key": "HLD-A",
-       "does": "on BARS: the bar before / after, how many bars"
-      },
-      {
-       "key": "HLD-L1",
-       "does": "up / down: the bar before / after"
-      }
-     ],
-     "tip": "A cell can be 1, 2, 4 or 8 bars long; it reads 1/2 on the first of two.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#longer-phrases"
-    },
-    {
-     "id": "topbar.playing",
-     "rect": [
-      469,
-      2,
-      65,
-      22
-     ],
-     "title": "PLAYING NOW",
-     "overview": "Which scene plays, and how far through it: one block for each time round, filling as the bars go by.",
-     "buttons": [
-      {
-       "key": "START",
-       "does": "play / stop"
-      }
-     ],
-     "tip": "Watch the blocks fill to see the change to the next scene coming.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song"
-    },
-    {
-     "id": "tab.song",
-     "rect": [
-      41,
-      2,
-      46,
-      22
-     ],
-     "title": "SONG",
-     "overview": "The whole song: its scenes, its tracks, the mixer. Apotheca starts here.",
-     "buttons": [
-      {
-       "key": "SEL",
-       "does": "SONG, from any screen"
-      },
-      {
-       "key": "L2 / R2",
-       "does": "the tabs"
-      }
-     ],
-     "tip": "A tap of SEL from anywhere comes back here; on SONG it opens the list of songs.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.ptrn",
-     "rect": [
-      90,
-      2,
-      46,
-      22
-     ],
-     "title": "PTRN",
-     "overview": "The cell being worked on: a drum grid for a drum track, a piano roll for a synth or a sampler.",
-     "buttons": [
-      {
-       "key": "A",
-       "does": "on a SONG cell: opens it here"
-      },
-      {
-       "key": "L2 / R2",
-       "does": "the tabs"
-      }
-     ],
-     "tip": "PTRN is PATTERN, short so the seven tabs fit.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-drums",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.pads",
-     "rect": [
-      249,
-      2,
-      45,
-      22
-     ],
-     "title": "PADS",
-     "overview": "The buttons as an instrument: eight pads, the drum lanes or eight notes, to play right on the handheld.",
-     "buttons": [
-      {
-       "key": "L1 / R1",
-       "does": "the track before / after"
-      },
-      {
-       "key": "START",
-       "does": "play / stop"
-      }
-     ],
-     "tip": "With recording on and the song playing, every hit is written into the cell that plays.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pads-playing-on-the-device",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.inst",
-     "rect": [
-      138,
-      2,
-      41,
-      22
-     ],
-     "title": "INST",
-     "overview": "The track's instrument: its synth's pages, its sampler or its drum kit, and their presets.",
-     "buttons": [
-      {
-       "key": "HLD-A",
-       "does": "turns a knob with the stick"
-      },
-      {
-       "key": "B",
-       "does": "a macro back to the middle"
-      }
-     ],
-     "tip": "On FOLDER and PRESET, B with A still held puts back the sound you started from.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#inst-a-synth",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.mod",
-     "rect": [
-      208,
-      2,
-      38,
-      22
-     ],
-     "title": "MOD",
-     "overview": "The track's two MODs: a knob that moves by itself, an LFO or a STEPPER, in time with the song.",
-     "buttons": [
-      {
-       "key": "HLD-X",
-       "does": "on any knob: its MOD"
-      },
-      {
-       "key": "HLD-A",
-       "does": "turns a setting"
-      }
-     ],
-     "tip": "A knob with a MOD wears a brass tick that moves while the song plays.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#mod-a-knob-that-moves-by-itself",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "topbar.l2",
-     "rect": [
-      2,
-      2,
-      37,
-      22
-     ],
-     "title": "L2",
-     "overview": "The shoulder button for the screen before. The tabs go round: L2 on SONG is SET.",
-     "buttons": [
-      {
-       "key": "L2",
-       "does": "the screen before"
-      },
-      {
-       "key": "R2",
-       "does": "the screen after"
-      }
-     ],
-     "tip": "Leave SONG with the cursor on a cell and L2 or R2 takes that cell along to the other screens.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "topbar.r2",
-     "rect": [
-      336,
-      2,
-      36,
-      22
-     ],
-     "title": "R2",
-     "overview": "The shoulder button for the screen after: SONG, PTRN, INST, FX, MOD, PADS, SET, and round again.",
-     "buttons": [
-      {
-       "key": "R2",
-       "does": "the screen after"
-      },
-      {
-       "key": "L2",
-       "does": "the screen before"
-      }
-     ],
-     "tip": "On the drum grid R2 with R1 held paints random levels instead; by itself it is always the next screen.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.set",
-     "rect": [
-      296,
-      2,
-      35,
-      22
-     ],
-     "title": "SET",
-     "overview": "The song's settings and the handheld's: TEMPO, KEY and SCALE, BOUNCE, the look, the volume, WIFI.",
-     "buttons": [
-      {
-       "key": "L1 / R1",
-       "does": "the heading before / after"
-      },
-      {
-       "key": "B",
-       "does": "a setting back to its usual"
-      }
-     ],
-     "tip": "The build number is at the top right of SET.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#setup-the-set-tab",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.fx",
-     "rect": [
-      181,
-      2,
-      25,
-      22
-     ],
-     "title": "FX",
-     "overview": "The track's three effects, its sends to ECHO and SPACE, the two buses and the master's effects. Everything in view.",
-     "buttons": [
-      {
-       "key": "HLD-A",
-       "does": "turns a dial, or tries effects on a line"
-      },
-      {
-       "key": "HLD-Y",
-       "does": "moves a line up or down"
-      }
-     ],
-     "tip": "Hold A on a line and step through the effects by ear; B with A still held puts back what was there.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#fx",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "topbar.play",
-     "rect": [
-      617,
-      2,
-      18,
-      22
-     ],
-     "title": "PLAY / STOP",
-     "overview": "A triangle while it plays, a red square when stopped.",
-     "buttons": [
-      {
-       "key": "START",
-       "does": "play / stop"
-      }
-     ],
-     "tip": "From SONG, START plays the song; from the other screens, the scene being worked on.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
-     "clip": {
-      "id": "manual-start",
-      "mp4": "/apotheca/manual/clips/manual-start.mp4",
-      "webm": "/apotheca/manual/clips/manual-start.webm",
-      "poster": "/apotheca/manual/clips/manual-start.png",
-      "seconds": 4.7
-     }
-    }
-   ]
-  },
-  {
-   "id": "roll",
-   "title": "PIANO ROLL",
-   "tab": "PTRN",
-   "about": "A synth track's cell, a piano roll on its side: the keys across the top, the bar running down the screen, step 1 at the top.",
-   "still": "/apotheca/manual/roll.png",
-   "width": 640,
-   "height": 480,
-   "hotspots": [
-    {
-     "id": "roll.grid",
-     "rect": [
-      28,
-      69,
-      598,
-      334
-     ],
-     "title": "NOTES",
-     "overview": "A note is as tall as it is long and filled across as far as it is loud.",
-     "buttons": [
-      {
-       "key": "A",
-       "does": "place a note"
-      },
-      {
-       "key": "HLD-A",
-       "does": "level and length"
-      },
-      {
-       "key": "HLD-Y",
-       "does": "pick a chord"
-      },
-      {
-       "key": "B",
-       "does": "delete"
-      },
-      {
-       "key": "HLD-R1",
-       "does": "carry it anywhere"
-      },
-      {
-       "key": "HLD-X",
-       "does": "ratchet, glide, throw"
-      }
-     ],
-     "tip": "B with R1 still held puts a carried note back where it was.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-a-synth",
-     "clip": {
-      "id": "manual-roll-grid",
-      "mp4": "/apotheca/manual/clips/manual-roll-grid.mp4",
-      "webm": "/apotheca/manual/clips/manual-roll-grid.webm",
-      "poster": "/apotheca/manual/clips/manual-roll-grid.png",
-      "seconds": 8.0
-     }
-    },
-    {
-     "id": "roll.strip",
-     "rect": [
-      4,
-      405,
-      632,
-      49
-     ],
-     "title": "UNDER THE CURSOR",
-     "overview": "The key, the step, and the note's level and length; then how many notes the cell holds.",
-     "buttons": [
-      {
-       "key": "HLD-X",
-       "does": "on a note: its effects here"
-      }
-     ],
-     "tip": "A cell holds up to 64 notes.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#note-effects"
-    },
-    {
-     "id": "roll.keys",
-     "rect": [
-      28,
-      30,
-      598,
-      37
-     ],
-     "title": "KEYS",
-     "overview": "A keyboard across the top, two octaves at a time. The key under the cursor is lit.",
-     "buttons": [
-      {
-       "key": "L1",
-       "does": "zoom: 1, 2 or 3 octaves"
-      },
-      {
-       "key": "X",
-       "does": "hear the key"
-      }
-     ],
-     "tip": "The stick runs along the keys twice as fast as the D-pad held; the keys scroll.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-a-synth",
-     "clip": {
-      "id": "manual-roll-keys",
-      "mp4": "/apotheca/manual/clips/manual-roll-keys.mp4",
-      "webm": "/apotheca/manual/clips/manual-roll-keys.webm",
-      "poster": "/apotheca/manual/clips/manual-roll-keys.png",
-      "seconds": 5.7
-     }
-    },
-    {
-     "id": "hints",
-     "rect": [
-      0,
-      456,
-      640,
-      24
-     ],
-     "title": "THE HINT BAR",
-     "overview": "What the buttons do here, where the cursor is now. It changes as the cursor moves or a button is held.",
-     "buttons": [
-      {
-       "key": "A",
-       "does": "place, open, pick"
-      },
-      {
-       "key": "B",
-       "does": "delete, empty, go back"
-      },
-      {
-       "key": "X",
-       "does": "hear it"
-      }
-     ],
-     "tip": "Only what is particular to the spot is listed; the help card has the rest.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen"
-    },
-    {
-     "id": "roll.step-numbers",
-     "rect": [
-      2,
-      69,
-      24,
-      334
-     ],
-     "title": "STEPS",
-     "overview": "The bar's sixteen steps, running down the screen.",
-     "buttons": [
-      {
-       "key": "HLD-L1",
-       "does": "up / down: the bar before / after; left / right: how many bars"
-      }
-     ],
-     "tip": "Up from step 1 of the first bar is the TEMPO stop.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-a-synth"
-    },
-    {
-     "id": "topbar.words",
-     "rect": [
-      378,
-      2,
-      76,
-      22
-     ],
-     "title": "TRACK AND BAR",
-     "overview": "The track, the bar of its cell on screen and the scene. Left of the tempo it is the BARS stop.",
-     "buttons": [
-      {
-       "key": "HLD-A",
-       "does": "on BARS: the bar before / after, how many bars"
-      },
-      {
-       "key": "HLD-L1",
-       "does": "up / down: the bar before / after"
-      }
-     ],
-     "tip": "A cell can be 1, 2, 4 or 8 bars long; it reads 1/2 on the first of two.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#longer-phrases"
-    },
-    {
-     "id": "topbar.tempo",
-     "rect": [
-      543,
-      2,
-      66,
-      22
-     ],
-     "title": "TEMPO",
-     "overview": "Up from step 1 the cursor stops on the tempo. Tap A in time and the tempo follows.",
-     "buttons": [
-      {
-       "key": "A",
-       "does": "tapped in time: the tempo"
-      },
-      {
-       "key": "HLD-A",
-       "does": "up / down: a beat a minute"
-      },
-      {
-       "key": "HLD-Y",
-       "does": "up / down: the song's swing"
-      }
-     ],
-     "tip": "The same stop as the drum grid's, so the tempo is never two screens away.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-a-synth",
-     "clip": {
-      "id": "manual-grid-tempo",
-      "mp4": "/apotheca/manual/clips/manual-grid-tempo.mp4",
-      "webm": "/apotheca/manual/clips/manual-grid-tempo.webm",
-      "poster": "/apotheca/manual/clips/manual-grid-tempo.png",
-      "seconds": 5.7
-     }
-    },
-    {
-     "id": "topbar.playing",
-     "rect": [
-      469,
-      2,
-      65,
-      22
-     ],
-     "title": "PLAYING NOW",
-     "overview": "Which scene plays, and how far through it: one block for each time round, filling as the bars go by.",
-     "buttons": [
-      {
-       "key": "START",
-       "does": "play / stop"
-      }
-     ],
-     "tip": "Watch the blocks fill to see the change to the next scene coming.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#song"
-    },
-    {
-     "id": "tab.song",
-     "rect": [
-      41,
-      2,
-      46,
-      22
-     ],
-     "title": "SONG",
-     "overview": "The whole song: its scenes, its tracks, the mixer. Apotheca starts here.",
-     "buttons": [
-      {
-       "key": "SEL",
-       "does": "SONG, from any screen"
-      },
-      {
-       "key": "L2 / R2",
-       "does": "the tabs"
-      }
-     ],
-     "tip": "A tap of SEL from anywhere comes back here; on SONG it opens the list of songs.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.ptrn",
-     "rect": [
-      90,
-      2,
-      46,
-      22
-     ],
-     "title": "PTRN",
-     "overview": "The cell being worked on: a drum grid for a drum track, a piano roll for a synth or a sampler.",
-     "buttons": [
-      {
-       "key": "A",
-       "does": "on a SONG cell: opens it here"
-      },
-      {
-       "key": "L2 / R2",
-       "does": "the tabs"
-      }
-     ],
-     "tip": "PTRN is PATTERN, short so the seven tabs fit.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pattern-drums",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.pads",
-     "rect": [
-      249,
-      2,
-      45,
-      22
-     ],
-     "title": "PADS",
-     "overview": "The buttons as an instrument: eight pads, the drum lanes or eight notes, to play right on the handheld.",
-     "buttons": [
-      {
-       "key": "L1 / R1",
-       "does": "the track before / after"
-      },
-      {
-       "key": "START",
-       "does": "play / stop"
-      }
-     ],
-     "tip": "With recording on and the song playing, every hit is written into the cell that plays.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#pads-playing-on-the-device",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.inst",
-     "rect": [
-      138,
-      2,
-      41,
-      22
-     ],
-     "title": "INST",
-     "overview": "The track's instrument: its synth's pages, its sampler or its drum kit, and their presets.",
-     "buttons": [
-      {
-       "key": "HLD-A",
-       "does": "turns a knob with the stick"
-      },
-      {
-       "key": "B",
-       "does": "a macro back to the middle"
-      }
-     ],
-     "tip": "On FOLDER and PRESET, B with A still held puts back the sound you started from.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#inst-a-synth",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.mod",
-     "rect": [
-      208,
-      2,
-      38,
-      22
-     ],
-     "title": "MOD",
-     "overview": "The track's two MODs: a knob that moves by itself, an LFO or a STEPPER, in time with the song.",
-     "buttons": [
-      {
-       "key": "HLD-X",
-       "does": "on any knob: its MOD"
-      },
-      {
-       "key": "HLD-A",
-       "does": "turns a setting"
-      }
-     ],
-     "tip": "A knob with a MOD wears a brass tick that moves while the song plays.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#mod-a-knob-that-moves-by-itself",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "topbar.l2",
-     "rect": [
-      2,
-      2,
-      37,
-      22
-     ],
-     "title": "L2",
-     "overview": "The shoulder button for the screen before. The tabs go round: L2 on SONG is SET.",
-     "buttons": [
-      {
-       "key": "L2",
-       "does": "the screen before"
-      },
-      {
-       "key": "R2",
-       "does": "the screen after"
-      }
-     ],
-     "tip": "Leave SONG with the cursor on a cell and L2 or R2 takes that cell along to the other screens.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "topbar.r2",
-     "rect": [
-      336,
-      2,
-      36,
-      22
-     ],
-     "title": "R2",
-     "overview": "The shoulder button for the screen after: SONG, PTRN, INST, FX, MOD, PADS, SET, and round again.",
-     "buttons": [
-      {
-       "key": "R2",
-       "does": "the screen after"
-      },
-      {
-       "key": "L2",
-       "does": "the screen before"
-      }
-     ],
-     "tip": "On the drum grid R2 with R1 held paints random levels instead; by itself it is always the next screen.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.set",
-     "rect": [
-      296,
-      2,
-      35,
-      22
-     ],
-     "title": "SET",
-     "overview": "The song's settings and the handheld's: TEMPO, KEY and SCALE, BOUNCE, the look, the volume, WIFI.",
-     "buttons": [
-      {
-       "key": "L1 / R1",
-       "does": "the heading before / after"
-      },
-      {
-       "key": "B",
-       "does": "a setting back to its usual"
-      }
-     ],
-     "tip": "The build number is at the top right of SET.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#setup-the-set-tab",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "tab.fx",
-     "rect": [
-      181,
-      2,
-      25,
-      22
-     ],
-     "title": "FX",
-     "overview": "The track's three effects, its sends to ECHO and SPACE, the two buses and the master's effects. Everything in view.",
-     "buttons": [
-      {
-       "key": "HLD-A",
-       "does": "turns a dial, or tries effects on a line"
-      },
-      {
-       "key": "HLD-Y",
-       "does": "moves a line up or down"
-      }
-     ],
-     "tip": "Hold A on a line and step through the effects by ear; B with A still held puts back what was there.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#fx",
-     "clip": {
-      "id": "manual-tabs",
-      "mp4": "/apotheca/manual/clips/manual-tabs.mp4",
-      "webm": "/apotheca/manual/clips/manual-tabs.webm",
-      "poster": "/apotheca/manual/clips/manual-tabs.png",
-      "seconds": 7.3
-     }
-    },
-    {
-     "id": "topbar.play",
-     "rect": [
-      617,
-      2,
-      18,
-      22
-     ],
-     "title": "PLAY / STOP",
-     "overview": "A triangle while it plays, a red square when stopped.",
-     "buttons": [
-      {
-       "key": "START",
-       "does": "play / stop"
-      }
-     ],
-     "tip": "From SONG, START plays the song; from the other screens, the scene being worked on.",
-     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#the-same-on-every-screen",
-     "clip": {
-      "id": "manual-start",
-      "mp4": "/apotheca/manual/clips/manual-start.mp4",
-      "webm": "/apotheca/manual/clips/manual-start.webm",
-      "poster": "/apotheca/manual/clips/manual-start.png",
-      "seconds": 4.7
-     }
-    }
-   ]
-  }
- ]
+  ]
 }
