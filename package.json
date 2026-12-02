@@ -16,12 +16,13 @@
     "gray-matter": "^4.0.3",
     "lucide-react": "latest",
     "micromark": "^4.0.2",
-    "next": "latest",
+    "next": "16.4.5",
     "react": "latest",
     "react-dom": "latest"
   },
   "devDependencies": {
     "@eslint/eslintrc": "latest",
+    "@opennextjs/cloudflare": "1.20.19",
     "@tailwindcss/postcss": "latest",
     "@types/node": "latest",
     "@types/react": "latest",
@@ -30,6 +31,7 @@
     "eslint-config-next": "latest",
     "playwright": "^1.61.0",
     "tailwindcss": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "wrangler": "^4.170.0"
   }
 }
