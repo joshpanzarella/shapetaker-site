@@ -1,21 +1,31 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Serif } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
-const ibmPlexSans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// The fonts are kept in the site (src/fonts, from @fontsource 5.3.0, OFL: IBM-Plex-OFL.txt), not fetched from
+// Google at build time: a failed fetch on Cloudflare's builder failed the whole build (2026-12-01).
+const ibmPlexSans = localFont({
+  src: [
+    { path: "../fonts/ibm-plex-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/ibm-plex-sans-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/ibm-plex-sans-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/ibm-plex-sans-latin-700-normal.woff2", weight: "700", style: "normal" }
+  ],
   display: "swap",
   variable: "--font-plex-sans"
 });
 
 // body prose, the printed-manual voice; Plex Sans remains for
 // display-font fallbacks and to match the small print on the panels
-const ibmPlexSerif = IBM_Plex_Serif({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const ibmPlexSerif = localFont({
+  src: [
+    { path: "../fonts/ibm-plex-serif-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/ibm-plex-serif-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/ibm-plex-serif-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/ibm-plex-serif-latin-700-normal.woff2", weight: "700", style: "normal" }
+  ],
   display: "swap",
   variable: "--font-plex-serif"
 });
