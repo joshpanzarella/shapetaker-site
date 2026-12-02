@@ -1,3 +1,4 @@
+import type React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { MorphingTitle } from "@/components/MorphingTitle";
@@ -19,6 +20,39 @@ const MODULE_TYPES: { type: string; slugs: string[] }[] = [
   { type: "scopes, meters and visuals", slugs: ["dioptra", "specula", "augury", "nocturne-tv"] },
   { type: "expanders and utilities", slugs: ["recollect", "alembic", "crucible", "utility-panel"] },
 ];
+
+// Each module's kind in a few words, for its small tile here (the long description is on its own page).
+const MODULE_KINDS: Record<string, string> = {
+  clairaudient: "stereo dual oscillator",
+  torsion: "phase distortion oscillator",
+  entanglement: "fm oscillator",
+  legion: "super saw oscillator",
+  athanor: "strummed chord instrument",
+  tetrarch: "drum machine",
+  concordance: "paraphonic ensemble",
+  reliquary: "granular memory",
+  involution: "dual morphing filter",
+  incantation: "resonant filter bank",
+  figura: "morphing filter cube",
+  reverie: "plate reverb",
+  tessellation: "stereo delay network",
+  chiaroscuro: "vca and distortion",
+  transmutation: "chord sequencer",
+  campanile: "chord arpeggiator",
+  susurrus: "gliding chord voices",
+  evocation: "gesture envelope",
+  fatebinder: "euclidean lfo",
+  chimera: "performance mixer",
+  divergence: "stereo routing switch",
+  dioptra: "oscilloscope",
+  specula: "vu meters",
+  augury: "chord identifier",
+  "nocturne-tv": "video synthesizer",
+  recollect: "gesture memory expander",
+  alembic: "output expander",
+  crucible: "input expander",
+  "utility-panel": "blank panel",
+};
 
 function groupedModules() {
   const visible = getVisibleModules();
@@ -78,20 +112,26 @@ export default function ManualsPage() {
         {groups.map(({ type, modules }) => (
           <div className="manual-group__type" key={type}>
             <span className="eyebrow manual-group__type-title">{type}</span>
-            <div className="manual-index">
-              {modules.map((module) => (
-                <article className="manual-index__item" key={module.slug}>
-                  <div>
-                    <span className="eyebrow">{module.status}</span>
-                    <h3>{module.name}</h3>
-                    <p>{module.summary}</p>
-                  </div>
-                  <Link className="button button--ghost" href={`/modules/${module.slug}`}>
-                    open
-                    <ArrowUpRight size={17} aria-hidden="true" />
+            <div className="manual-tiles">
+              {modules.map((module) => {
+                const Icon = module.icon;
+                return (
+                  <Link
+                    className="manual-tile"
+                    key={module.slug}
+                    href={`/modules/${module.slug}`}
+                    style={{ "--tile-accent": module.accent, "--tile-accent-soft": module.accentSoft } as React.CSSProperties}
+                  >
+                    <span className="manual-tile__mark" aria-hidden="true">
+                      <Icon size={22} strokeWidth={1.6} />
+                    </span>
+                    <span className="manual-tile__text">
+                      <span className="manual-tile__name">{module.name}</span>
+                      <span className="manual-tile__kind">{MODULE_KINDS[module.slug] ?? module.category}</span>
+                    </span>
                   </Link>
-                </article>
-              ))}
+                );
+              })}
             </div>
           </div>
         ))}
