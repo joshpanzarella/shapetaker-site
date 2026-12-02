@@ -22,6 +22,8 @@ export type ApothecaScreen = {
   id: string;
   title: string;
   tab: string;
+  group: string; // the row of screens under the tab: an instrument's pages are one group (PHAZED, FM-6 ...)
+  section?: string; // a row-one button of its own (HELP, drawn over another tab's screen)
   kind?: string; // "drums" or "synth": a track's screens (PTRN and INST keep to the kind when a tab is clicked)
   about: string;
   still: string;
@@ -32,6 +34,15 @@ export type ApothecaScreen = {
 export type ApothecaManual = { build: string; tabs: string[]; screens: ApothecaScreen[] };
 
 const data = manual as ApothecaManual;
+
+// The screen buttons: row one the tabs (and HELP), row two a tab's groups (the kit and each instrument on INST), row
+// three a group's pages. In the data's order, so the generator decides it.
+const sectionOf = (s: ApothecaScreen) => s.section ?? s.tab;
+function unique(list: string[]) {
+  return list.filter((x, i) => list.indexOf(x) === i);
+}
+const SECTIONS = unique(data.screens.map(sectionOf));
+const firstOf = (pick: (s: ApothecaScreen) => boolean) => data.screens.find(pick) ?? data.screens[0];
 const SOUND_KEY = "apotheca-manual-sound";
 
 // A chip as the handheld's hint bar draws it: HLD-A, SEL, and the directions as arrows.
@@ -78,23 +89,32 @@ export function ApothecaExplorer() {
     setPlayingId(null);
   }, []);
 
-  // A tab goes to its screen (PTRN again: the other PTRN screen), L2 / R2 to the screen before / after.
+  // A tab goes to its first screen (the same track's kind where there is one: the drum grid's INST is the kit); the tab
+  // again goes to its next group (INST: the next instrument). L2 / R2 go to the tab before / after, as on the handheld.
   const screenFor = useCallback(
     (hotspotId: string): string | null => {
-      const index = data.screens.findIndex((s) => s.id === screen.id);
-      if (hotspotId === "topbar.l2") return data.screens[(index - 1 + data.screens.length) % data.screens.length].id;
-      if (hotspotId === "topbar.r2") return data.screens[(index + 1) % data.screens.length].id;
+      const toTab = (tab: string) => {
+        const groups = data.screens.filter((s) => s.tab === tab && !s.section);
+        if (!groups.length) return null;
+        if (screen.tab === tab && !screen.section) {
+          const names = unique(groups.map((s) => s.group));
+          const next = names[(names.indexOf(screen.group) + 1) % names.length];
+          return firstOf((s) => s.tab === tab && s.group === next).id;
+        }
+        return (groups.find((s) => screen.kind && s.kind === screen.kind) ?? groups[0]).id;
+      };
+      const at = data.tabs.indexOf(screen.tab);
+      if (hotspotId === "topbar.l2") return toTab(data.tabs[(at - 1 + data.tabs.length) % data.tabs.length]);
+      if (hotspotId === "topbar.r2") return toTab(data.tabs[(at + 1) % data.tabs.length]);
       if (!hotspotId.startsWith("tab.")) return null;
-      const tab = hotspotId.slice(4).toUpperCase();
-      const matching = data.screens.filter((s) => s.tab === tab);
-      if (!matching.length) return null;
-      const at = matching.findIndex((s) => s.id === screen.id);
-      if (at >= 0) return matching[(at + 1) % matching.length].id; // the tab again: its other screen
-      // From another tab: the same track's kind where there is one (the drum grid's INST is the kit), else the first.
-      return (matching.find((s) => screen.kind && s.kind === screen.kind) ?? matching[0]).id;
+      return toTab(hotspotId.slice(4).toUpperCase());
     },
     [screen]
   );
+  const section = sectionOf(screen);
+  const groups = unique(data.screens.filter((s) => sectionOf(s) === section).map((s) => s.group));
+  const pages = data.screens.filter((s) => sectionOf(s) === section && s.group === screen.group);
+  const named = screen.group !== screen.title ? `${screen.group} · ${screen.title}` : screen.title;
 
   const play = useCallback(
     (h: ApothecaHotspot) => {
@@ -167,12 +187,43 @@ export function ApothecaExplorer() {
   return (
     <section className="apotheca-explorer" aria-label="Apotheca interactive manual">
       <nav className="apotheca-explorer__screens" aria-label="screens">
-        {data.screens.map((s) => (
-          <button key={s.id} type="button" className={s.id === screen.id ? "is-active" : ""} aria-pressed={s.id === screen.id} onClick={() => goTo(s.id)}>
-            {s.tab !== s.title ? <span className="apotheca-explorer__screen-tab">{s.tab}</span> : null}
-            {s.title}
-          </button>
-        ))}
+        <div className="apotheca-explorer__row" role="group" aria-label="tabs">
+          {SECTIONS.map((name) => (
+            <button
+              key={name}
+              type="button"
+              className={name === section ? "is-active" : ""}
+              aria-pressed={name === section}
+              onClick={() => name !== section && goTo(firstOf((s) => sectionOf(s) === name).id)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        {groups.length > 1 ? (
+          <div className="apotheca-explorer__row apotheca-explorer__row--groups" role="group" aria-label={`${section} screens`}>
+            {groups.map((g) => (
+              <button
+                key={g}
+                type="button"
+                className={g === screen.group ? "is-active" : ""}
+                aria-pressed={g === screen.group}
+                onClick={() => g !== screen.group && goTo(firstOf((s) => sectionOf(s) === section && s.group === g).id)}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {pages.length > 1 ? (
+          <div className="apotheca-explorer__row apotheca-explorer__row--pages" role="group" aria-label={`${screen.group} pages`}>
+            {pages.map((s) => (
+              <button key={s.id} type="button" className={s.id === screen.id ? "is-active" : ""} aria-pressed={s.id === screen.id} onClick={() => goTo(s.id)}>
+                {s.title}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </nav>
 
       <div className="apotheca-explorer__device">
@@ -211,7 +262,7 @@ export function ApothecaExplorer() {
           <div className="apotheca-explorer__screen" style={{ "--screen-aspect": `${screen.width} / ${screen.height}` } as CSSProperties} onPointerLeave={() => setHoverId(null)}>
             {/* A plain img: the still is 640x480 and drawn at 2x with nearest-neighbour; an optimiser would smooth it. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="apotheca-explorer__still" src={screen.still} alt={`Apotheca's ${screen.title} screen`} width={screen.width} height={screen.height} />
+            <img className="apotheca-explorer__still" src={screen.still} alt={`Apotheca's ${named} screen`} width={screen.width} height={screen.height} />
             {screen.hotspots.map((h) => {
               const [x, y, w, hgt] = h.rect;
               const active = spot?.id === h.id;
@@ -249,7 +300,7 @@ export function ApothecaExplorer() {
           <>
             <span className="readout-kicker">
               <MousePointer2 size={16} aria-hidden="true" />
-              {screen.title}
+              {named}
             </span>
             <h2>{spot.title}</h2>
             <p className="apotheca-readout__overview">{spot.overview}</p>
@@ -285,7 +336,7 @@ export function ApothecaExplorer() {
               <MousePointer2 size={16} aria-hidden="true" />
               {screen.tab}
             </span>
-            <h2>{screen.title}</h2>
+            <h2>{named}</h2>
             <p className="apotheca-readout__overview">{screen.about}</p>
             <p className="apotheca-readout__tip">
               <strong>try it</strong> Point at any part of the screen, or tap it. Click it again to see it used, sound and all.

@@ -52,7 +52,7 @@
   Neokurat is loaded from public/fonts for brand and display text.
   Routed Gothic (regular/narrow/wide) is the engraved panel-label voice,
   matching the lettering routed into the module faceplates.
-  IBM Plex Sans is loaded through next/font/google in src/app/layout.tsx.
+  IBM Plex Sans is loaded through next/font/local in src/app/layout.tsx (the files in src/fonts).
 */
 
 :root {
@@ -3886,9 +3886,29 @@ h3 {
 
 .apotheca-explorer__screens {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 0.4rem;
   width: var(--apotheca-screen-w);
+  max-width: 100%;
+}
+
+.apotheca-explorer__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* Rows two and three (a tab's groups, a group's pages): smaller, so the first row stays the way in. */
+.apotheca-explorer__row--groups button,
+.apotheca-explorer__row--pages button {
+  min-height: 34px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.72rem;
+}
+
+.apotheca-explorer__row--pages {
+  padding-left: 0.6rem;
+  border-left: 2px solid var(--line-strong);
 }
 
 .apotheca-explorer__screens button {
@@ -3918,14 +3938,6 @@ h3 {
   color: var(--ink);
   border-color: var(--focus-purple);
   box-shadow: inset 0 -3px 0 var(--focus-purple);
-}
-
-.apotheca-explorer__screen-tab {
-  padding: 0.05rem 0.35rem;
-  background: #d9c9a3;
-  color: #1c1915;
-  font-family: var(--font-label);
-  letter-spacing: 0.04em;
 }
 
 .apotheca-explorer__device {
