@@ -3850,7 +3850,7 @@ h3 {
    The handheld's screen as drawn by Apotheca itself, doubled with nearest-neighbour; rectangles over its parts
    (hover teal, picked purple, as the module manuals' hot spots); the readout below. */
 .apotheca-explorer {
-  --apotheca-screen-w: min(100%, 1280px);
+  --apotheca-screen-w: min(100%, 640px);
   display: grid;
   grid-template-areas: "screens" "device" "readout";
   gap: 1rem;
@@ -3865,11 +3865,11 @@ h3 {
 .apotheca-readout { grid-area: readout; }
 
 /* A desk: the readout beside the screen, so pointing at a part shows its words in view. The screen is as big as
-   the window lets it be, up to 2x (1280 wide); a 1440x900 window gives it about 1.4x. */
+   the window lets it be, up to the handheld's own 640 wide (owner, 2026-12-02: 2x was too large and blurred; at 640 a Retina screen shows each pixel as 2x2). */
 @media (min-width: 1100px) {
   .apotheca-explorer {
     --apotheca-readout-w: 380px;
-    --apotheca-screen-w: min(1280px, calc(100vw - 7rem - var(--apotheca-readout-w) - 1.5rem), calc((100svh - 9rem) * 4 / 3));
+    --apotheca-screen-w: min(640px, calc(100vw - 7rem - var(--apotheca-readout-w) - 1.5rem), calc((100svh - 9rem) * 4 / 3));
     grid-template-areas: "screens screens" "device readout";
     grid-template-columns: var(--apotheca-screen-w) var(--apotheca-readout-w);
     justify-content: center;
