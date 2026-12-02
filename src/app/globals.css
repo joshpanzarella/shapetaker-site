@@ -1676,10 +1676,9 @@ h3 {
   display: grid;
   flex: none;
   place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border: 1px solid var(--tile-accent, var(--line));
-  border-radius: 50%;
+  width: 2.9rem;
+  height: 2.9rem;
+  clip-path: var(--chamfer);
   color: var(--tile-accent, var(--ink));
   background: var(--tile-accent-soft, transparent);
 }

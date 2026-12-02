@@ -2,6 +2,7 @@ import type React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { MorphingTitle } from "@/components/MorphingTitle";
+import { ModuleMark, hasModuleMark } from "@/components/ModuleMark";
 import { getVisibleModules, type ModuleSpec } from "@/data/modules";
 
 export const metadata = {
@@ -123,7 +124,7 @@ export default function ManualsPage() {
                     style={{ "--tile-accent": module.accent, "--tile-accent-soft": module.accentSoft } as React.CSSProperties}
                   >
                     <span className="manual-tile__mark" aria-hidden="true">
-                      <Icon size={22} strokeWidth={1.6} />
+                      {hasModuleMark(module.slug) ? <ModuleMark slug={module.slug} size={30} /> : <Icon size={22} strokeWidth={1.6} />}
                     </span>
                     <span className="manual-tile__text">
                       <span className="manual-tile__name">{module.name}</span>
