@@ -1,6 +1,6 @@
 {
  "generated": "by scripts/interactive-manual.sh in the apotheca repository; do not edit",
- "build": "1171",
+ "build": "1189",
  "tabs": [
   "SONG",
   "PTRN",
@@ -12768,7 +12768,7 @@
    "id": "fm6",
    "title": "MAIN",
    "tab": "INST",
-   "about": "FM-6's MAIN: six-operator FM, 160 factory sounds in five banks, eight macros and eight pages.",
+   "about": "FM-6's MAIN: six-operator FM, 256 factory sounds in eight banks, eight macros and eight pages.",
    "still": "/apotheca/manual/fm6.png",
    "width": 640,
    "height": 480,
@@ -13328,7 +13328,7 @@
    "id": "fm6-voice",
    "title": "VOICE AND LFO",
    "tab": "INST",
-   "about": "The whole voice: its ALGORITHM, FEEDBACK, TRANSPOSE and the LFO.",
+   "about": "The whole voice: its ALGORITHM, drawn, FEEDBACK, TRANSPOSE and the LFO.",
    "still": "/apotheca/manual/fm6-voice.png",
    "width": 640,
    "height": 480,
@@ -13381,6 +13381,25 @@
       }
      ],
      "tip": "A flat line is silence: play something to see it move.",
+     "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#inst-a-synth"
+    },
+    {
+     "id": "inst.wiring",
+     "rect": [
+      479,
+      295,
+      153,
+      111
+     ],
+     "title": "THE ALGORITHM",
+     "overview": "Which operator bends which, drawn: the ones heard on the bottom row, each one that bends another over it, the brass loop its FEEDBACK. An operator turned off is faded.",
+     "buttons": [
+      {
+       "key": "HLD-A",
+       "does": "on ALGORITHM: up / down, and the picture turns with it"
+      }
+     ],
+     "tip": "More boxes on the bottom row is more sounds side by side; a tall stack is one bright, bent sound.",
      "manualLink": "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md#inst-a-synth"
     },
     {
@@ -28557,7 +28576,7 @@
    "id": "fx-master",
    "title": "MASTER",
    "tab": "FX",
-   "about": "The master's effects: on everything, after the mix.",
+   "about": "The master's effects: on everything, after the mix and the master LEVEL. Here MASTER, a glue compressor into a limiter in one slot: GLUE and CEILING each switch their side OFF.",
    "still": "/apotheca/manual/fx-master.png",
    "width": 640,
    "height": 480,
@@ -31287,9 +31306,9 @@
     {
      "id": "set.build",
      "rect": [
-      461,
+      458,
       30,
-      167,
+      170,
       20
      ],
      "title": "BUILD",
@@ -31973,9 +31992,9 @@
     {
      "id": "set.build",
      "rect": [
-      461,
+      458,
       30,
-      167,
+      170,
       20
      ],
      "title": "BUILD",
@@ -32656,9 +32675,9 @@
     {
      "id": "set.build",
      "rect": [
-      461,
+      458,
       30,
-      167,
+      170,
       20
      ],
      "title": "BUILD",
@@ -33338,9 +33357,9 @@
     {
      "id": "set.build",
      "rect": [
-      461,
+      458,
       30,
-      167,
+      170,
       20
      ],
      "title": "BUILD",
