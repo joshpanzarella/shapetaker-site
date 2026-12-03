@@ -18,7 +18,7 @@
  *
  * Requirements:
  *   - The plugin must be BUILT at ~/src/shapetaker (plugin.dylib +
- *     res/). Panels render from the compiled build — rebuild the plugin
+ *     res/). Panels render from the compiled build, so rebuild the plugin
  *     first or your art change won't appear.
  *   - VCV Rack 2 Pro installed. Rack briefly opens a window; let it.
  *
@@ -82,11 +82,11 @@ const wanted = (rackName, slug) =>
 
 // ── 1. render via VCV Rack ──────────────────────────────────────────
 if (!fs.existsSync(path.join(PLUGIN_DIR, "plugin.dylib"))) {
-  console.error(`no plugin build at ${PLUGIN_DIR} — build the plugin first (make) or set SHAPETAKER_PLUGIN_DIR`);
+  console.error(`no plugin build at ${PLUGIN_DIR}: build the plugin first (make) or set SHAPETAKER_PLUGIN_DIR`);
   process.exit(1);
 }
 if (!fs.existsSync(RACK_BIN)) {
-  console.error(`VCV Rack not found at ${RACK_BIN} — set RACK_BIN`);
+  console.error(`VCV Rack not found at ${RACK_BIN}: set RACK_BIN`);
   process.exit(1);
 }
 
@@ -98,7 +98,7 @@ fs.rmSync(link, { force: true });
 fs.symlinkSync(PLUGIN_DIR, link);
 fs.rmSync(path.join(rackUserDir, "screenshots"), { recursive: true, force: true });
 
-console.log(`rendering panels via VCV Rack (zoom ${ZOOM}) — a Rack window will open briefly...`);
+console.log(`rendering panels via VCV Rack (zoom ${ZOOM}); a Rack window will open briefly...`);
 execFileSync(RACK_BIN, ["-u", rackUserDir, "-t", String(ZOOM)], { stdio: "ignore" });
 
 const shotsDir = path.join(rackUserDir, "screenshots", "shapetaker");
@@ -116,7 +116,7 @@ for (const file of renders) {
   if (IGNORED.has(rackName)) continue;
   const slug = slugMap[rackName];
   if (!slug) {
-    console.warn(`? ${rackName}: no site slug mapped — add it to slugMap (and modules.ts) when it should appear on the site`);
+    console.warn(`? ${rackName}: no site slug mapped: add it to slugMap (and modules.ts) when it should appear on the site`);
     continue;
   }
   if (!wanted(rackName, slug)) continue;
@@ -189,7 +189,7 @@ for (const file of renders) {
       .replace(imgRe, `$1/modules/${slug}/${nextName}$2${width}$3${height}`);
     console.log(`✓ ${slug}: ${width}x${height} (${hp} hp) -> ${nextName}, ${Math.round(webp.length / 1024)} KB, modules.ts updated`);
   } else {
-    console.warn(`✓ ${slug}: wrote ${nextName} but found no panelImage entry in modules.ts — wire it up manually`);
+    console.warn(`✓ ${slug}: wrote ${nextName} but found no panelImage entry in modules.ts: wire it up manually`);
   }
   updated++;
 }

@@ -330,7 +330,7 @@ export const modules: ModuleSpec[] = [
           "100% lands every flip on schedule; lower values make each flip probabilistic.",
           "an internal guard keeps 100% stable in MUTUAL mode.",
         ],
-        tip: "sweep 60–100% with MUTUAL engaged, the signature live move.",
+        tip: "sweep 60 to 100% with MUTUAL engaged, the signature live move.",
       },
       {
         id: "rev-ch-atten",
@@ -339,7 +339,7 @@ export const modules: ModuleSpec[] = [
         x: 30.0,
         y: 60.5,
         size: 11,
-        description: "bipolar attenuverter for REV. CH. CV: ±100 percentage points over 0–10 V, clamped to 0–100%.",
+        description: "bipolar attenuverter for REV. CH. CV: ±100 percentage points over 0 to 10 V, clamped to 0 to 100%.",
         tip: "patch stepped random here and every voice rolls its own dice.",
       },
       {
@@ -376,7 +376,7 @@ export const modules: ModuleSpec[] = [
         y: 75.4,
         size: 14,
         description: [
-          "mono-to-wide, 0–200%: 0% is mono, 100% natural stereo.",
+          "mono-to-wide, 0 to 200%: 0% is mono, 100% natural stereo.",
           "past center the channels' motion drifts out of phase, at 200% the formants sweep in opposition.",
         ],
         tip: "mono-safe at any setting; extreme settings add a touch of saturation by design.",
@@ -461,9 +461,9 @@ export const modules: ModuleSpec[] = [
         x: 50.0,
         y: 78.7,
         size: 9,
-        description: "0–10 V input for flip chance, scaled by REV. CH. ATTEN.; polyphonic, each voice rolls independently.",
-        tip: "an LFO here automates the 60–100% sweep.",
-        voltageRange: "0–10V"
+        description: "0 to 10 V input for flip chance, scaled by REV. CH. ATTEN.; polyphonic, each voice rolls independently.",
+        tip: "an LFO here automates the 60 to 100% sweep.",
+        voltageRange: "0 to 10V"
       },
       {
         id: "v-oct-v",
@@ -600,7 +600,7 @@ export const modules: ModuleSpec[] = [
         values: ["sigmoid saw", "pwm"],
         description: [
           "sigmoid saw: the morphing sigmoid; all voice controls work as labeled",
-          "pwm: band-limited pulse, Shape sets width (5–95%), DEP. applies pitch-locked PWM, ASYMMETRY skews its trajectory"
+          "pwm: band-limited pulse, Shape sets width (5 to 95%), DEP. applies pitch-locked PWM, ASYMMETRY skews its trajectory"
         ]
       },
       {
@@ -677,7 +677,7 @@ export const modules: ModuleSpec[] = [
           {
             id: "lfo",
             label: "LFO",
-            sublabel: "0.1–0.3 Hz",
+            sublabel: "0.1 to 0.3 Hz",
             x: 20, y: 175, width: 140, height: 90,
             ports: [
               { id: "out", label: "Out", side: "right", offsetY: 73, icon: "triangle" }
@@ -743,7 +743,7 @@ export const modules: ModuleSpec[] = [
           },
           {
             instruction: "Connect a slow LFO to the XFADE CV jack (center column).",
-            detail: "A sine or triangle at 0.1–0.3 Hz makes the blend breathe between the two cores. Trim the depth with the hex attenuverter directly above the jack.",
+            detail: "A sine or triangle at 0.1 to 0.3 Hz makes the blend breathe between the two cores. Trim the depth with the hex attenuverter directly above the jack.",
             cableIds: ["lfo-xfade"]
           },
           {
@@ -1155,7 +1155,7 @@ export const modules: ModuleSpec[] = [
         steps: [
           {
             instruction: "Switch Waveform to PWM in the context menu, then patch the sequencer into V/OCT V.",
-            detail: "In PWM mode, Shape sets the static pulse width (5–95% duty) and FORMANT DEP. becomes pitch-locked pulse-width modulation. Set Shape around 40%, DEPTH to 60%, RATIO to ×1.",
+            detail: "In PWM mode, Shape sets the static pulse width (5 to 95% duty) and FORMANT DEP. becomes pitch-locked pulse-width modulation. Set Shape around 40%, DEPTH to 60%, RATIO to ×1.",
             cableIds: ["seq-pitch"]
           },
           {
@@ -1321,7 +1321,7 @@ export const modules: ModuleSpec[] = [
         size: 22,
         description: [
           "resting gain, silence to unity. Factory setting is closed, silence from a new module is expected",
-          "VCA CV adds at 10 V per unit; combined value clamps to 0–2× before the response curve",
+          "VCA CV adds at 10 V per unit; combined value clamps to 0 to 2× before the response curve",
           "linear through ordinary levels, soft knee above ±8 V, ceiling near ±11.7 V",
         ],
         tip: "start at noon with DIST, DRIVE, MIX at zero, the clean VCA to judge against.",
@@ -1368,7 +1368,7 @@ export const modules: ModuleSpec[] = [
           "tube sat: two asymmetric stages with sag; even harmonics and compression",
           "wave fold: reflective folder, rounded to sharp tips, several folds at top",
           "bit crush: dithered bit reduction into jittered sample hold, near-clean to coarse grind",
-          "ring mod: internal carrier swept ~20 Hz–2 kHz by DIST, morphing sine → triangle → square",
+          "ring mod: internal carrier swept ~20 Hz to 2 kHz by DIST, morphing sine → triangle → square",
           "TYPE changes crossfade over 12 ms, manual or CV, no dropout",
         ],
         tip: "sweep it live, the crossfade makes TYPE a performance control.",
@@ -1442,7 +1442,7 @@ export const modules: ModuleSpec[] = [
         x: 14.8,
         y: 52.9,
         size: 13,
-        description: "bipolar scaling for DIST CV: 0–10 V adds the full range at full positive, subtracts it reversed.",
+        description: "bipolar scaling for DIST CV: 0 to 10 V adds the full range at full positive, subtracts it reversed.",
         tip: "negative scaling with a rising envelope cleans the tail as the note decays.",
       },
       {
@@ -1452,7 +1452,7 @@ export const modules: ModuleSpec[] = [
         x: 50.0,
         y: 57.0,
         size: 13,
-        description: "bipolar scaling for DRIVE CV, same 0–10 V convention.",
+        description: "bipolar scaling for DRIVE CV, same 0 to 10 V convention.",
         tip: "a little positive drive from velocity makes a patch feel played.",
       },
       {
@@ -1510,7 +1510,7 @@ export const modules: ModuleSpec[] = [
         x: 14.8,
         y: 68.9,
         size: 12,
-        voltageRange: "0–10 V · mono",
+        voltageRange: "0 to 10 V · mono",
         description: "global DIST modulation through its attenuverter; first channel only, applied to every voice.",
         tip: "in Direct Control sidechain mode the sidechain envelope replaces this input.",
       },
@@ -1521,7 +1521,7 @@ export const modules: ModuleSpec[] = [
         x: 85.2,
         y: 68.9,
         size: 12,
-        voltageRange: "0–10 V · mono",
+        voltageRange: "0 to 10 V · mono",
         description: "global wet/dry modulation through its attenuverter; first channel only.",
         tip: "a square LFO here hard-switches clean and ruined at equal loudness.",
       },
@@ -1532,8 +1532,8 @@ export const modules: ModuleSpec[] = [
         x: 14.8,
         y: 79.0,
         size: 12,
-        voltageRange: "0–10 V · mono",
-        description: "added to the switch position, 0–10 V traverses all five types from the first; crossfaded like manual moves.",
+        voltageRange: "0 to 10 V · mono",
+        description: "added to the switch position, 0 to 10 V traverses all five types from the first; crossfaded like manual moves.",
         tip: "stepped random here is a different circuit on every note.",
       },
       {
@@ -1554,7 +1554,7 @@ export const modules: ModuleSpec[] = [
         x: 50.2,
         y: 79.0,
         size: 12,
-        voltageRange: "0–10 V · mono",
+        voltageRange: "0 to 10 V · mono",
         description: "global DRIVE modulation through its attenuverter; first channel only.",
         tip: "velocity here with the attenuverter at a quarter is the classic move.",
       },
@@ -1578,7 +1578,7 @@ export const modules: ModuleSpec[] = [
         size: 12,
         voltageRange: "audio or env · mono",
         description: [
-          "global detection input: measures swing from zero, so ±5 V audio and 0–10 V envelopes both reach full scale",
+          "global detection input: measures swing from zero, so ±5 V audio and 0 to 10 V envelopes both reach full scale",
           "smoothed by a 10 ms / 200 ms follower; Sidechain Mode decides what it does",
         ],
         tip: "kick-opened destruction: Hard Clip or Bit Crush, DIST and DRIVE high, Enhancement mode, kick here.",
@@ -1612,7 +1612,7 @@ export const modules: ModuleSpec[] = [
         x: 49.9,
         y: 89.1,
         size: 12,
-        voltageRange: "0–10 V · poly",
+        voltageRange: "0 to 10 V · poly",
         description: "polyphonic amplitude control, 10 V per unit, added to the knob; each voice reads its matching channel.",
         tip: "full knob plus +10 V reaches 2× Linear, 4× Exponential, the soft knee is part of the sound up there.",
       },
@@ -1794,7 +1794,7 @@ export const modules: ModuleSpec[] = [
     slug: "evocation",
     name: "evocation",
     subtitle: "draw one voltage by hand, then let four polyphonic playheads remember it differently, with a classic adsr mode on the same panel",
-    summary: "The touch strip records up to five seconds of vertical motion as a 0–10 V contour. Four lanes read that contour with independent speed, phase, loop direction, loop window, inversion, clock fit, and range. Flip MODE and the same lanes carry one polyphonic ADSR.",
+    summary: "The touch strip records up to five seconds of vertical motion as a 0 to 10 V contour. Four lanes read that contour with independent speed, phase, loop direction, loop window, inversion, clock fit, and range. Flip MODE and the same lanes carry one polyphonic ADSR.",
     category: "vcv rack module",
     status: "gesture envelope",
     accent: "#68B7C8",
@@ -1852,8 +1852,8 @@ export const modules: ModuleSpec[] = [
         y: 13.8,
         size: 13,
         description: [
-          "gesture: free playback of the selected lane, 0.05×–8× (factory 1×, 2×, 4×, 8×)",
-          "adsr: selected stage time, Attack/Release 1 ms–5 s, Decay 1 ms–2 s, Sustain 0–100% level",
+          "gesture: free playback of the selected lane, 0.05× to 8× (factory 1×, 2×, 4×, 8×)",
+          "adsr: selected stage time, Attack/Release 1 ms to 5 s, Decay 1 ms to 2 s, Sustain 0 to 100% level",
           "clock-fitted lanes ignore this knob until returned to Free",
         ],
         tip: "select a lane first, the knob edits whichever button is lit.",
@@ -1900,7 +1900,7 @@ export const modules: ModuleSpec[] = [
         y: 29.5,
         size: 9,
         description: [
-          "touch pad reversing the selected lane's range: 0–10 V becomes 10–0 V, −5/+5 V changes sign",
+          "touch pad reversing the selected lane's range: 0 to 10 V becomes 10 to 0 V, −5/+5 V changes sign",
           "shared, selecting another lane recalls its stored state and lamp",
         ],
         tip: "in ADSR mode invert lane 4 alone: one gate, three rising and one falling destination.",
@@ -1957,7 +1957,7 @@ export const modules: ModuleSpec[] = [
         voltageRange: "clock · mono",
         description: [
           "tempo only, never triggers. Four rising edges set the beat; near-simultaneous pulses ignored, small drift smoothed, big jumps re-acquire",
-          "lanes then fit to 1/4–4 beats: whole gesture with LOOP off, the window in Forward/Reverse, each leg in Ping-Pong",
+          "lanes then fit to 1/4 to 4 beats: whole gesture with LOOP off, the window in Forward/Reverse, each leg in Ping-Pong",
         ],
         tip: "patch the clock before switching lanes to fitted, until a period exists, lanes keep free speed.",
       },
@@ -2018,7 +2018,7 @@ export const modules: ModuleSpec[] = [
         x: 61.8,
         y: 51.9,
         size: 9,
-        description: "selects lane 2 (factory 2×); Decay in ADSR mode, 1 ms–2 s.",
+        description: "selects lane 2 (factory 2×); Decay in ADSR mode, 1 ms to 2 s.",
         tip: "leave factory speeds first, 1×/2×/4×/8× is one gesture at four scales.",
       },
       {
@@ -2038,7 +2038,7 @@ export const modules: ModuleSpec[] = [
         x: 90.8,
         y: 51.9,
         size: 9,
-        description: "selects lane 4 (factory 8×); Release in ADSR mode, 1 ms–5 s.",
+        description: "selects lane 4 (factory 8×); Release in ADSR mode, 1 ms to 5 s.",
         tip: "send the fastest lane to timbre or pan; the others carry the slow shape.",
       },
       {
@@ -2180,8 +2180,8 @@ export const modules: ModuleSpec[] = [
         x: 47.2,
         y: 89.3,
         size: 8.5,
-        voltageRange: "0–10 V · poly",
-        description: "lane 1's contour. Factory 0–10 V; context menu offers 0–5 V or ±5 V per lane, plus Invert and peak normalization. Idle outputs hold ≥1 channel at 0 V once a gesture exists.",
+        voltageRange: "0 to 10 V · poly",
+        description: "lane 1's contour. Factory 0 to 10 V; context menu offers 0 to 5 V or ±5 V per lane, plus Invert and peak normalization. Idle outputs hold ≥1 channel at 0 V once a gesture exists.",
         tip: "patch the four envelopes to timbre, pan, cutoff, and amplitude for one gesture unfolding at four scales.",
       },
       {
@@ -2191,9 +2191,9 @@ export const modules: ModuleSpec[] = [
         x: 61.8,
         y: 89.3,
         size: 8.5,
-        voltageRange: "0–10 V · poly",
+        voltageRange: "0 to 10 V · poly",
         description: "lane 2's contour with its own range, invert, and normalization settings.",
-        tip: "set this one to 0–5 V for destinations that expect a smaller swing.",
+        tip: "set this one to 0 to 5 V for destinations that expect a smaller swing.",
       },
       {
         id: "env-out-3",
@@ -2202,7 +2202,7 @@ export const modules: ModuleSpec[] = [
         x: 76.3,
         y: 89.3,
         size: 8.5,
-        voltageRange: "0–10 V · poly",
+        voltageRange: "0 to 10 V · poly",
         description: "lane 3's contour.",
         tip: "bipolar range here turns the gesture into a pan or pitch-bend curve.",
       },
@@ -2213,9 +2213,9 @@ export const modules: ModuleSpec[] = [
         x: 90.8,
         y: 89.3,
         size: 8.5,
-        voltageRange: "0–10 V · poly",
+        voltageRange: "0 to 10 V · poly",
         description: "lane 4's contour. In ADSR mode all outputs share the shape with their own range and invert.",
-        tip: "four mappings of one ADSR: 0–10, 0–5, bipolar, inverted, one gate, four compatible destinations.",
+        tip: "four mappings of one ADSR: 0 to 10, 0 to 5, bipolar, inverted, one gate, four compatible destinations.",
       },
     ],
     contextMenu: [
@@ -2257,7 +2257,7 @@ export const modules: ModuleSpec[] = [
         group: "output voltage ranges",
         label: "output voltage ranges · per lane",
         kind: "choice",
-        values: ["0–10 V", "0–5 V", "−5 to +5 V"],
+        values: ["0 to 10 V", "0 to 5 V", "−5 to +5 V"],
         description: "Range per Envelope output. Invert reverses whichever is selected."
       },
       {
@@ -2286,11 +2286,11 @@ export const modules: ModuleSpec[] = [
     manual: [
       {
         title: "gesture memory",
-        body: "The strip records height against time, five seconds max at up to 960 samples/s, rebuilt into an interpolation table. Trims remove silence at either end. Four lanes read one contour with independent SPEED (0.05×–8×), PHASE, loop windows, INVERT, clock fit, and range, up to 64 playheads at once."
+        body: "The strip records height against time, five seconds max at up to 960 samples/s, rebuilt into an interpolation table. Trims remove silence at either end. Four lanes read one contour with independent SPEED (0.05× to 8×), PHASE, loop windows, INVERT, clock fit, and range, up to 64 playheads at once."
       },
       {
         title: "triggers, gates, clock",
-        body: "TRIGGER restarts voices at boundaries (or spares traversing loops); GATE starts on rising, glides to 0 V on falling; with both patched, Trigger wins. CLOCK only learns tempo from four edges so lanes can fit 1/4–4 beats; fitted lanes ignore Speed until Free."
+        body: "TRIGGER restarts voices at boundaries (or spares traversing loops); GATE starts on rising, glides to 0 V on falling; with both patched, Trigger wins. CLOCK only learns tempo from four edges so lanes can fit 1/4 to 4 beats; fitted lanes ignore Speed until Free."
       },
       {
         title: "adsr mode and recollect",
@@ -2363,7 +2363,7 @@ export const modules: ModuleSpec[] = [
           },
           {
             instruction: "Send the slowest lane to amplitude and the faster lanes to cutoff, pan, and timbre.",
-            detail: "Lane 1 at 1× is the whole shape; lanes 2–4 replay it two, four, and eight times inside that shape. Set lane 3 to −5 to +5 V in the context menu so pan swings both ways.",
+            detail: "Lane 1 at 1× is the whole shape; lanes 2 to 4 replay it two, four, and eight times inside that shape. Set lane 3 to −5 to +5 V in the context menu so pan swings both ways.",
             cableIds: ["e1", "e2", "e3", "e4"]
           }
         ]
@@ -2479,7 +2479,7 @@ export const modules: ModuleSpec[] = [
         x: 48.6,
         y: 76.9,
         size: 15,
-        description: "panel label PALINDROME: flips the selected memory's amplitude in 0–1. Applying to one memory changes the path between them, not just the output.",
+        description: "panel label PALINDROME: flips the selected memory's amplitude in 0 to 1. Applying to one memory changes the path between them, not just the output.",
         tip: "toggle while listening to turn resemblance back into opposition.",
       },
       {
@@ -2499,8 +2499,8 @@ export const modules: ModuleSpec[] = [
         x: 12.8,
         y: 89.4,
         size: 16,
-        voltageRange: "0–10 V · poly",
-        description: "the transformed A gesture as fixed 0–10 V, following Evocation lane 1's voices, speed, phase, window, direction, and clock fit. Ignores lane range/Invert/normalization; inactive during gate-release glide.",
+        voltageRange: "0 to 10 V · poly",
+        description: "the transformed A gesture as fixed 0 to 10 V, following Evocation lane 1's voices, speed, phase, window, direction, and clock fit. Ignores lane range/Invert/normalization; inactive during gate-release glide.",
         tip: "A OUT, MORPH OUT, B OUT to three timbral controls from one trigger.",
       },
       {
@@ -2510,8 +2510,8 @@ export const modules: ModuleSpec[] = [
         x: 37.6,
         y: 89.4,
         size: 16,
-        voltageRange: "0–10 V · poly",
-        description: "the current A/B morph as fixed 0–10 V following lane 1. Falls back to whichever memory exists; empty endpoints output 0 V.",
+        voltageRange: "0 to 10 V · poly",
+        description: "the current A/B morph as fixed 0 to 10 V following lane 1. Falls back to whichever memory exists; empty endpoints output 0 V.",
         tip: "Evocation's Envelope outputs already carry the morph per lane, this is the plain reference copy.",
       },
       {
@@ -2532,8 +2532,8 @@ export const modules: ModuleSpec[] = [
         x: 87.2,
         y: 89.4,
         size: 16,
-        voltageRange: "0–10 V · poly",
-        description: "the transformed B gesture, same lane-1 following and fixed 0–10 V as A OUT.",
+        voltageRange: "0 to 10 V · poly",
+        description: "the transformed B gesture, same lane-1 following and fixed 0 to 10 V as A OUT.",
         tip: "with B reversed, A and B OUT are a gesture and its retrograde on one playhead.",
       },
     ],
@@ -2589,7 +2589,7 @@ export const modules: ModuleSpec[] = [
       },
       {
         title: "outputs and evocation",
-        body: "With ≥1 valid memory, Evocation plays the morphed contour through its four lanes. A/MORPH/B OUT are fixed 0–10 V polyphonic views following lane 1. Removing Recollect returns Evocation to its local recording; reconnecting restores memories, transforms, locks, and Morph, all saved with the patch."
+        body: "With ≥1 valid memory, Evocation plays the morphed contour through its four lanes. A/MORPH/B OUT are fixed 0 to 10 V polyphonic views following lane 1. Removing Recollect returns Evocation to its local recording; reconnecting restores memories, transforms, locks, and Morph, all saved with the patch."
       }
     ],
     suggestedPatches: [
@@ -2670,7 +2670,7 @@ export const modules: ModuleSpec[] = [
           },
           {
             instruction: "Patch A OUT, MORPH OUT, and B OUT to three controls on one voice.",
-            detail: "All three are fixed 0–10 V views following Evocation lane 1, so they share one playhead: the two source gestures and the path between them arrive together on every trigger.",
+            detail: "All three are fixed 0 to 10 V views following Evocation lane 1, so they share one playhead: the two source gestures and the path between them arrive together on every trigger.",
             cableIds: ["a", "m", "b"]
           },
           {
@@ -2727,9 +2727,9 @@ export const modules: ModuleSpec[] = [
         y: 17.5,
         size: 20,
         description: [
-          "base cutoff 20 Hz–20.5 kHz, with extra travel in the musical midrange",
+          "base cutoff 20 Hz to 20.5 kHz, with extra travel in the musical midrange",
           "factory position is fully open, turn down before raising resonance",
-          "voice 1 exact; voices 2–16 get fixed ±1.5-semitone offsets so chord peaks don't stack",
+          "voice 1 exact; voices 2 to 16 get fixed ±1.5-semitone offsets so chord peaks don't stack",
         ],
         tip: "with LINK CUTOFF, this drives both lanes and SPREAD is the only separation.",
       },
@@ -2891,7 +2891,7 @@ export const modules: ModuleSpec[] = [
         x: 32.2,
         y: 64.0,
         size: 9,
-        voltageRange: "0–10 V · mono",
+        voltageRange: "0 to 10 V · mono",
         description: "shared A/B separation, 10 V adds the full three-octave spread atop the knob. Global: first channel only.",
         tip: "a slow triangle breathes the cutoffs apart and together with neither lane moving alone.",
       },
@@ -2914,7 +2914,7 @@ export const modules: ModuleSpec[] = [
         y: 65.6,
         size: 11,
         description: [
-          "Lorenz speed 0.01–10 Hz, shared by both lanes and every voice",
+          "Lorenz speed 0.01 to 10 Hz, shared by both lanes and every voice",
           "voice 4+ invert their axis, so big chords never march as one block",
         ],
         tip: "below 0.1 Hz is weather; above 2 Hz it sounds like a modulation source.",
@@ -3009,7 +3009,7 @@ export const modules: ModuleSpec[] = [
         x: 32.8,
         y: 89.1,
         size: 9,
-        voltageRange: "0–10 V · poly",
+        voltageRange: "0 to 10 V · poly",
         description: "adds to COUPLE at 10 V full range, per voice.",
         tip: "per-voice velocity here rings hard-played notes into each other.",
       },
@@ -3020,7 +3020,7 @@ export const modules: ModuleSpec[] = [
         x: 44.3,
         y: 89.1,
         size: 9,
-        voltageRange: "0–10 V · poly",
+        voltageRange: "0 to 10 V · poly",
         description: "adds to CHAOS DEPTH at 10 V full range, per voice.",
         tip: "gate from a slow LFO to alternate still and roaming.",
       },
@@ -3032,7 +3032,7 @@ export const modules: ModuleSpec[] = [
         y: 89.1,
         size: 9,
         voltageRange: "0.5 Hz/V · mono",
-        description: "shared attractor speed, +0.5 Hz per volt from the first channel, clamped to 0.01–10 Hz.",
+        description: "shared attractor speed, +0.5 Hz per volt from the first channel, clamped to 0.01 to 10 Hz.",
         tip: "a brief positive pulse whips the attractor into a new orbit region.",
       },
       {
@@ -3042,7 +3042,7 @@ export const modules: ModuleSpec[] = [
         x: 67.2,
         y: 89.1,
         size: 9,
-        voltageRange: "0–10 V · poly",
+        voltageRange: "0 to 10 V · poly",
         description: "adds to FORM at 10 V full travel, per voice; Opposed Form preserved under CV.",
         tip: "per-voice envelopes sweep each note lowpass-to-bandpass on its own timeline.",
       },
@@ -3162,7 +3162,7 @@ export const modules: ModuleSpec[] = [
       },
       {
         title: "the lorenz field",
-        body: "A Lorenz attractor gives three non-repeating signals: separate axes for A/B cutoff, a third for resonance, Form, and Couple where permitted. DEPTH scales motion, RATE runs 0.01–10 Hz, a slower attractor adds drift. Click the CRT or hold FREEZE GATE to latch, a hold, never a reset."
+        body: "A Lorenz attractor gives three non-repeating signals: separate axes for A/B cutoff, a third for resonance, Form, and Couple where permitted. DEPTH scales motion, RATE runs 0.01 to 10 Hz, a slower attractor adds drift. Click the CRT or hold FREEZE GATE to latch, a hold, never a reset."
       },
       {
         title: "spread, couple, routing",
@@ -3397,7 +3397,7 @@ export const modules: ModuleSpec[] = [
         size: 90,
         description: [
           "a strip along each edge is the resize handle: right moves the right boundary, left moves the left",
-          "width rounds to whole HP, clamped 2–64 HP",
+          "width rounds to whole HP, clamped 2 to 64 HP",
           "Rack still owns collision, an overlapping size reverts",
         ],
         tip: "grab the edge nearest the module you want anchored.",
@@ -3443,7 +3443,7 @@ export const modules: ModuleSpec[] = [
     manual: [
       {
         title: "resizing",
-        body: "Drag either edge: right moves the right boundary, left the left. Whole-HP rounding, 2–64. Overlapping sizes revert, Rack keeps collision checking."
+        body: "Drag either edge: right moves the right boundary, left the left. Whole-HP rounding, 2 to 64. Overlapping sizes revert, Rack keeps collision checking."
       },
       {
         title: "auto-fit",
@@ -3483,7 +3483,7 @@ export const modules: ModuleSpec[] = [
         size: 12,
         description: [
           "input gain before the array plus saturation after it, past center adds harmonics and compression without smearing bands",
-          "0–200%, center is unity",
+          "0 to 200%, center is unity",
         ],
         tip: "center to start; past noon with High Q sounds like a circuit.",
       },
@@ -3528,7 +3528,7 @@ export const modules: ModuleSpec[] = [
         x: 88.3,
         y: 12.5,
         size: 12,
-        description: "final makeup gain, 0–200%. Output limiting prevents harsh clipping under extreme Drive and High Q.",
+        description: "final makeup gain, 0 to 200%. Output limiting prevents harsh clipping under extreme Drive and High Q.",
         tip: "trim here for the same color at lower level.",
       },
       {
@@ -3539,7 +3539,7 @@ export const modules: ModuleSpec[] = [
         y: 28.8,
         size: 12,
         description: [
-          "animation speed 0.08–4.0 Hz; each revolution advances eight steps",
+          "animation speed 0.08 to 4.0 Hz; each revolution advances eight steps",
           "in Internal LFO mode the sweep speed follows too",
         ],
         tip: "below 0.3 Hz reads as slow vowels; above 2 Hz becomes tremolo.",
@@ -3552,8 +3552,8 @@ export const modules: ModuleSpec[] = [
         y: 30.7,
         size: 8,
         description: [
-          "mids: eight bandpass, 200 Hz–3.4 kHz, guitars, synths, articulation",
-          "bass: band 1 a 110 Hz lowpass guarding the fundamental, bands 2–8 to 1.8 kHz, bass and drums",
+          "mids: eight bandpass, 200 Hz to 3.4 kHz, guitars, synths, articulation",
+          "bass: band 1 a 110 Hz lowpass guarding the fundamental, bands 2 to 8 to 1.8 kHz, bass and drums",
         ],
         tip: "BASS with a drum loop keeps the kick while the top bounces.",
         diagrams: [
@@ -3572,7 +3572,7 @@ export const modules: ModuleSpec[] = [
         tip: "external sequencing: pattern 1, sliders at zero, gates into the FILTER CV inputs.",
         diagrams: [
           { id: "pat-1", label: "1 · static", icon: "Minus", rotation: -135 },
-          { id: "pat-mid", label: "2–11 · animated", icon: "Activity", rotation: 0 },
+          { id: "pat-mid", label: "2 to 11 · animated", icon: "Activity", rotation: 0 },
           { id: "pat-12", label: "12", icon: "Grid3x3", rotation: 135 },
         ],
       },
@@ -3601,9 +3601,9 @@ export const modules: ModuleSpec[] = [
         y: 28.8,
         size: 12,
         description: [
-          "0–4: sharp attack, choppy decay",
+          "0 to 4: sharp attack, choppy decay",
           "5: attack equals decay, tremolo crossfades",
-          "6–10: slow swell, abrupt decay, like reversed audio",
+          "6 to 10: slow swell, abrupt decay, like reversed audio",
         ],
         tip: "7 for backwards pads; 2 when the pattern should read as rhythm.",
         diagrams: [
@@ -3681,11 +3681,11 @@ export const modules: ModuleSpec[] = [
     manual: [
       {
         title: "the filter array",
-        body: "Eight state-variable filters. MIDS: bandpass 200 Hz–3.4 kHz; BASS: band 1 a 110 Hz lowpass guarding the fundamental, rest to 1.8 kHz. Sliders set max amplitude, ±5 V CV per band. Drive gains before the array and saturates after, so harmonics arrive without smearing bands."
+        body: "Eight state-variable filters. MIDS: bandpass 200 Hz to 3.4 kHz; BASS: band 1 a 110 Hz lowpass guarding the fundamental, rest to 1.8 kHz. Sliders set max amplitude, ±5 V CV per band. Drive gains before the array and saturates after, so harmonics arrive without smearing bands."
       },
       {
         title: "animation sequencer",
-        body: "24 patterns across A/B animate band VCAs at 0.08–4 Hz, with tap tempo and 1V/oct rate CV. Pattern 1 is static. Envelope morphs gates from choppy through tremolo to reverse swells. Internal LFO sweeps all bands phaser-like; External Sweep hands that to CV."
+        body: "24 patterns across A/B animate band VCAs at 0.08 to 4 Hz, with tap tempo and 1V/oct rate CV. Pattern 1 is static. Envelope morphs gates from choppy through tremolo to reverse swells. Internal LFO sweeps all bands phaser-like; External Sweep hands that to CV."
       },
       {
         title: "stereo imaging",
@@ -3798,7 +3798,7 @@ export const modules: ModuleSpec[] = [
           { id: "oct-0", label: "0", icon: "Minus", rotation: 0 },
           { id: "oct-+2", label: "+2 oct", icon: "ChevronsUp", rotation: 135 },
         ] },
-      { id: "sub", label: "sub level", type: "knob", x: 33.1, y: 14.8, size: 13, description: "sub-oscillator level under line A, 0–200%.", tip: "a little sub anchors a resonant warp that would float." },
+      { id: "sub", label: "sub level", type: "knob", x: 33.1, y: 14.8, size: 13, description: "sub-oscillator level under line A, 0 to 200%.", tip: "a little sub anchors a resonant warp that would float." },
       { id: "symmetry", label: "symmetry", type: "knob", x: 54.7, y: 14.8, size: 13, description: "biases the distortion curve. 50% neutral; either side warps harmonics in opposite directions.", tip: "off-center symmetry on Resonant is the difference between filter sweep and vowel." },
       { id: "sync", label: "bidirectional sync", type: "switch", x: 72.4, y: 14.8, size: 9, description: [
           "off: both lines free-run",
@@ -3810,7 +3810,7 @@ export const modules: ModuleSpec[] = [
           { id: "sync-ab", label: "a resets b", icon: "ArrowRight" },
           { id: "sync-ba", label: "b resets a", icon: "RefreshCw" },
         ] },
-      { id: "detune", label: "detune", type: "knob", x: 88.5, y: 14.8, size: 13, description: "up to 20 cents upward tuning on line B around its ratio.", tip: "5–8 cents at 1:1 is chorus without the chorus." },
+      { id: "detune", label: "detune", type: "knob", x: 88.5, y: 14.8, size: 13, description: "up to 20 cents upward tuning on line B around its ratio.", tip: "5 to 8 cents at 1:1 is chorus without the chorus." },
       { id: "line-a-warp", label: "line a warp", type: "knob", x: 18.8, y: 28.2, size: 12, description: [
           "single sine: the classic phase-distortion curve",
           "resonant: resonant-filter sweep with synthetic peaks",
@@ -3834,7 +3834,7 @@ export const modules: ModuleSpec[] = [
           { id: "ratio-21", label: "2:1", icon: "ChevronsUp" },
           { id: "ratio-31", label: "3:1", icon: "Plus" },
         ] },
-      { id: "stage-rate", label: "stage rate", type: "knob", x: 88.5, y: 30.2, size: 13, description: "master envelope speed, ×0.25–×4. Design shape with sliders; perform duration here. Its CV input gives envelope-time tracking in one cable.", tip: "key-follow shortens the envelope as pitch rises, like the hardware." },
+      { id: "stage-rate", label: "stage rate", type: "knob", x: 88.5, y: 30.2, size: 13, description: "master envelope speed, ×0.25 to ×4. Design shape with sliders; perform duration here. Its CV input gives envelope-time tracking in one cable.", tip: "key-follow shortens the envelope as pitch rises, like the hardware." },
       { id: "torsion", label: "torsion", type: "knob", x: 11.5, y: 45.9, size: 13, description: "phase-distortion depth, how far the DCW envelope warps the sine. Fixed lines still follow knob and CV; only envelope movement bypasses.", tip: "at zero you get a sine whatever the envelope does." },
       { id: "level-1", label: "stage 1 level", type: "knob", x: 25.6, y: 44.0, size: 8, description: "stage 1 target level. The envelope interpolates between stages; sliders glow with activity.", tip: "stage 1 high, 2 low, 3 high is the two-peak brass attack." },
       { id: "level-2", label: "stage 2 level", type: "knob", x: 35.4, y: 44.0, size: 8, description: "target level of stage 2.", tip: "a dip here after a high stage 1 is the CZ 'wow'." },
@@ -3876,7 +3876,7 @@ export const modules: ModuleSpec[] = [
       { id: "stage-rate-cv", label: "stage rate cv", type: "jack", x: 50.0, y: 89.1, size: 9, voltageRange: "cv", description: "modulates overall envelope speed.", tip: "velocity here: hard notes faster, soft notes slower." },
       { id: "main-l", label: "main l", type: "jack", x: 62.8, y: 89.1, size: 9, voltageRange: "audio", description: "left audio output. Chorus on gives wide stereo; off, both sides identical.", tip: "use alone for mono bass." },
       { id: "main-r", label: "main r", type: "jack", x: 75.7, y: 89.1, size: 9, voltageRange: "audio", description: "right audio output.", tip: "the chorus's stereo offset lives between these two jacks." },
-      { id: "edge", label: "edge", type: "jack", x: 88.5, y: 89.1, size: 9, voltageRange: "0–10 V", description: "the DCW envelope as 0–10 V for external modulation.", tip: "send to a filter so the outside follows the same six stages." },
+      { id: "edge", label: "edge", type: "jack", x: 88.5, y: 89.1, size: 9, voltageRange: "0 to 10 V", description: "the DCW envelope as 0 to 10 V for external modulation.", tip: "send to a filter so the outside follows the same six stages." },
     ],
     contextMenu: [
       { id: "sustain-stage", group: "envelope", label: "sustain stage", kind: "choice", values: ["stage 1", "stage 2", "stage 3", "stage 4", "stage 5", "stage 6"], description: "The stage a held gate parks on; stages after it become the release path." },
@@ -3898,11 +3898,11 @@ export const modules: ModuleSpec[] = [
       },
       {
         title: "six-stage dcw envelope",
-        body: "Six level sliders set targets, six rate sliders set speeds ×0.125–×8, STAGE RATE scales all. Gate holds at sustain and walks to end on release; Stage Trig one-shots; Loop cycles. The envelope appears at EDGE and on the illuminated sliders."
+        body: "Six level sliders set targets, six rate sliders set speeds ×0.125 to ×8, STAGE RATE scales all. Gate holds at sustain and walks to end on release; Stage Trig one-shots; Loop cycles. The envelope appears at EDGE and on the illuminated sliders."
       },
       {
         title: "lines, sync, character",
-        body: "Line B at 1:2–3:1 to A with ≤20 cents Detune; either line can reset the other. Interaction: independent, cross phase mod, B-follows-A, or ring mod. Sub oscillator, switchable feedback source, vintage drift/noise, bucket-brigade chorus. 25 factory presets: keys, pads, bass, leads, bells."
+        body: "Line B at 1:2 to 3:1 to A with ≤20 cents Detune; either line can reset the other. Interaction: independent, cross phase mod, B-follows-A, or ring mod. Sub oscillator, switchable feedback source, vintage drift/noise, bucket-brigade chorus. 25 factory presets: keys, pads, bass, leads, bells."
       }
     ],
     suggestedPatches: [
@@ -3962,7 +3962,7 @@ export const modules: ModuleSpec[] = [
             cableIds: ["pitch", "gate"]
           },
           {
-            instruction: "Shape the envelope: stage 1 high, stage 2 low, stage 3 medium, stages 4–6 falling to zero.",
+            instruction: "Shape the envelope: stage 1 high, stage 2 low, stage 3 medium, stages 4 to 6 falling to zero.",
             detail: "Give stage 1 a fast rate and stage 2 a slow one for the two-peak brass wow. Leave sustain at stage 3 and end at stage 6 so the release walks three stages down.",
             cableIds: []
           },
@@ -4175,7 +4175,7 @@ export const modules: ModuleSpec[] = [
       type: "TRIPLE DELAY",
     },
     controls: [
-      { id: "time-1", label: "time 1", type: "knob", x: 11.9, y: 15.6, size: 11, description: "master timebase, 20 ms–1.6 s. Knob, TAP TEMPO, or EXT CLK IN.", tip: "everything else measures against this knob." },
+      { id: "time-1", label: "time 1", type: "knob", x: 11.9, y: 15.6, size: 11, description: "master timebase, 20 ms to 1.6 s. Knob, TAP TEMPO, or EXT CLK IN.", tip: "everything else measures against this knob." },
       { id: "voice-1", label: "voice 1", type: "switch", x: 24.6, y: 15.6, size: 6.5, description: [
           "24/96 (up): pristine full-bandwidth digital",
           "adm (center): delta-modulation compander grit, soft drive, compressed, saturated",
@@ -4191,7 +4191,7 @@ export const modules: ModuleSpec[] = [
       { id: "tone-1", label: "tone 1", type: "knob", x: 71.7, y: 15.6, size: 9.5, description: "tilt filter inside line 1's loop. Center flat, CCW darkens, CW boosts highs, in-loop boost pushes past unity into saturated wash. 18 Hz rumble filter keeps DC out when self-oscillating.", tip: "dark on 1, bright on 3: repeats age in different directions." },
       { id: "tap", label: "tap tempo", type: "switch", x: 83.9, y: 15.6, size: 7, description: "momentary tap for line-1 master tempo. Lamp blinks master phase, also monitors external clock.", tip: "tap the downbeats; subdivided lines follow." },
       { id: "ext-clk", label: "ext clk in", type: "jack", x: 92.7, y: 15.6, size: 6.5, voltageRange: "clock", description: "overrides line-1 timebase with external clock; lines 2/3 keep their subdivisions.", tip: "clock from your sequencer and golden ratios lock to the song." },
-      { id: "time-2", label: "time 2", type: "knob", x: 11.9, y: 35.0, size: 11, description: "line-2 time. Free: plain 20 ms–1.6 s. Subdivided: 0.5×–2× trim on the factor. Golden: sweeps φ⁻², φ⁻¹, unity, φ, φ².", tip: "in Golden, park between detents for repeats that never land." },
+      { id: "time-2", label: "time 2", type: "knob", x: 11.9, y: 35.0, size: 11, description: "line-2 time. Free: plain 20 ms to 1.6 s. Subdivided: 0.5× to 2× trim on the factor. Golden: sweeps φ⁻², φ⁻¹, unity, φ, φ².", tip: "in Golden, park between detents for repeats that never land." },
       { id: "voice-2", label: "voice 2", type: "switch", x: 24.6, y: 35.0, size: 6.5, description: "24/96, ADM, or 12-bit for line 2.", tip: "different voices per line before raising X-FEED, circulation picks up all three.",
         diagrams: [
           { id: "v2-2496", label: "24/96", icon: "Minus" },
@@ -4214,7 +4214,7 @@ export const modules: ModuleSpec[] = [
           { id: "sd2-dq", label: "dotted quarter", icon: "ChevronsUp", rotation: 81 },
           { id: "sd2-free", label: "free", icon: "Unlink", rotation: 135 },
         ] },
-      { id: "time-3", label: "time 3", type: "knob", x: 11.9, y: 54.5, size: 11, description: "line-3 time, free, or 0.5×–2× trim with line 2's golden detents.", tip: "golden short on 2, golden long on 3 brackets line 1 both sides." },
+      { id: "time-3", label: "time 3", type: "knob", x: 11.9, y: 54.5, size: 11, description: "line-3 time, free, or 0.5× to 2× trim with line 2's golden detents.", tip: "golden short on 2, golden long on 3 brackets line 1 both sides." },
       { id: "voice-3", label: "voice 3", type: "switch", x: 24.6, y: 54.5, size: 6.5, description: "24/96, ADM, or 12-bit for line 3.", tip: "12-bit on the longest line: the oldest echo sounds oldest.",
         diagrams: [
           { id: "v3-2496", label: "24/96", icon: "Minus" },
@@ -4244,7 +4244,7 @@ export const modules: ModuleSpec[] = [
           { id: "pp-inv", label: "inverted", icon: "Shuffle" },
         ] },
       { id: "mod-depth", label: "mod depth", type: "knob", x: 37.3, y: 73.9, size: 9.5, description: "global LFO depth on all three delay times in ms, slight stereo offset. Chorus low, vibrato and wobble high.", tip: "a hair of depth on the 12-bit line is tape flutter." },
-      { id: "mod-rate", label: "mod rate", type: "knob", x: 54.5, y: 73.9, size: 9.5, description: "global modulation LFO speed, 0.1–2.0 Hz.", tip: "very slow rates drift the golden ratios so nothing repeats exactly." },
+      { id: "mod-rate", label: "mod rate", type: "knob", x: 54.5, y: 73.9, size: 9.5, description: "global modulation LFO speed, 0.1 to 2.0 Hz.", tip: "very slow rates drift the golden ratios so nothing repeats exactly." },
       { id: "in-l", label: "in l", type: "jack", x: 10.2, y: 89.1, size: 6.5, voltageRange: "audio", description: "left audio input, normalled to mono alone. Disconnecting inputs clears buffers against clicks and runaway.", tip: "mono in, PING-PONG on: instant stereo." },
       { id: "in-r", label: "in r", type: "jack", x: 20.3, y: 89.1, size: 6.5, voltageRange: "audio", description: "right audio input.", tip: "patch true stereo and leave PING-PONG off to keep the original image." },
       { id: "time-1-cv", label: "time 1 cv", type: "jack", x: 30.3, y: 89.1, size: 6.5, voltageRange: "bipolar cv", description: "modulates line-1 time, and lines 2/3 through the subdivisions.", tip: "slow CV bends the grid; fast CV pitch-shifts it." },
@@ -4258,7 +4258,7 @@ export const modules: ModuleSpec[] = [
     manual: [
       {
         title: "three delay lines",
-        body: "Three parallel stereo lines, 20 ms–1.6 s. Line 1 is master, knob, tap, or external clock. Lines 2/3 lock via triplet, eighth, dotted, or golden subdivisions with 0.5×–2× trims, or run free. A global LFO modulates all three times with stereo offset."
+        body: "Three parallel stereo lines, 20 ms to 1.6 s. Line 1 is master, knob, tap, or external clock. Lines 2/3 lock via triplet, eighth, dotted, or golden subdivisions with 0.5× to 2× trims, or run free. A global LFO modulates all three times with stereo offset."
       },
       {
         title: "voicing and tone",
@@ -4373,7 +4373,7 @@ export const modules: ModuleSpec[] = [
       { id: "key-level", label: "key", type: "knob", x: 91.3, y: 14.0, size: 9, description: "monophonic melody voice level, driven by MELODY V/oct and M.GATE.", tip: "TRANSPOSE skips the melody voice, as on the OM-84." },
       { id: "roots", label: "root buttons", type: "switch", x: 51.6, y: 26.5, size: 8, description: [
           "twelve root buttons in the OM-84's circle-of-fifths order; selecting plays the chord with the active quality",
-          "F♯-through-F pitch group: F♯–B fold below C, so C major voices G3/C4/E4",
+          "F♯-through-F pitch group: F♯ to B fold below C, so C major voices G3/C4/E4",
           "a change fires a 5 ms TRIG pulse and updates polyphonic PITCH",
         ], tip: "with ROOT CV patched the buttons go quiet; unpatch and they wake." },
       { id: "qualities", label: "quality buttons", type: "switch", x: 50.0, y: 38.5, size: 8, description: [
@@ -4393,12 +4393,12 @@ export const modules: ModuleSpec[] = [
           "13-position strumplate: four three-note octaves plus the first pitch of a fifth, per Suzuki's diagrams",
           "drag for rising/falling four-octave arpeggios, or touch directly. Remaps on every chord change",
           "all 13 regions ring independently under SUSTAIN",
-        ], tip: "STRUM CV maps 0–10 V across regions, triggering each newly crossed, a sequencer can play the strip." },
+        ], tip: "STRUM CV maps 0 to 10 V across regions, triggering each newly crossed, a sequencer can play the strip." },
       { id: "in-root", label: "root cv", type: "jack", x: 7.2, y: 84.3, size: 7.5, voltageRange: "1 V/oct · 0 V = C", description: "quantized root at 1 V/oct. Octaves wrap to pitch class. Buttons inactive while patched.", tip: "a quantizer chooses roots; three gates choose quality." },
       { id: "in-maj", label: "maj gate", type: "jack", x: 17.9, y: 84.3, size: 7.5, voltageRange: "gate", description: "quality gate. MAJ/MIN/7TH combinations encode all seven qualities, MAJ7, MIN7, DIM, AUG from pairs and triples. Any patched gate replaces manual selection.", tip: "three ordinary gates, no tables, no scrolling index." },
       { id: "in-min", label: "min gate", type: "jack", x: 28.6, y: 84.3, size: 7.5, voltageRange: "gate", description: "quality gate, combined with MAJ and 7TH.", tip: "MIN + 7TH is minor seventh." },
       { id: "in-7th", label: "7th gate", type: "jack", x: 39.4, y: 84.3, size: 7.5, voltageRange: "gate", description: "quality gate, combined with MAJ and MIN.", tip: "MAJ + 7TH is major seventh." },
-      { id: "in-strum", label: "strum cv", type: "jack", x: 50.1, y: 84.3, size: 7.5, voltageRange: "0–10 V", description: "0–10 V across the 13 regions, triggering each newly crossed, a ramp strums, steps pick.", tip: "a slow triangle is an endless up-and-down arpeggio." },
+      { id: "in-strum", label: "strum cv", type: "jack", x: 50.1, y: 84.3, size: 7.5, voltageRange: "0 to 10 V", description: "0 to 10 V across the 13 regions, triggering each newly crossed, a ramp strums, steps pick.", tip: "a slow triangle is an endless up-and-down arpeggio." },
       { id: "in-adv", label: "adv", type: "jack", x: 60.8, y: 84.3, size: 7.5, voltageRange: "trigger", description: "advances chord memory one entry per trigger in playback, like ENTER.", tip: "clock from a sequencer bar output for progressions that follow the song." },
       { id: "in-sus", label: "sus cv", type: "jack", x: 71.6, y: 84.3, size: 7.5, voltageRange: "cv", description: "additive decay control atop the SUSTAIN knob.", tip: "the one level control with a jack, the rest are panel-only." },
       { id: "in-melody", label: "melody v/oct", type: "jack", x: 82.3, y: 84.3, size: 7.5, voltageRange: "1 V/oct", description: "mono keyboard-voice pitch, unrestricted range, wider than the OM-84's C-to-G.", tip: "TUNE applies; TRANSPOSE does not." },
@@ -4425,7 +4425,7 @@ export const modules: ModuleSpec[] = [
       },
       {
         title: "sonicstrings and voices",
-        body: "The brass strip is a 13-position strumplate, four three-note octaves plus one, remapped per chord. VOICE 1 vibrato, VOICE 2 steady, SUSTAIN decays all 13 regions, STRUM CV plays 0–10 V. Divider-style squares, hardware-inspired filtering, gentle saturation, no Omnichord samples. CHORD holds the organ; MELODY/M.GATE drive a mono voice at KEY level."
+        body: "The brass strip is a 13-position strumplate, four three-note octaves plus one, remapped per chord. VOICE 1 vibrato, VOICE 2 steady, SUSTAIN decays all 13 regions, STRUM CV plays 0 to 10 V. Divider-style squares, hardware-inspired filtering, gentle saturation, no Omnichord samples. CHORD holds the organ; MELODY/M.GATE drive a mono voice at KEY level."
       },
       {
         title: "chord memory",
@@ -4468,7 +4468,7 @@ export const modules: ModuleSpec[] = [
       },
       {
         title: "scenes and outputs",
-        body: "Six scenes, Tide, Pulse, Drift, Teeth, Eclipse, Fracture, set blip behaviour and lane rate ratios. A–D are correlated motions; TRIG and ACCENT make the rhythm patchable. Bind rerolls the pattern; Freeze holds the sweep mid-breath."
+        body: "Six scenes, Tide, Pulse, Drift, Teeth, Eclipse, Fracture, set blip behaviour and lane rate ratios. A to D are correlated motions; TRIG and ACCENT make the rhythm patchable. Bind rerolls the pattern; Freeze holds the sweep mid-breath."
       }
     ]
   },
@@ -4528,7 +4528,7 @@ export const modules: ModuleSpec[] = [
     manual: [
       {
         title: "generative sequencer",
-        body: "Five patterns set the groove, four fixed styles plus a generative fifth that rerolls on selection. Variations A–F escalate bare to dense, Fill arms a turnaround, Density and Humanize add ghost notes and micro-timing."
+        body: "Five patterns set the groove, four fixed styles plus a generative fifth that rerolls on selection. Variations A to F escalate bare to dense, Fill arms a turnaround, Density and Humanize add ghost notes and micro-timing."
       },
       {
         title: "hybrid voices",
@@ -4638,7 +4638,7 @@ export const modules: ModuleSpec[] = [
       },
       {
         title: "cv outputs",
-        body: "ROOT emits 1 V/oct for the root, TYPE steps 0.4 V per template index, CONF scales 0–10 V with confidence, enough to drive arpeggiators or a voice following a generative progression."
+        body: "ROOT emits 1 V/oct for the root, TYPE steps 0.4 V per template index, CONF scales 0 to 10 V with confidence, enough to drive arpeggiators or a voice following a generative progression."
       }
     ]
   },
@@ -4917,7 +4917,7 @@ export const modules: ModuleSpec[] = [
         x: 58.6,
         y: 15.6,
         size: 12,
-        description: "extends the pool upward 1–4 octaves, default 2. Widens the walk without transposing the source chord.",
+        description: "extends the pool upward 1 to 4 octaves, default 2. Widens the walk without transposing the source chord.",
         tip: "raise RANGE when a line feels cramped, the chord stays, the walk lengthens.",
       },
       {
@@ -4927,7 +4927,7 @@ export const modules: ModuleSpec[] = [
         x: 13.5,
         y: 33.2,
         size: 8,
-        description: "PATTERN CV attenuverter. Full CW: 0–10 V spans the pattern list, added to the knob. Quantized, halfway between settings means nothing.",
+        description: "PATTERN CV attenuverter. Full CW: 0 to 10 V spans the pattern list, added to the knob. Quantized, halfway between settings means nothing.",
         tip: "stepped random with the trim barely open wanders between neighboring patterns.",
       },
       {
@@ -4937,7 +4937,7 @@ export const modules: ModuleSpec[] = [
         x: 36.1,
         y: 33.2,
         size: 8,
-        description: "SPREAD CV attenuverter. Full CW: 0–10 V spans the spread list, added to the knob, quantized.",
+        description: "SPREAD CV attenuverter. Full CW: 0 to 10 V spans the spread list, added to the knob, quantized.",
         tip: "slow LFO near noon reorganizes a held chord without touching a knob.",
       },
       {
@@ -4947,7 +4947,7 @@ export const modules: ModuleSpec[] = [
         x: 58.6,
         y: 33.2,
         size: 8,
-        description: "RANGE CV attenuverter. Full CW: 0–10 V spans 1–4 octaves, added to the knob, quantized to octaves.",
+        description: "RANGE CV attenuverter. Full CW: 0 to 10 V spans 1 to 4 octaves, added to the knob, quantized to octaves.",
         tip: "sequence with slow gates to alternate tight and wide voicings by section.",
       },
       {
@@ -4957,7 +4957,7 @@ export const modules: ModuleSpec[] = [
         x: 11.5,
         y: 49.7,
         size: 12,
-        description: "internal note-clock 0.25–16 Hz, default 2 Hz. Sets bell advance until CLK takes over completely.",
+        description: "internal note-clock 0.25 to 16 Hz, default 2 Hz. Sets bell advance until CLK takes over completely.",
         tip: "compose with CLK unpatched, patch master clock last, the pattern survives.",
       },
       {
@@ -4967,7 +4967,7 @@ export const modules: ModuleSpec[] = [
         x: 27.9,
         y: 49.7,
         size: 12,
-        description: "gate length as a share of each bell's slot, 5–95%, default 50. In RHY slow bells hold longer notes.",
+        description: "gate length as a share of each bell's slot, 5 to 95%, default 50. In RHY slow bells hold longer notes.",
         tip: "gates under 25% keep 1:2:4 ratchets articulate.",
       },
       {
@@ -4987,7 +4987,7 @@ export const modules: ModuleSpec[] = [
         x: 60.7,
         y: 49.7,
         size: 10,
-        description: "bass register window −2 to +2 octaves, default 0 (C2–B2). Shifts the window floor by whole octaves.",
+        description: "bass register window −2 to +2 octaves, default 0 (C2 to B2). Shifts the window floor by whole octaves.",
         tip: "drop to −1 when the chord sits high so bass still reads as bass.",
       },
       {
@@ -4997,7 +4997,7 @@ export const modules: ModuleSpec[] = [
         x: 9.2,
         y: 65.9,
         size: 8,
-        description: "RATIO CV attenuverter. Full CW: 0–10 V spans the seven-ratio list, added to the knob, quantized.",
+        description: "RATIO CV attenuverter. Full CW: 0 to 10 V spans the seven-ratio list, added to the knob, quantized.",
         tip: "sample-and-hold with small trim jumps adjacent ratios per trigger.",
       },
       {
@@ -5095,7 +5095,7 @@ export const modules: ModuleSpec[] = [
         y: 77.3,
         size: 8,
         voltageRange: "0-10V",
-        description: "CV over the pattern list via PATTERN trim. Full CW: 0–10 V spans all eight, added to the knob, quantized.",
+        description: "CV over the pattern list via PATTERN trim. Full CW: 0 to 10 V spans all eight, added to the knob, quantized.",
         tip: "negative trim lets an envelope pull the pattern back from the knob and release to it.",
       },
       {
@@ -5106,7 +5106,7 @@ export const modules: ModuleSpec[] = [
         y: 77.3,
         size: 8,
         voltageRange: "0-10V",
-        description: "CV over the spread list via SPREAD trim. Full CW: 0–10 V spans all seven, added to the knob, quantized.",
+        description: "CV over the spread list via SPREAD trim. Full CW: 0 to 10 V spans all seven, added to the knob, quantized.",
         tip: "slow triangle motion breathes a held chord between neighboring spreads.",
       },
       {
@@ -5117,7 +5117,7 @@ export const modules: ModuleSpec[] = [
         y: 77.3,
         size: 8,
         voltageRange: "0-10V",
-        description: "CV over 1–4 octave range via RANGE trim. Full CW: 0–10 V spans all, added to the knob, quantized to octaves.",
+        description: "CV over 1 to 4 octave range via RANGE trim. Full CW: 0 to 10 V spans all, added to the knob, quantized to octaves.",
         tip: "a gate with the trim set makes verses narrow and choruses wide on one cable.",
       },
       {
@@ -5128,7 +5128,7 @@ export const modules: ModuleSpec[] = [
         y: 77.3,
         size: 8,
         voltageRange: "1V/oct",
-        description: "exponential FM on the internal clock at 1 V/oct: +1 V doubles, −1 V halves. Combined rate limited 0.02–100 Hz. Dead while CLK is patched.",
+        description: "exponential FM on the internal clock at 1 V/oct: +1 V doubles, −1 V halves. Combined rate limited 0.02 to 100 Hz. Dead while CLK is patched.",
         tip: "a decaying envelope rushes the figure in and settles onto the knob rate.",
       },
       {
@@ -5230,7 +5230,7 @@ export const modules: ModuleSpec[] = [
         label: "Fold",
         kind: "choice",
         values: ["Fixed window", "Nearest to previous"],
-        description: "Fixed window folds bass into C2–B2, moved by BASS. Nearest to previous allows outside octaves for smaller melodic moves."
+        description: "Fixed window folds bass into C2 to B2, moved by BASS. Nearest to previous allows outside octaves for smaller melodic moves."
       },
       {
         id: "chord-trigger-change-only",
@@ -5254,15 +5254,15 @@ export const modules: ModuleSpec[] = [
       },
       {
         title: "patterns and spreads",
-        body: "PATTERN walks the pool: Up, Down, both Up/Down shapes, Random, As played, outside-in Converge. SPREAD relates the others: Unison, Octave, parallel Chord, two-row Canon, Contrary, golden-ratio Hunt and Dodge that evolve instead of looping. RANGE extends 1–4 octaves without transposing the chord."
+        body: "PATTERN walks the pool: Up, Down, both Up/Down shapes, Random, As played, outside-in Converge. SPREAD relates the others: Unison, Octave, parallel Chord, two-row Canon, Contrary, golden-ratio Hunt and Dodge that evolve instead of looping. RANGE extends 1 to 4 octaves without transposing the chord."
       },
       {
         title: "ratios and shape",
-        body: "RATIO picks 1:1:1–1:4:8; the lever decides the meaning. RAT: every bell advances each row, firing its strikes inside it. RHY: number N strikes every Nth row, holding pitch and stretching its gate. SHAPE affects RAT only: even centered, DRAG left, ROLL right."
+        body: "RATIO picks 1:1:1 to 1:4:8; the lever decides the meaning. RAT: every bell advances each row, firing its strikes inside it. RHY: number N strikes every Nth row, holding pitch and stretching its gate. SHAPE affects RAT only: even centered, DRAG left, ROLL right."
       },
       {
         title: "two clocks",
-        body: "The note clock (CLK or 0.25–16 Hz RATE) advances bells; the chord clock divides it by 4/8/16/32 and alone moves BASS and CHORD. Chord changes latch an extra bass update next row, no 32-row waits. RST returns path, call, divider, and clock measurement to start."
+        body: "The note clock (CLK or 0.25 to 16 Hz RATE) advances bells; the chord clock divides it by 4/8/16/32 and alone moves BASS and CHORD. Chord changes latch an extra bass update next row, no 32-row waits. RST returns path, call, divider, and clock measurement to start."
       },
       {
         title: "calls and the display",
@@ -5336,7 +5336,7 @@ export const modules: ModuleSpec[] = [
         x: 9.6,
         y: 33.1,
         size: 13,
-        description: "shared envelope attack, 2 ms–3.2 s. One envelope drives every voice, new chords swell as a section.",
+        description: "shared envelope attack, 2 ms to 3.2 s. One envelope drives every voice, new chords swell as a section.",
         tip: "slow attacks with Tibia score a landscape with two fingers.",
       },
       {
@@ -5346,7 +5346,7 @@ export const modules: ModuleSpec[] = [
         x: 25.8,
         y: 33.1,
         size: 13,
-        description: "shared envelope decay, 0.16–32 s. Shapes the fall of held chords.",
+        description: "shared envelope decay, 0.16 to 32 s. Shapes the fall of held chords.",
         tip: "long decays let section movement wander inside a held chord.",
       },
       {
@@ -5356,7 +5356,7 @@ export const modules: ModuleSpec[] = [
         x: 41.9,
         y: 33.1,
         size: 13,
-        description: "shared envelope release, 25 ms–11 s. How long chords ring after the last gate falls.",
+        description: "shared envelope release, 25 ms to 11 s. How long chords ring after the last gate falls.",
         tip: "match release to the room, long tails want long reverbs.",
       },
       {
@@ -5376,7 +5376,7 @@ export const modules: ModuleSpec[] = [
         x: 50.0,
         y: 12.1,
         size: 10,
-        description: "traveler band lower edge, 22 Hz–2.3 kHz. Both faders run low to high left to right, the band is the gap between handles.",
+        description: "traveler band lower edge, 22 Hz to 2.3 kHz. Both faders run low to high left to right, the band is the gap between handles.",
         tip: "close to a slit at high peak and sweep both handles for a formant wah.",
       },
       {
@@ -5386,7 +5386,7 @@ export const modules: ModuleSpec[] = [
         x: 50.0,
         y: 20.2,
         size: 10,
-        description: "traveler band upper edge, 420 Hz–18.5 kHz. SOFT pulls it down ≤48%; SWELL opens it ≤1/6 of travel.",
+        description: "traveler band upper edge, 420 Hz to 18.5 kHz. SOFT pulls it down ≤48%; SWELL opens it ≤1/6 of travel.",
         tip: "park low with Bourdon for bass that never leaves the room.",
       },
       {
@@ -5396,7 +5396,7 @@ export const modules: ModuleSpec[] = [
         x: 9.6,
         y: 16.2,
         size: 10,
-        description: "resonance at both band edges, Q 0.68–5.5. Narrow bands at high peak ring like formants on every chord.",
+        description: "resonance at both band edges, Q 0.68 to 5.5. Narrow bands at high peak ring like formants on every chord.",
         tip: "high peak plus traveler CV turns block chords into talking vowels.",
       },
       {
@@ -5426,7 +5426,7 @@ export const modules: ModuleSpec[] = [
         x: 90.4,
         y: 33.1,
         size: 13,
-        description: "vibrato rate, 0.18–8.2 Hz, into the shared master clock.",
+        description: "vibrato rate, 0.18 to 8.2 Hz, into the shared master clock.",
         tip: "near 5 Hz with shallow depth reads as nervous chorus, not pitch wobble.",
       },
       {
@@ -5466,7 +5466,7 @@ export const modules: ModuleSpec[] = [
         x: 74.2,
         y: 50.0,
         size: 13,
-        description: "expression level, organ-swell style: leaning in makes the instrument louder, brighter, wider at once. Scales gain 0.35–full of LEVEL, opens the traveler top ≤1/6, adds ≤1/4 ENSEMBLE.",
+        description: "expression level, organ-swell style: leaning in makes the instrument louder, brighter, wider at once. Scales gain 0.35 to full of LEVEL, opens the traveler top ≤1/6, adds ≤1/4 ENSEMBLE.",
         tip: "park at 70% with a pedal on SWELL CV so every phrase has somewhere to go.",
       },
       {
@@ -5792,7 +5792,7 @@ export const modules: ModuleSpec[] = [
         y: 38.9,
         size: 34,
         voltageRange: "0-10V",
-        description: "voicing openness, 0–10 V. Replaces the panel value rather than adding, the panel rests at full, so an adding jack would do nothing.",
+        description: "voicing openness, 0 to 10 V. Replaces the panel value rather than adding, the panel rests at full, so an adding jack would do nothing.",
         tip: "a slow envelope breathes colour through the chords across a phrase.",
       },
       {
@@ -5818,7 +5818,7 @@ export const modules: ModuleSpec[] = [
         size: 34,
         voltageRange: "0-10V",
         description: [
-          "picks one of 16 scenes, 0–10 V. Fires only on scene change, holding a voltage never relaunches",
+          "picks one of 16 scenes, 0 to 10 V. Fires only on scene change, holding a voltage never relaunches",
           "boundaries every 0.625 V need a quarter-step of overtravel, parked voltages never flip between scenes",
           "manual launching takes the wheel until the voltage moves on; unpatching forgets, so replugging chooses fresh",
         ],
@@ -5889,7 +5889,7 @@ export const modules: ModuleSpec[] = [
       },
       {
         title: "playing it",
-        body: "hold mute A high to silence lane A; 0–10 V into tension opens and closes voicings; slow steps into scene change scenes from a pattern. transpose adds to its knob like tune CV; tension replaces its panel value. the record pair needs both cables, pitch alone records nothing."
+        body: "hold mute A high to silence lane A; 0 to 10 V into tension opens and closes voicings; slow steps into scene change scenes from a pattern. transpose adds to its knob like tune CV; tension replaces its panel value. the record pair needs both cables, pitch alone records nothing."
       },
       {
         title: "gates do not chatter",
@@ -6341,14 +6341,14 @@ export const modules: ModuleSpec[] = [
         group: "channels",
         label: "show trace",
         kind: "toggle",
-        description: "Per-channel trace show/hide for 1–4. Clicking a readout does the same, faster."
+        description: "Per-channel trace show/hide for 1 to 4. Clicking a readout does the same, faster."
       },
       {
         id: "channels-ac",
         group: "channels",
         label: "ac coupling",
         kind: "toggle",
-        description: "Per-channel DC blockers for 1–4, zoom into ripple or hum on a large offset."
+        description: "Per-channel DC blockers for 1 to 4, zoom into ripple or hum on a large offset."
       },
       {
         id: "freeze",
@@ -6545,7 +6545,7 @@ export const modules: ModuleSpec[] = [
         size: 12,
         description: [
           "favours deeper, more interconnected graphs when mutating, and raises how much those relationships are heard live",
-          "higher attaches strays deeper, adds ≤3 cross-links, allows feedback on ≤4 operators, scales live index 0.82–1.05",
+          "higher attaches strays deeper, adds ≤3 cross-links, allows feedback on ≤4 operators, scales live index 0.82 to 1.05",
         ],
         tip: "raise affinity before a mutate when the graph feels thin, the child comes back denser.",
       },
@@ -6603,14 +6603,14 @@ export const modules: ModuleSpec[] = [
         ],
         tip: "sequence the mutate jack and sweep entangle between hits, each generation gets a performance.",
       },
-      { id: "fader-1", label: "operator 1", type: "knob", x: 20.3, y: 74.0, size: 8, description: ["operator 1, the invariant root carrier, always audible at ×1 and centre, for the showing layer: ratio ×0.5–×2, level, contour, bias toward 2nd/3rd/5th, detune ±25 cents.", "edits apply to both banks, so identity holds while topology mutates."], tip: "balance against operator 1 first, the root everything hangs from." },
-      { id: "fader-2", label: "operator 2", type: "knob", x: 30.0, y: 74.0, size: 8, description: "operator 2 for the layer in force, ratio (×0.5–×2, seven steps), level, contour, bias, detune (±25 cents), both banks.", tip: "in ratio layer, ×0.5 here against ×1 elsewhere drops an octave without touching pitch." },
-      { id: "fader-3", label: "operator 3", type: "knob", x: 39.7, y: 74.0, size: 8, description: "operator 3 for the layer in force, ratio (×0.5–×2, seven steps), level, contour, bias, detune (±25 cents), both banks.", tip: "pull level on a harsh modulator, not a carrier, the screen shows which is which." },
-      { id: "fader-4", label: "operator 4", type: "knob", x: 49.4, y: 74.0, size: 8, description: "operator 4 for the layer in force, ratio (×0.5–×2, seven steps), level, contour, bias, detune (±25 cents), both banks.", tip: "long contour on one operator, short on the rest, bloom staged across the attack." },
-      { id: "fader-5", label: "operator 5", type: "knob", x: 59.1, y: 74.0, size: 8, description: "operator 5 for the layer in force, ratio (×0.5–×2, seven steps), level, contour, bias, detune (±25 cents), both banks.", tip: "bias up on carriers, down on modulators, colour voices strongest where heard." },
-      { id: "fader-6", label: "operator 6", type: "knob", x: 68.8, y: 74.0, size: 8, description: "operator 6 for the layer in force, ratio (×0.5–×2, seven steps), level, contour, bias, detune (±25 cents), both banks.", tip: "detune in small opposing pairs for beating and stereo life; zero is exactly harmonic." },
-      { id: "fader-7", label: "operator 7", type: "knob", x: 78.5, y: 74.0, size: 8, description: "operator 7 for the layer in force, ratio (×0.5–×2, seven steps), level, contour, bias, detune (±25 cents), both banks.", tip: "ghost carries what carriers hide, solo it while setting modulator levels." },
-      { id: "fader-8", label: "operator 8", type: "knob", x: 88.2, y: 74.0, size: 8, description: "operator 8 for the layer in force, ratio (×0.5–×2, seven steps), level, contour, bias, detune (±25 cents), both banks.", tip: "set all eight in level first, then work one layer at a time, caps travel, nothing jumps." },
+      { id: "fader-1", label: "operator 1", type: "knob", x: 20.3, y: 74.0, size: 8, description: ["operator 1, the invariant root carrier, always audible at ×1 and centre, for the showing layer: ratio ×0.5 to ×2, level, contour, bias toward 2nd/3rd/5th, detune ±25 cents.", "edits apply to both banks, so identity holds while topology mutates."], tip: "balance against operator 1 first, the root everything hangs from." },
+      { id: "fader-2", label: "operator 2", type: "knob", x: 30.0, y: 74.0, size: 8, description: "operator 2 for the layer in force, ratio (×0.5 to ×2, seven steps), level, contour, bias, detune (±25 cents), both banks.", tip: "in ratio layer, ×0.5 here against ×1 elsewhere drops an octave without touching pitch." },
+      { id: "fader-3", label: "operator 3", type: "knob", x: 39.7, y: 74.0, size: 8, description: "operator 3 for the layer in force, ratio (×0.5 to ×2, seven steps), level, contour, bias, detune (±25 cents), both banks.", tip: "pull level on a harsh modulator, not a carrier, the screen shows which is which." },
+      { id: "fader-4", label: "operator 4", type: "knob", x: 49.4, y: 74.0, size: 8, description: "operator 4 for the layer in force, ratio (×0.5 to ×2, seven steps), level, contour, bias, detune (±25 cents), both banks.", tip: "long contour on one operator, short on the rest, bloom staged across the attack." },
+      { id: "fader-5", label: "operator 5", type: "knob", x: 59.1, y: 74.0, size: 8, description: "operator 5 for the layer in force, ratio (×0.5 to ×2, seven steps), level, contour, bias, detune (±25 cents), both banks.", tip: "bias up on carriers, down on modulators, colour voices strongest where heard." },
+      { id: "fader-6", label: "operator 6", type: "knob", x: 68.8, y: 74.0, size: 8, description: "operator 6 for the layer in force, ratio (×0.5 to ×2, seven steps), level, contour, bias, detune (±25 cents), both banks.", tip: "detune in small opposing pairs for beating and stereo life; zero is exactly harmonic." },
+      { id: "fader-7", label: "operator 7", type: "knob", x: 78.5, y: 74.0, size: 8, description: "operator 7 for the layer in force, ratio (×0.5 to ×2, seven steps), level, contour, bias, detune (±25 cents), both banks.", tip: "ghost carries what carriers hide, solo it while setting modulator levels." },
+      { id: "fader-8", label: "operator 8", type: "knob", x: 88.2, y: 74.0, size: 8, description: "operator 8 for the layer in force, ratio (×0.5 to ×2, seven steps), level, contour, bias, detune (±25 cents), both banks.", tip: "set all eight in level first, then work one layer at a time, caps travel, nothing jumps." },
       { id: "voct", label: "v/oct", type: "jack", x: 10.0, y: 81.1, size: 8, voltageRange: "1V/oct · poly ≤6", description: "pitch, 1 V/oct, ≤6 voices, count follows the wider of v/oct and gate. Coarse/fine offset before the converter; pitches clamp ±30 V.", tip: "a poly cable here with a mono gate still voices every channel." },
       { id: "gate", label: "gate in", type: "jack", x: 10.0, y: 93.2, size: 8, voltageRange: "gate · poly ≤6", description: "note gate: >1 V gated, articulation follows evolve, struck transients low, bloom and sustain high. Unpatched drones with contours still.", tip: "for freer drones, also turn off reset phases on gate." },
       { id: "entangle-cv", label: "entangle cv", type: "jack", x: 21.5, y: 93.2, size: 8, voltageRange: "±10 V", description: "modulates entangle at 0.1/V, +10 V sweeps full A-to-B. Adds to knob and orbit before the 4 ms slew; collar lights with the result.", tip: "slow triangle plus centred knob plays both constellations in turn." },
@@ -6689,7 +6689,7 @@ export const modules: ModuleSpec[] = [
       },
       {
         title: "layers and operators",
-        body: "Eight lit faders edit one attribute constellation-wide; LAYER picks it: RATIO ×0.5–×2, LEVEL, CONTOUR, BIAS toward 2nd/3rd/5th, DETUNE ±25 cents. Edits hit both banks, so identity holds while topology mutates. Operator 1 is the invariant root carrier; screen chips match the faders."
+        body: "Eight lit faders edit one attribute constellation-wide; LAYER picks it: RATIO ×0.5 to ×2, LEVEL, CONTOUR, BIAS toward 2nd/3rd/5th, DETUNE ±25 cents. Edits hit both banks, so identity holds while topology mutates. Operator 1 is the invariant root carrier; screen chips match the faders."
       },
       {
         title: "mutation and generations",
@@ -6746,7 +6746,7 @@ export const modules: ModuleSpec[] = [
         y: 14.4,
         size: 13,
         description: [
-          "one of eight cubes, each eight 14-pole filters: Vox (vowels), Corpus (bodies), Phasma (notches), Harmonia (harmonics), Metallum (bell–gong), Aether (breath–whistle), Terra (thump–body), Ignis (talking formants)",
+          "one of eight cubes, each eight 14-pole filters: Vox (vowels), Corpus (bodies), Phasma (notches), Harmonia (harmonics), Metallum (bell to gong), Aether (breath to whistle), Terra (thump to body), Ignis (talking formants)",
           "stepped selector, one stop per cube; patches keep position. The context menu lists all eight with MORPH's action in each",
         ],
         tip: "start on Vox and turn MORPH to melt AH into OO before exploring.",
@@ -7008,7 +7008,7 @@ export const modules: ModuleSpec[] = [
     manual: [
       {
         title: "the cube",
-        body: "Each cube holds eight 14-pole filters at its corners; MORPH, FREQ, TRANSFORM are its three axes, anywhere inside blends the corners smoothly. Vox moves AH–OO, man's-to-child's voice, open-to-nasal; the other cubes apply the same axes to bodies, notches, harmonics, bells, breath, earth, fire. Every section keeps its role at every corner, so morphs crossfade each formant with its counterpart rather than sweeping parts in from nowhere."
+        body: "Each cube holds eight 14-pole filters at its corners; MORPH, FREQ, TRANSFORM are its three axes, anywhere inside blends the corners smoothly. Vox moves AH to OO, man's-to-child's voice, open-to-nasal; the other cubes apply the same axes to bodies, notches, harmonics, bells, breath, earth, fire. Every section keeps its role at every corner, so morphs crossfade each formant with its counterpart rather than sweeping parts in from nowhere."
       },
       {
         title: "pitch and tone",
@@ -7024,7 +7024,7 @@ export const modules: ModuleSpec[] = [
       },
       {
         title: "voices and levels",
-        body: "Voices follow the widest of IN L, IN R, V/OCT, ≤16; CV inputs are polyphonic too, so each voice can sit at its own cube point. Cubes match loudness on noise within a couple dB except Metallum (4–8 dB lower) and Harmonia (≤6.5 dB) so tall peaks mostly avoid the limiter, though on harmonic sources like saw chords, level still moves with the sweep (≤~14 dB in the widest cube) as narrow peaks land on or between harmonics. Output soft-limits past 8 V, never past 11.7 V; bypass passes dry with IN R falling back to IN L; sections above 45% of sample rate stop there."
+        body: "Voices follow the widest of IN L, IN R, V/OCT, ≤16; CV inputs are polyphonic too, so each voice can sit at its own cube point. Cubes match loudness on noise within a couple dB except Metallum (4 to 8 dB lower) and Harmonia (≤6.5 dB) so tall peaks mostly avoid the limiter, though on harmonic sources like saw chords, level still moves with the sweep (≤~14 dB in the widest cube) as narrow peaks land on or between harmonics. Output soft-limits past 8 V, never past 11.7 V; bypass passes dry with IN R falling back to IN L; sections above 45% of sample rate stop there."
       }
     ]
   },
@@ -7283,7 +7283,7 @@ export const modules: ModuleSpec[] = [
         y: 89.1,
         size: 10,
         voltageRange: "0-10V",
-        description: "saw alignment, 0 V spread to 10 V aligned. Free-running saws wander ~3–4 V as they beat; a lock reads near 10 V.",
+        description: "saw alignment, 0 V spread to 10 V aligned. Free-running saws wander ~3 to 4 V as they beat; a lock reads near 10 V.",
         tip: "patch to a filter cutoff and it opens as the saws gather.",
       },
       {
@@ -7349,7 +7349,7 @@ export const modules: ModuleSpec[] = [
       },
       {
         title: "patching it",
-        body: "Patch v/oct in, take + and − out into a resonant lowpass, Legion is an oscillator only, and saws through a resonant filter are its purpose. SCATTER re-phases all seven saws per trigger, LOCK gates them into one saw while held, IN STEP reports alignment as 0–10 V. Voice count follows the widest cable, ≤16, each voice its own seven saws."
+        body: "Patch v/oct in, take + and − out into a resonant lowpass, Legion is an oscillator only, and saws through a resonant filter are its purpose. SCATTER re-phases all seven saws per trigger, LOCK gates them into one saw while held, IN STEP reports alignment as 0 to 10 V. Voice count follows the widest cable, ≤16, each voice its own seven saws."
       }
     ]
   },
@@ -7492,7 +7492,7 @@ export const modules: ModuleSpec[] = [
         x: 8.7,
         y: 51.3,
         size: 12,
-        description: "every move's length, 0–4 s. Chord changes and weave moves both use it. Square-law knob for room at the short end; collar lights with GLIDE CV. The menu can make it time-per-octave instead, so small steps beat leaps.",
+        description: "every move's length, 0 to 4 s. Chord changes and weave moves both use it. Square-law knob for room at the short end; collar lights with GLIDE CV. The menu can make it time-per-octave instead, so small steps beat leaps.",
         tip: "start ~0.6 s so swaps read as motion, not portamento smear.",
       },
       {
@@ -7531,7 +7531,7 @@ export const modules: ModuleSpec[] = [
         y: 51.3,
         size: 12,
         description: [
-          "vibrato fade-in after landing, 0–4 s on a square law",
+          "vibrato fade-in after landing, 0 to 4 s on a square law",
           "voices never vibrate while moving: new glides pull vibrato out in ~80 ms. Blooming vibrato starts slow and wide, then settles, like a singer's",
         ],
         tip: "long bloom with slow moves gives each arrival its own entrance; short bloom keeps shimmer constant.",
@@ -7543,7 +7543,7 @@ export const modules: ModuleSpec[] = [
         x: 64.7,
         y: 51.3,
         size: 12,
-        description: "vibrato depth, 0–100 cents. Sounds only once a voice has landed and bloomed; gliding pitch is pure.",
+        description: "vibrato depth, 0 to 100 cents. Sounds only once a voice has landed and bloomed; gliding pitch is pure.",
         tip: "25 cents sits naturally on held chords; past 50 turns deliberately seasick.",
       },
       {
@@ -7553,7 +7553,7 @@ export const modules: ModuleSpec[] = [
         x: 78.7,
         y: 51.3,
         size: 12,
-        description: "vibrato rate, 0.5–12 Hz. No two voices share a rate, fixed offsets plus slow wander keep them from pulsing together.",
+        description: "vibrato rate, 0.5 to 12 Hz. No two voices share a rate, fixed offsets plus slow wander keep them from pulsing together.",
         tip: "~5.5 Hz reads as sung vibrato; low rates with high sway circle rather than shake.",
       },
       {
@@ -7566,7 +7566,7 @@ export const modules: ModuleSpec[] = [
         description: [
           "when moves happen",
           "SELF: a move waits for every voice to land, bloom fully, and hold for the MOVE time. The glide-land-bloom cycle is the rhythm",
-          "FREE: moves come at the MOVE rate, each varied randomly (0.6–1.4× the period)",
+          "FREE: moves come at the MOVE rate, each varied randomly (0.6 to 1.4× the period)",
         ],
         tip: "self timing with long blooms breathes at its own pace, hold a chord and patch nothing.",
       },
@@ -7600,7 +7600,7 @@ export const modules: ModuleSpec[] = [
         y: 64.1,
         size: 8,
         voltageRange: "0-10V",
-        description: "adds to the MODE switch: 0–10 V steps through Swap, Handoff, Wander from the switch position, rounded to whole modes. First channel only.",
+        description: "adds to the MODE switch: 0 to 10 V steps through Swap, Handoff, Wander from the switch position, rounded to whole modes. First channel only.",
         tip: "sequence with stepped voltages, 0, 5, 10 V from the switch select the three weaves.",
       },
       {
@@ -7622,7 +7622,7 @@ export const modules: ModuleSpec[] = [
         y: 64.1,
         size: 8,
         voltageRange: "0-10V",
-        description: "adds to DEPTH, 10 V covering 0–100 cents. First channel only; collar shows the sum.",
+        description: "adds to DEPTH, 10 V covering 0 to 100 cents. First channel only; collar shows the sum.",
         tip: "fade depth in with an envelope so vibrato appears once the chord settles.",
       },
       {
@@ -7644,7 +7644,7 @@ export const modules: ModuleSpec[] = [
         y: 64.1,
         size: 8,
         voltageRange: "clock",
-        description: "when patched, moves follow the clock instead of TIMING, and MOVE becomes a divider: every 1–16 pulses. Sits directly under the switch it overrides.",
+        description: "when patched, moves follow the clock instead of TIMING, and MOVE becomes a divider: every 1 to 16 pulses. Sits directly under the switch it overrides.",
         tip: "divide by 8 or 16 against a running clock so the weave shifts once per bar or two.",
       },
       {
@@ -7676,7 +7676,7 @@ export const modules: ModuleSpec[] = [
         size: 12,
         description: [
           "its job follows TIMING; the tooltip names the current one",
-          "SELF: hold time, 0.2–8 s after every voice lands and blooms. FREE: move rate, 0.05–8 moves/s. CLOCK: divider, every 1–16 pulses",
+          "SELF: hold time, 0.2 to 8 s after every voice lands and blooms. FREE: move rate, 0.05 to 8 moves/s. CLOCK: divider, every 1 to 16 pulses",
         ],
         tip: "in self mode, short hold with long glide makes overlapping, never-settling motion; long hold lets each landing sing.",
       },
@@ -7687,7 +7687,7 @@ export const modules: ModuleSpec[] = [
         x: 50.7,
         y: 76.9,
         size: 12,
-        description: "how long thrown voices take to drift back after landing, 0.1–8 s. Only matters while TRAVEL is up, no throw, nowhere to come home from.",
+        description: "how long thrown voices take to drift back after landing, 0.1 to 8 s. Only matters while TRAVEL is up, no throw, nowhere to come home from.",
         tip: "match home to the move rhythm so voices arrive back as the next move starts.",
       },
       {
@@ -7793,15 +7793,15 @@ export const modules: ModuleSpec[] = [
       },
       {
         title: "the weave",
-        body: "Held chords trade places one pair at a time: SWAP crosses neighbours mid-glide, HANDOFF fades the displaced voice so no note doubles, WANDER lets any voice land anywhere with the chord whole. TIMING rhythms it, SELF waits for land, bloom, and MOVE hold; FREE moves at the MOVE rate, and a patched CLOCK replaces the switch with a 1–16 divider. MOVE TRIG conducts by hand atop everything; STAGGER staggers pair starts by ≤STAGGER × GLIDE."
+        body: "Held chords trade places one pair at a time: SWAP crosses neighbours mid-glide, HANDOFF fades the displaced voice so no note doubles, WANDER lets any voice land anywhere with the chord whole. TIMING rhythms it, SELF waits for land, bloom, and MOVE hold; FREE moves at the MOVE rate, and a patched CLOCK replaces the switch with a 1 to 16 divider. MOVE TRIG conducts by hand atop everything; STAGGER staggers pair starts by ≤STAGGER × GLIDE."
       },
       {
         title: "glide and vibrato",
-        body: "GLIDE sets every move's length, 0–4 s square-law; SHAPE bends the curve swoop-even-sung without missing landing time. Voices never vibrate while moving, new glides pull it out in ~80 ms, and BLOOM fades it in over 0–4 s, starting slow and wide like a singer. DEPTH runs 0–100 cents, RATE 0.5–12 Hz with no shared rates, so chords never pulse as one."
+        body: "GLIDE sets every move's length, 0 to 4 s square-law; SHAPE bends the curve swoop-even-sung without missing landing time. Voices never vibrate while moving, new glides pull it out in ~80 ms, and BLOOM fades it in over 0 to 4 s, starting slow and wide like a singer. DEPTH runs 0 to 100 cents, RATE 0.5 to 12 Hz with no shared rates, so chords never pulse as one."
       },
       {
         title: "space",
-        body: "SPREAD places voices by chord pitch, lowest left, highest right, relative to the voicing so close chords fill the field. TRAVEL throws gliding voices along their motion; HOME drifts them back over 0.1–8 s; SWAY circles each voice at its vibrato rate a quarter cycle off the pitch wobble. Per-voice pan also appears as CV on PAN (−5 V left to +5 V right); LEFT/RIGHT sum with loudness compensation so big chords sit near one note's level, linear to 8 V, soft-limited at 11.7 V."
+        body: "SPREAD places voices by chord pitch, lowest left, highest right, relative to the voicing so close chords fill the field. TRAVEL throws gliding voices along their motion; HOME drifts them back over 0.1 to 8 s; SWAY circles each voice at its vibrato rate a quarter cycle off the pitch wobble. Per-voice pan also appears as CV on PAN (−5 V left to +5 V right); LEFT/RIGHT sum with loudness compensation so big chords sit near one note's level, linear to 8 V, soft-limited at 11.7 V."
       },
       {
         title: "chords and voices",
