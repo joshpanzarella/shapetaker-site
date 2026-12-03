@@ -39,7 +39,7 @@ export default function Blog() {
         <PageHeader art={art}>
           <h1 className="brand-title">field notes</h1>
           <p>
-            updates, deep dives, and build notes on current modular designs and experiments.
+            what I&apos;m building and how it&apos;s going: Apotheca, the VCV Rack modules, and whatever else ends up on the pile.
           </p>
         </PageHeader>
       </section>
