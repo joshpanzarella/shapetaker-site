@@ -1,0 +1,155 @@
+{
+ "generated": "by scripts/apotheca-facts.mjs from the apotheca repository; do not edit",
+ "source": "apotheca@e20194c",
+ "instruments": [
+  {
+   "name": "DRUMS",
+   "word": "drums",
+   "about": "8 lanes: built-in drums or your recordings"
+  },
+  {
+   "name": "PHAZED",
+   "word": "phazed",
+   "about": "phase distortion synth",
+   "presets": 137
+  },
+  {
+   "name": "JAX-EP",
+   "word": "jaxep",
+   "about": "virtual analog, after a popular DCO synth",
+   "presets": 174
+  },
+  {
+   "name": "SAMPLER",
+   "word": "sampler",
+   "about": "one recording, played from the keys"
+  },
+  {
+   "name": "FM-6",
+   "word": "fm6",
+   "about": "6-operator FM, after a classic 80s synth",
+   "presets": 345
+  },
+  {
+   "name": "PHYSIC",
+   "word": "physic",
+   "about": "plucked and struck: strings, mallets, bells",
+   "presets": 128
+  },
+  {
+   "name": "ACID",
+   "word": "acid",
+   "about": "mono bass, after a classic bass line box",
+   "presets": 88
+  },
+  {
+   "name": "CLOUD",
+   "word": "cloud",
+   "about": "clouds of grains from your recordings",
+   "presets": 80
+  },
+  {
+   "name": "MORPH",
+   "word": "morph",
+   "about": "wavetables, swept from wave to wave",
+   "presets": 88
+  }
+ ],
+ "synthCount": 7,
+ "synthPresets": 1040,
+ "drums": {
+  "lanes": 8,
+  "synthModels": 12,
+  "namedVoices": 79,
+  "kits": 7
+ },
+ "effects": {
+  "families": [
+   {
+    "name": "FILTER",
+    "types": [
+     "FILTER",
+     "COMB",
+     "VOWEL",
+     "EQ",
+     "BAND",
+     "WAH"
+    ]
+   },
+   {
+    "name": "DRIVE",
+    "types": [
+     "DRIVE",
+     "SATURATE",
+     "FOLD",
+     "FUZZ"
+    ]
+   },
+   {
+    "name": "CRUSH",
+    "types": [
+     "CRUSH",
+     "RING",
+     "WEAR"
+    ]
+   },
+   {
+    "name": "MOD",
+    "types": [
+     "CHORUS",
+     "FLANGER",
+     "ENSEMBLE",
+     "PHASER",
+     "TREMOLO",
+     "PITCH"
+    ]
+   },
+   {
+    "name": "DELAY",
+    "types": [
+     "CLEAN",
+     "TAPE",
+     "PING",
+     "DUB",
+     "REVERSE",
+     "STUTTER"
+    ]
+   },
+   {
+    "name": "REVERB",
+    "types": [
+     "ROOM",
+     "HALL",
+     "SPRING",
+     "PLATE",
+     "BLOOM",
+     "SHIMMER"
+    ]
+   },
+   {
+    "name": "LEVEL",
+    "types": [
+     "COMP",
+     "DUCK",
+     "LIMITER",
+     "SNAP",
+     "MASTER"
+    ]
+   }
+  ],
+  "familyCount": 7,
+  "typeCount": 36
+ },
+ "song": {
+  "tracks": 12,
+  "scenes": 64,
+  "barsPerCell": 8,
+  "effectSlotsPerTrack": 3,
+  "masterEffects": 2,
+  "modsPerTrack": 2,
+  "undoSteps": 20,
+  "stepsPerBar": 16
+ },
+ "chordPacks": 19,
+ "themes": 10
+}

@@ -30,7 +30,7 @@ npm run panels                   # re-render and compare everything
 ```
 
 The script screenshots every module through VCV Rack (a Rack window opens
-briefly), re-encodes to webp, and — only when the art actually changed —
+briefly), re-encodes to webp, and (only when the art actually changed)
 writes a new `panel-vN.webp`, deletes the old file, and rewrites the
 `src`/`width`/`height`/`hp` fields in `src/data/modules.ts`. The filename
 version bump is intentional: browsers, CDNs, and the Next image optimizer
@@ -38,7 +38,7 @@ cache by URL, so reusing a filename would keep showing stale art.
 
 Notes:
 
-- Panels render from the *compiled* plugin — if you didn't rebuild, your
+- Panels render from the *compiled* plugin: if you didn't rebuild, your
   change won't appear.
 - Modules with live screens (scopes, radar, displays) draw fresh content
   every launch, so they may report "changed" even when the art didn't.
@@ -47,6 +47,22 @@ Notes:
   `scripts/update-panels.mjs` and given an entry in `modules.ts`.
 - Review the `git diff` afterwards and commit the webp + `modules.ts`
   together.
+
+## Updating Apotheca's numbers
+
+The Apotheca page's counts (instruments, presets, effects, tracks, scenes, drum models, kits, chord packs) are
+read from the Apotheca repository, never typed by hand. After Apotheca changes:
+
+```bash
+npm run apotheca-facts                  # reads ../apotheca
+npm run apotheca-facts -- /path/to/apotheca
+```
+
+It writes `src/data/apotheca-facts.json`; commit it (Cloudflare builds without the Apotheca repository). The
+script stops rather than write a number it could not read or one the manual and the code disagree on.
+
+Photos of the handheld go in `public/apotheca/photos/` by slot name (`hero`, `hands`, `card`, `iphone`); the
+list of shots is in `src/lib/apotheca-photos.ts`. Without them the pages show Apotheca's own screens.
 
 Local development runs at `http://localhost:3000`.
 While `npm run dev` is running, saving files in `src/content/blog` regenerates the notes data so the browser preview can refresh.
