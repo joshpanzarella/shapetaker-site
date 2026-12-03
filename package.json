@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node scripts/dev-with-content-watch.mjs",
     "dev:next": "next dev",
-    "prebuild": "node scripts/generate-blog-data.mjs",
+    "prebuild": "node scripts/generate-blog-data.mjs && node scripts/generate-photo-data.mjs",
     "build": "next build",
     "preview": "next start",
     "lint": "eslint .",

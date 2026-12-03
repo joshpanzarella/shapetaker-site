@@ -1,9 +1,9 @@
-import fs from "node:fs";
-import path from "node:path";
+import photos from "@/data/apotheca-photos.json";
 
 // Photos of the handheld. Drop a file into public/apotheca/photos/ named after its slot (.webp, .jpg, .jpeg,
 // .png or .avif) and the pages use it on the next build; without one they show the screens Apotheca draws
-// itself. Read at build time, so nothing breaks when a photo is missing.
+// itself. Which files are there is read before the build (scripts/generate-photo-data.mjs, the prebuild step),
+// never while a page renders, so nothing breaks when a photo is missing.
 //
 //   hero    the RG40XXV running Apotheca, front on, on a plain dark surface, landscape. Shown at 4:3 (leave room
 //           round the device): the home page's Apotheca door and the top of /projects/apotheca.
@@ -14,12 +14,6 @@ import path from "node:path";
 // The same list is in the apotheca repository's docs/owner-todo.md ("Photos and videos for the website").
 export type PhotoSlot = "hero" | "hands" | "card" | "iphone";
 
-const endings = [".webp", ".jpg", ".jpeg", ".png", ".avif"];
-
 export function apothecaPhoto(slot: PhotoSlot): string | null {
-  const dir = path.join(process.cwd(), "public", "apotheca", "photos");
-  for (const ending of endings) {
-    if (fs.existsSync(path.join(dir, slot + ending))) return `/apotheca/photos/${slot}${ending}`;
-  }
-  return null;
+  return (photos as Partial<Record<PhotoSlot, string>>)[slot] ?? null;
 }
