@@ -54,7 +54,7 @@ function clips() {
 
 type Group = {
   id: string;
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   lead: string;
   stills: { src: string; alt: string }[];
@@ -69,7 +69,6 @@ const presetsLine = (word: string) => {
 const groups: Group[] = [
   {
     id: "instruments",
-    eyebrow: "instruments",
     title: `${facts.instruments.length} instruments, one per track.`,
     lead: `I am just a polyphonic kind of guy, so ${facts.synthCount} of them are synths, with ${n(facts.synthPresets)} presets between them. Then a sampler and a drum kit. Every synth has eight macros on its MAIN page and every setting on the pages behind it.`,
     stills: [
@@ -80,7 +79,6 @@ const groups: Group[] = [
   },
   {
     id: "effects",
-    eyebrow: "effects",
     title: `${facts.effects.typeCount} effects in ${facts.effects.familyCount} families.`,
     lead: `Three slots on every track, sends to ECHO and SPACE (one delay and one reverb the whole song shares), and ${facts.song.masterEffects} more on the MASTER. Hold A on a slot to scroll the list and you hear each one as you go. Let go and it's in.`,
     stills: [{ src: "/apotheca/manual/fx.png", alt: "The FX screen: a track's three effects, its sends, the two buses and the master on the left, a tape delay's dials on the right" }],
@@ -237,7 +235,6 @@ export default async function ApothecaPage() {
       <section className="content-band content-band--dark apo-features" aria-labelledby="apo-features-title">
         <FadeIn direction="up">
           <div className="section-heading">
-            <span className="eyebrow">features</span>
             <h2 id="apo-features-title">what&apos;s in it.</h2>
           </div>
         </FadeIn>
@@ -252,7 +249,7 @@ export default async function ApothecaPage() {
           {groups.map((group, index) => (
             <article className={`apo-group${index % 2 ? " apo-group--flip" : ""}`} key={group.id} id={group.id}>
               <FadeIn direction="up" className="apo-group__text">
-                <span className="eyebrow">{group.eyebrow}</span>
+                {group.eyebrow && <span className="eyebrow">{group.eyebrow}</span>}
                 <h3>{group.title}</h3>
                 <p className="apo-group__lead">{group.lead}</p>
 

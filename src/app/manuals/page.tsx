@@ -2,83 +2,33 @@ import type React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { MorphingTitle } from "@/components/MorphingTitle";
+import Image from "next/image";
 import { ModuleMark, hasModuleMark } from "@/components/ModuleMark";
-import { getVisibleModules, type ModuleSpec } from "@/data/modules";
+import { PageHeader } from "@/components/PageHeader";
+import { PanelRow } from "@/components/PanelRow";
+import { groupedModules, moduleKind } from "@/lib/module-types";
 
 export const metadata = {
   title: "manuals | shapetaker"
 };
 
-// The VCV Rack modules by what they are, in the order the page shows them. A module not named here falls
-// under "other", so a new one is never hidden.
-const MODULE_TYPES: { type: string; slugs: string[] }[] = [
-  { type: "oscillators", slugs: ["clairaudient", "torsion", "entanglement", "legion"] },
-  { type: "instruments", slugs: ["athanor", "tetrarch", "concordance", "reliquary"] },
-  { type: "filters", slugs: ["involution", "incantation", "figura"] },
-  { type: "effects", slugs: ["reverie", "tessellation", "chiaroscuro"] },
-  { type: "sequencers and generators", slugs: ["transmutation", "campanile", "susurrus", "evocation", "fatebinder"] },
-  { type: "mixing and routing", slugs: ["chimera", "divergence"] },
-  { type: "scopes, meters and visuals", slugs: ["dioptra", "specula", "augury", "nocturne-tv"] },
-  { type: "expanders and utilities", slugs: ["recollect", "alembic", "crucible", "utility-panel"] },
-];
-
-// Each module's kind in a few words, for its small tile here (the long description is on its own page).
-const MODULE_KINDS: Record<string, string> = {
-  clairaudient: "stereo dual oscillator",
-  torsion: "phase distortion oscillator",
-  entanglement: "fm oscillator",
-  legion: "super saw oscillator",
-  athanor: "strummed chord instrument",
-  tetrarch: "drum machine",
-  concordance: "paraphonic ensemble",
-  reliquary: "granular memory",
-  involution: "dual morphing filter",
-  incantation: "resonant filter bank",
-  figura: "morphing filter cube",
-  reverie: "plate reverb",
-  tessellation: "stereo delay network",
-  chiaroscuro: "vca and distortion",
-  transmutation: "chord sequencer",
-  campanile: "chord arpeggiator",
-  susurrus: "gliding chord voices",
-  evocation: "gesture envelope",
-  fatebinder: "euclidean lfo",
-  chimera: "performance mixer",
-  divergence: "stereo routing switch",
-  dioptra: "oscilloscope",
-  specula: "vu meters",
-  augury: "chord identifier",
-  "nocturne-tv": "video synthesizer",
-  recollect: "gesture memory expander",
-  alembic: "output expander",
-  crucible: "input expander",
-  "utility-panel": "blank panel",
-};
-
-function groupedModules() {
-  const visible = getVisibleModules();
-  const bySlug = new Map(visible.map((m) => [m.slug, m]));
-  const placed = new Set<string>();
-  const groups: { type: string; modules: ModuleSpec[] }[] = [];
-  for (const { type, slugs } of MODULE_TYPES) {
-    const modules = slugs.map((s) => bySlug.get(s)).filter((m): m is ModuleSpec => Boolean(m));
-    modules.forEach((m) => placed.add(m.slug));
-    if (modules.length) groups.push({ type, modules });
-  }
-  const other = visible.filter((m) => !placed.has(m.slug));
-  if (other.length) groups.push({ type: "other", modules: other });
-  return groups;
-}
-
 export default function ManualsPage() {
   const groups = groupedModules();
   return (
     <main className="page-shell">
-      <section className="page-heading">
-        <span className="eyebrow">manual library</span>
+      <PageHeader
+        art={
+          <div className="page-head__pair">
+            <Link href="/projects/apotheca/manual" className="screen-frame" aria-label="Apotheca's interactive manual">
+              <Image src="/apotheca/manual/fx.png" alt="Apotheca's FX screen" width={640} height={480} sizes="25vw" />
+            </Link>
+            <PanelRow slugs={["campanile", "dioptra", "figura", "susurrus"]} />
+          </div>
+        }
+      >
         <MorphingTitle title="manuals" as="h1" />
-        <p>every manual, by the software it belongs to. each one combines reference material, control notes, and demo media.</p>
-      </section>
+        <p>every manual, by the software it belongs to. click a part of a panel or a screen and it tells you what it does.</p>
+      </PageHeader>
 
       <section className="manual-group" aria-labelledby="manuals-apotheca">
         <h2 className="manual-group__title" id="manuals-apotheca">apotheca</h2>
@@ -128,7 +78,7 @@ export default function ManualsPage() {
                     </span>
                     <span className="manual-tile__text">
                       <span className="manual-tile__name">{module.name}</span>
-                      <span className="manual-tile__kind">{MODULE_KINDS[module.slug] ?? module.category}</span>
+                      <span className="manual-tile__kind">{moduleKind(module)}</span>
                     </span>
                   </Link>
                 );

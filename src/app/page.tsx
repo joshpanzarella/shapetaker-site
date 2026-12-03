@@ -137,7 +137,6 @@ export default function Home() {
         <section className="content-band content-band--dark home-notes" aria-labelledby="home-notes-title">
           <FadeIn direction="up">
             <div className="section-heading">
-              <span className="eyebrow">field notes</span>
               <h2 id="home-notes-title">latest notes.</h2>
             </div>
           </FadeIn>
@@ -171,7 +170,6 @@ export default function Home() {
       <section className="content-band home-rack" aria-labelledby="home-rack-title">
         <FadeIn direction="up">
           <div className="section-heading">
-            <span className="eyebrow">the rack</span>
             <h2 id="home-rack-title">every module, side by side.</h2>
             <p className="section-heading__lead">Scroll along the rails. Click any panel for its manual.</p>
           </div>

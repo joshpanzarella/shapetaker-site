@@ -1,74 +1,74 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { getBlogPosts } from "@/lib/blog";
+import { FadeIn } from "@/components/FadeIn";
+import { PageHeader } from "@/components/PageHeader";
+import { getBlogPosts, getNoteScreens } from "@/lib/blog";
 
-const alchemicalSymbols = ["☿", "🜍", "🜔", "🜂", "🜄", "🜁", "🜃", "☉", "☽"];
+export const metadata = {
+  title: "notes | shapetaker",
+};
+
+function formatDate(date: string) {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).toLowerCase();
+}
 
 export default function Blog() {
-  const posts = getBlogPosts();
+  const posts = [...getBlogPosts()].sort((a, b) => b.frontmatter.date.localeCompare(a.frontmatter.date));
+  const screens = getNoteScreens(3);
+
+  const art = screens.length > 0 && (
+    <div className="page-head__screens">
+      <Link href={`/blog/${screens[0].slug}`} className="screen-frame" aria-label={screens[0].title}>
+        <Image src={screens[0].src} alt="" width={640} height={480} sizes="30vw" />
+      </Link>
+      {screens.length > 1 && (
+        <div className="page-head__screens-side">
+          {screens.slice(1).map((screen) => (
+            <Link key={screen.src} href={`/blog/${screen.slug}`} className="screen-frame" aria-label={screen.title}>
+              <Image src={screen.src} alt="" width={640} height={480} sizes="18vw" />
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <main>
-      <section className="page-shell" style={{ paddingBottom: "2rem" }}>
-        <div className="page-heading" style={{ marginBottom: "1rem" }}>
-          <span className="eyebrow">record</span>
+      <section className="page-shell blog-top">
+        <PageHeader art={art}>
           <h1 className="brand-title">field notes</h1>
           <p>
             updates, deep dives, and build notes on current modular designs and experiments.
           </p>
-        </div>
+        </PageHeader>
       </section>
 
-      <section className="content-band content-band--dark" style={{ paddingTop: "3rem" }}>
-        <div className="section-heading">
-          <span className="eyebrow">latest notes</span>
-        </div>
-
-        <div className="stack-grid" style={{ marginBottom: "2rem" }}>
-          {posts.map((post, index) => (
-            <article className="stack-tile blog-card" key={post.slug} style={{ display: 'flex', flexDirection: 'column' }}>
-              {post.frontmatter.image ? (
-                <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9', marginBottom: '1.2rem', clipPath: 'var(--chamfer-sm)', overflow: 'hidden', border: '1px solid var(--line)' }}>
-                  <Image
-                    src={post.frontmatter.image}
-                    alt={post.frontmatter.title}
-                    fill
-                    sizes="(max-width: 860px) calc(100vw - 2rem), 33vw"
-                    style={{ objectFit: "cover" }}
-                  />
-                </div>
-              ) : (
-                <span 
-                  aria-hidden="true" 
-                  style={{ 
-                    fontSize: '1.8rem', 
-                    marginBottom: '0.8rem', 
-                    color: 'var(--text-accent)',
-                    fontFamily: 'sans-serif'
-                  }}
-                >
-                  {alchemicalSymbols[index % alchemicalSymbols.length]}
-                </span>
-              )}
-              <h3 style={{ marginBottom: '0.4rem' }}>{post.frontmatter.title}</h3>
-              <span className="eyebrow" style={{ marginBottom: '0.8rem', fontSize: '0.65rem' }}>{post.frontmatter.date}</span>
-              <p style={{ flex: 1, marginBottom: '1.2rem' }}>{post.frontmatter.summary}</p>
-              <Link className="inline-link card-stretched-link" href={`/blog/${post.slug}`} aria-label={`read note: ${post.frontmatter.title}`} style={{ marginTop: 'auto' }}>
-                read note
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </article>
-          ))}
-          {posts.length === 0 && (
-            <p style={{ color: "var(--ink-soft)" }}>No notes found yet.</p>
-          )}
-        </div>
-
-        <Link className="inline-link" href="/">
-          return to home
-          <ArrowRight size={16} aria-hidden="true" />
-        </Link>
+      <section className="content-band content-band--dark home-notes blog-list" aria-label="every note">
+        {posts.length > 0 ? (
+          <ul className="home-notes__list">
+            {posts.map((post, index) => (
+              <li key={post.slug} className={index === 0 ? "home-note home-note--first" : "home-note"}>
+                <FadeIn direction="up" delay={index * 80} className="h-full">
+                  <Link className="home-note__link" href={`/blog/${post.slug}`}>
+                    {post.frontmatter.image && (
+                      <span className="home-note__image">
+                        <Image src={post.frontmatter.image} alt="" fill sizes="(max-width: 760px) calc(100vw - 2rem), 40vw" />
+                      </span>
+                    )}
+                    <span className="home-note__body">
+                      <time className="home-note__date" dateTime={post.frontmatter.date}>{formatDate(post.frontmatter.date)}</time>
+                      <span className="home-note__title">{post.frontmatter.title}</span>
+                      <span className="home-note__summary">{post.frontmatter.summary}</span>
+                    </span>
+                  </Link>
+                </FadeIn>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="blog-list__empty">No notes yet.</p>
+        )}
       </section>
     </main>
   );

@@ -64,7 +64,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             <ArrowLeft size={16} aria-hidden="true" />
             notes index
           </Link>
-          <span className="eyebrow">{post.frontmatter.date}</span>
+          <time className="eyebrow" dateTime={post.frontmatter.date}>
+            {new Date(`${post.frontmatter.date}T12:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).toLowerCase()}
+          </time>
           <h1 style={{ marginTop: "1rem" }}>{post.frontmatter.title}</h1>
         </div>
       </section>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BookOpen, Cable } from "lucide-react";
+import { ArrowLeft, Cable } from "lucide-react";
 import { FadeIn } from "@/components/FadeIn";
 import { MediaDock } from "@/components/MediaDock";
 import { ModuleExplorer } from "@/components/ModuleExplorer";
@@ -55,7 +55,6 @@ export default async function ModulePage({ params }: ModulePageProps) {
             </Link>
           </FadeIn>
           <FadeIn direction="up" delay={150}>
-            <span className="eyebrow">{moduleSpec.category}</span>
             <MorphingTitle title={moduleSpec.name} as="h1" />
             <p>{moduleSpec.subtitle}</p>
           </FadeIn>
@@ -72,10 +71,6 @@ export default async function ModulePage({ params }: ModulePageProps) {
       <section className="manual-body">
         <FadeIn direction="up">
           <div className="section-heading">
-            <span className="eyebrow">
-              <BookOpen size={15} aria-hidden="true" />
-              manual
-            </span>
             <h2>{moduleSpec.name} reference</h2>
           </div>
         </FadeIn>
