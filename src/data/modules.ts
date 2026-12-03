@@ -1,4 +1,4 @@
-import { Activity, AudioLines, Compass, Drum, Eye, Gauge, Hourglass, Music, PenLine, Shuffle, SlidersHorizontal, Sparkles, Split, Square, Filter, Layers, Tv, Waves, Wrench } from "lucide-react";
+import { Activity, AudioLines, Drum, Eye, Gauge, Hourglass, Music, Shuffle, SlidersHorizontal, Sparkles, Split, Square, Filter, Layers, Tv, Waves } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type Hotspot = {
@@ -7809,24 +7809,6 @@ export const modules: ModuleSpec[] = [
       }
     ]
   },
-];
-
-export const stackHighlights = [
-  {
-    title: "building",
-    description: "dual 6th-order morphing filters with cross-feedback, Lorenz chaos modulation, Bode frequency shifting, and a chaos-swept phaser. finishing up panel design.",
-    icon: Wrench
-  },
-  {
-    title: "writing",
-    description: "a more practical approach to organizing samples when you have a lot of them. Johnny Decimal and PARA will be your guide.",
-    icon: PenLine
-  },
-  {
-    title: "exploring",
-    description: "using Ableton Extensions to build something that keeps presets and patches for hardware, software synths, and plugins in one place.",
-    icon: Compass
-  }
 ];
 
 export function getVisibleModules() {

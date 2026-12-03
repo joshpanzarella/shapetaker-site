@@ -32,15 +32,12 @@ export function FadeIn({ children, delay = 0, direction = "up", className = "", 
       }
     );
 
-    if (ref.current) {
-      observer.observe(ref.current);
+    const node = ref.current;
+    if (node) {
+      observer.observe(node);
     }
 
-    return () => {
-      if (ref.current) {
-        observer.unobserve(ref.current);
-      }
-    };
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -59,6 +56,7 @@ export function FadeIn({ children, delay = 0, direction = "up", className = "", 
     <Component
       ref={ref}
       className={className}
+      data-fade-in=""
       style={{
         opacity: isVisible ? 1 : 0,
         transform: isVisible ? "none" : transformStr,
