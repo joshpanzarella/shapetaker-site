@@ -4121,29 +4121,49 @@ h3 {
   height: auto;
 }
 
-/* The handheld, drawn, until there is a photo (src/lib/apotheca-photos.ts). Dark in both themes: it is an object. */
+/* The handheld, drawn, until there is a photo (src/lib/apotheca-photos.ts): an RG40XXV, upright, in charcoal.
+   Dark in both themes: it is an object. Everything is placed in cqw of the body, which is 100 wide by 156 tall. */
 .handheld {
-  display: grid;
-  grid-template-columns: 17% 1fr 17%;
-  align-items: center;
-  gap: 3%;
+  position: relative;
+  container-type: inline-size;
   width: 100%;
-  padding: 5% 4%;
-  border-radius: 26px 26px 42px 42px;
+  max-width: 340px;
+  aspect-ratio: 100 / 156;
+  margin-inline: auto;
+  border-radius: 7% 7% 12% 12% / 4.5% 4.5% 7.7% 7.7%;
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.07), transparent 60%),
-    linear-gradient(180deg, #24232a, #141317);
+    radial-gradient(140% 55% at 25% 0%, rgba(255, 255, 255, 0.1), transparent 60%),
+    linear-gradient(165deg, #3b3b40 0%, #28282c 42%, #18181b 100%);
   box-shadow:
-    0 18px 40px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.6);
+    0 22px 44px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    inset -2px 0 4px rgba(0, 0, 0, 0.35),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.55);
+}
+
+.handheld__bezel {
+  position: absolute;
+  top: 7cqw;
+  left: 7cqw;
+  box-sizing: border-box;
+  width: 86cqw;
+  height: 71cqw;
+  padding: 5cqw 5cqw 0;
+  border-radius: 3cqw;
+  background: linear-gradient(180deg, #131315, #0a0a0b);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .handheld__screen {
-  padding: 4%;
-  border-radius: 8px;
-  background: #050505;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  width: 76cqw;
+  overflow: hidden;
+  border-radius: 0.6cqw;
+  background: #000;
+  box-shadow: 0 0 0 0.5cqw #000;
 }
 
 .handheld__screen img {
@@ -4152,15 +4172,38 @@ h3 {
   height: auto;
 }
 
-.handheld__side {
-  display: grid;
-  justify-items: center;
-  gap: 18%;
+.handheld__led {
+  position: absolute;
+  left: 5cqw;
+  bottom: 3.7cqw;
+  width: 1.5cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--palette-teal-500);
+  box-shadow: 0 0 1.5cqw color-mix(in srgb, var(--palette-teal-500) 70%, transparent);
 }
+
+/* The circles moulded into the shell round the D-pad and the face buttons. */
+.handheld__well {
+  position: absolute;
+  top: 82cqw;
+  display: grid;
+  place-items: center;
+  width: 34cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.1) 72%);
+  box-shadow:
+    inset 0 0.6cqw 1cqw rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.handheld__well--left { left: 8cqw; }
+.handheld__well--right { left: 58cqw; }
 
 .handheld__dpad {
   position: relative;
-  width: 62%;
+  width: 26cqw;
   aspect-ratio: 1;
 }
 
@@ -4168,32 +4211,23 @@ h3 {
 .handheld__dpad::after {
   content: "";
   position: absolute;
-  inset: 34% 0;
-  border-radius: 3px;
-  background: #0b0b0d;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.6);
+  inset: 33.5% 0;
+  border-radius: 1.2cqw;
+  background: linear-gradient(180deg, #1a1a1d, #0b0b0d);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0.5cqw 0.9cqw rgba(0, 0, 0, 0.6);
 }
 
 .handheld__dpad::after {
-  inset: 0 34%;
-}
-
-.handheld__stick {
-  width: 52%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, #2c2b31, #0d0d10 70%);
-  box-shadow:
-    0 0 0 3px #0b0b0d,
-    0 0 0 5px color-mix(in srgb, var(--palette-teal-500) 80%, transparent),
-    0 0 14px 4px color-mix(in srgb, var(--palette-teal-500) 45%, transparent);
+  inset: 0 33.5%;
 }
 
 .handheld__buttons {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  width: 78%;
+  width: 28cqw;
   aspect-ratio: 1;
 }
 
@@ -4201,17 +4235,77 @@ h3 {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #0b0b0d;
-  color: rgba(238, 235, 228, 0.55);
+  background: radial-gradient(circle at 50% 35%, #222226, #0b0b0d 75%);
+  color: rgba(238, 235, 228, 0.6);
   font-family: var(--font-label);
-  font-size: clamp(0.45rem, 0.9vw, 0.7rem);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.6);
+  font-size: 3.2cqw;
+  line-height: 1;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0.5cqw 0.9cqw rgba(0, 0, 0, 0.6);
 }
 
 .handheld__buttons span:nth-child(1) { grid-area: 1 / 2; }
 .handheld__buttons span:nth-child(2) { grid-area: 2 / 1; }
 .handheld__buttons span:nth-child(3) { grid-area: 2 / 3; }
 .handheld__buttons span:nth-child(4) { grid-area: 3 / 2; }
+
+.handheld__pill,
+.handheld__menu {
+  position: absolute;
+  background: #0d0d0f;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0.3cqw 0.6cqw rgba(0, 0, 0, 0.55);
+}
+
+.handheld__pill {
+  top: 86cqw;
+  width: 7.5cqw;
+  height: 2.6cqw;
+  border-radius: 2cqw;
+}
+
+.handheld__pill--select { left: 40.5cqw; }
+.handheld__pill--start { left: 52cqw; }
+
+.handheld__menu {
+  top: 100cqw;
+  left: 47.5cqw;
+  width: 5cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+/* The one stick, bottom left, in its lit ring. */
+.handheld__stick {
+  position: absolute;
+  top: 125cqw;
+  left: 18cqw;
+  width: 16cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle at 50% 45%, transparent 0 1.1cqw, rgba(255, 255, 255, 0.04) 1.1cqw 1.5cqw),
+    radial-gradient(circle at 50% 38%, #3a3a40, #17171a 62%, #0a0a0c);
+  box-shadow:
+    0 0 0 1.5cqw #0b0b0d,
+    0 0 0 2.3cqw color-mix(in srgb, var(--palette-teal-500) 80%, transparent),
+    0 0 4cqw 1.6cqw color-mix(in srgb, var(--palette-teal-500) 40%, transparent),
+    inset 0 -0.6cqw 1cqw rgba(0, 0, 0, 0.6);
+}
+
+/* The speaker, bottom right, a grid of holes. */
+.handheld__speaker {
+  position: absolute;
+  top: 123cqw;
+  left: 63cqw;
+  width: 20cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #050506 0 30%, transparent 36%) center / 3.3cqw 3.3cqw;
+  box-shadow: inset 0 0.4cqw 0.8cqw rgba(0, 0, 0, 0.3);
+}
 
 .handheld-photo {
   position: relative;
@@ -4288,9 +4382,28 @@ h3 {
   border-bottom: 1px solid var(--line-strong);
 }
 
-.home-door--apotheca .handheld,
 .home-door--apotheca .handheld-photo {
   max-width: 560px;
+}
+
+/* The drawn handheld stands upright, so its three stills stand in a column beside it. */
+.home-door__art:has(> .handheld),
+.proj-apo__art:has(> .handheld) {
+  --handheld-width: clamp(150px, 40vw, 260px);
+  grid-template-columns: auto auto;
+  justify-content: center;
+  column-gap: clamp(1rem, 4vw, 2.5rem);
+}
+
+.home-door__art:has(> .handheld) .handheld,
+.proj-apo__art:has(> .handheld) .handheld {
+  width: var(--handheld-width);
+}
+
+.home-door__art:has(> .handheld) .home-door__stills,
+.proj-apo__art:has(> .handheld) .proj-apo__stills {
+  grid-template-columns: 1fr;
+  width: calc(var(--handheld-width) * 0.56);
 }
 
 .home-door__stills {
@@ -5132,6 +5245,17 @@ h3 {
   }
 }
 
+/* There the art is a fixed height, so the drawn handheld takes its width from that height. */
+@media (min-width: 960px) {
+  .home-door__art:has(> .handheld) {
+    --handheld-width: calc((clamp(340px, 34vw, 500px) - 2 * clamp(1.2rem, 3vw, 2.2rem)) / 1.56);
+  }
+
+  .proj-apo__art:has(> .handheld) {
+    --handheld-width: clamp(170px, 20vw, 280px);
+  }
+}
+
 .home-door__panel img {
   height: clamp(220px, 21vw, 340px);
 }
@@ -5431,7 +5555,6 @@ h3 {
     #131009;
 }
 
-.proj-apo__art .handheld,
 .proj-apo__art .handheld-photo {
   max-width: 560px;
 }
