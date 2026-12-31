@@ -424,6 +424,19 @@ check("progress goes to a file and comes back", back.steps === before && back.st
 await page.click("[data-m=prog]");
 check("drills", (await page.locator("#prog [data-d]").count()) === 30);
 
+// choosing a lesson, a drill or a lick puts the practice panel right below the site's header
+const landed = [];
+for (const [m, pickAt, top] of [["path", "#plist details[open] [data-l]", "#ptop"], ["prog", "#prog details[open] [data-d]", "#dn"], ["lick", "#lks details[open] [data-k]", "#dn"]])
+  for (const width of [1100, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.click(`[data-m=${m}]`);
+    await page.locator(pickAt).last().click();
+    await page.waitForTimeout(1200);
+    const gap = await page.evaluate((s) => document.querySelector(s).getBoundingClientRect().top - document.querySelector(".site-header").getBoundingClientRect().bottom, top);
+    if (gap < 4 || gap > 40) landed.push(`${m} at ${width}: ${Math.round(gap)}`);
+  }
+await page.setViewportSize({ width: 1100, height: 1200 });
+check("a chosen lesson starts at its progress line, not the app's header", !landed.length, landed.join("; "));
 // one section at a time: the heading that was clicked opens, stays in place, and the others close
 const folds = [];
 for (const [m, id] of [["path", "plist"], ["prog", "prog"], ["lick", "lks"]]) {

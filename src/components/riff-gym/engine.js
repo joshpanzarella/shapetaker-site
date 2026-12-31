@@ -14,8 +14,9 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   const life = new AbortController(),
     signal = life.signal,
     FONT = getComputedStyle(root.querySelector("#roll")).fontFamily;
-  const toTop = () =>
-    root.scrollIntoView({
+  // a chosen lesson, drill or lick lands with the practice panel at the top: progress first, then the title
+  const toTop = (el = root.querySelector(".tr")) =>
+    el.scrollIntoView({
       block: "start",
       behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth",
     });
@@ -6219,7 +6220,7 @@ const x = await dec(`${v}/${m}`);
   $("pbk").onclick = () => golesson(LS[Math.max(0, LS.indexOf(les) - 1)]);
   $("pgo").onclick = () => {
     mode(les.go.go);
-    toTop();
+    toTop(root);
   };
   $("plist").onclick = (e) => {
     const b = e.target.closest("[data-l]");

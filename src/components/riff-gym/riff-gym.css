@@ -938,6 +938,10 @@
 .riff-gym {
   scroll-margin-top: 70px;
 }
+/* the site's header covers the panel's empty top edge, so the progress line sits right below it */
+.riff-gym .tr {
+  scroll-margin-top: 48px;
+}
 /* the site reset removes list bullets */
 .riff-gym .tp {
   list-style: disc;

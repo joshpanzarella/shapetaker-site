@@ -18,7 +18,7 @@ It was built in a Claude chat in December 2026 and moved here so the rest of the
 | `public/riff-gym/sounds/<voice>/<midi note>.mp3` | Recordings: clean, acoustic, dist, bass, ep |
 | `src/components/riff-gym/recordings.js` | Which of shapetaker's own notes exist. Written by the cutting script, don't edit by hand |
 | `scripts/cut-riff-gym.mjs` | Cuts long recordings into single notes, checks them, and installs them |
-| `scripts/test-riff-gym.mjs` | Browser test (49 checks), in Chromium or Safari's engine |
+| `scripts/test-riff-gym.mjs` | Browser test (50 checks), in Chromium or Safari's engine |
 | `public/riff-gym/practice.webp` | The picture on `/projects`: a capture of the A blues scale playing |
 
 Useful places in `engine.js`: `PATH`/`PATHB` (the steps for guitar and bass), `hear`/`tlisten` (the tuner), `lk` (licks), `phrase` (lick notation: bends, slides, vibrato, rests, `t` taps, `%3`/`%2`/`%4` change the grid), `swing` and `feel` (exercises that swing with the band), `STY` (band styles), `PR` (progressions to improvise over), `J` (exercises in parts), `readTab` (pasted tabs), `near`/`wanted` (which recorded note to use), `merge` (combining saved progress), `mk` (drills), `SC` (scales), `OC`/`MV` (chord shapes),
@@ -73,6 +73,7 @@ If Playwright has no browser yet: `npx playwright install chromium webkit`.
 - Keep it easy to navigate: Start, tempo and what you hear stay visible; everything else goes in the Options drawer.
   Progress charts only show under "start here" and "drills".
 - Only one section of a list is open at a time (steps, drills, licks). Opening one closes the others.
+- After choosing a lesson the page scrolls to its progress line ("0 of 66 steps done"), not to the app's header.
 - Ideas after a chord must sound right after *that* chord. For a chord someone wrote, `voicing` builds a playable shape
   near the same hand position that keeps its ringing strings and stays in the key. Test case: 7x0670, Bm(add9,11).
 - Finger exercises alone get old. Music comes in between: the path mixes licks in with the drills, and the daily workout
