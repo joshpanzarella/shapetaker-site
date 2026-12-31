@@ -16,15 +16,36 @@ It was built in a Claude chat in December 2026 and moved here so the rest of the
 | `src/components/riff-gym/markup.ts` | The HTML. The engine finds parts by `id`, so keep the ids |
 | `src/components/riff-gym/riff-gym.css` | Styles, all scoped under `.riff-gym` |
 | `public/riff-gym/sounds/<voice>/<midi note>.mp3` | Recordings: clean, acoustic, dist, bass, ep |
-| `scripts/test-riff-gym.mjs` | Browser test (29 checks), in Chromium or Safari's engine |
+| `src/components/riff-gym/recordings.js` | Which of shapetaker's own notes exist. Written by the cutting script, don't edit by hand |
+| `scripts/cut-riff-gym.mjs` | Cuts long recordings into single notes, checks them, and installs them |
+| `scripts/test-riff-gym.mjs` | Browser test (42 checks), in Chromium or Safari's engine |
 | `public/riff-gym/practice.webp` | The picture on `/projects`: a capture of the A blues scale playing |
 
-Useful places in `engine.js`: `PATH` (the 60 steps), `lk` (licks), `phrase` (lick notation: bends, slides, vibrato, rests), `mk` (drills), `SC` (scales), `OC`/`MV` (chord shapes),
+Useful places in `engine.js`: `PATH` (the 60 steps), `lk` (licks), `phrase` (lick notation: bends, slides, vibrato, rests), `J` (exercises in parts), `readTab` (pasted tabs), `near`/`wanted` (which recorded note to use), `merge` (combining saved progress), `mk` (drills), `SC` (scales), `OC`/`MV` (chord shapes),
 `nextChords` (chord ideas), `voicing` (shapes that suit the chord before), `relOf` (related chords), `bkBeat` (backing band), `kit` (drums), `draw` (moving tab), `neck` (fretboard).
 The canvas and the SVG fretboard have their colors in the code, not in the CSS.
 
 The practice panel (`.tr`) is a faceplate like the modules: dark in both themes, so the finger colors always sit on the
 same background. Everything around it uses the site's tokens and follows the theme.
+
+## Recording your own sounds
+
+Put the files in `~/Downloads/riff-gym-recordings`, named like `clean-set1-string6.wav` (string 6 is the low E), then:
+
+```bash
+node scripts/cut-riff-gym.mjs --check   # listens and reports: level, clipping, noise, tuning, missing notes
+node scripts/cut-riff-gym.mjs           # cuts them, matches the loudness, and installs them
+```
+
+| Set | What | Frets |
+| --- | --- | --- |
+| 1, 2, 3 | Down strokes, up strokes, soft down strokes, every string | 0 2 5 8 11 14 17 20 |
+| 4 | Palm mutes, strings 6 5 4 | 0 2 5 8 11 |
+| 5 | Power chords, ringing and then palm muted | string 6: 0 2 5 8 11, string 5: 2 5 8 |
+| 6 | Noises (scrapes, muted strums). Not used by the app yet | |
+
+Notes are recognized by pitch, and the last take of each one is kept. Whatever isn't recorded uses the older sounds, so
+one string is enough to try it. The app only downloads the notes an exercise needs. The backing band keeps the older sounds.
 
 ## Testing
 
@@ -55,6 +76,8 @@ If Playwright has no browser yet: `npx playwright install chromium webkit`.
   near the same hand position that keeps its ringing strings and stays in the key. Test case: 7x0670, Bm(add9,11).
 - Finger exercises alone get old. Music comes in between: the path mixes licks in with the drills, and the daily workout
   ends on one. Licks are original phrases, tasteful before fast, with space in them.
+- Exercises change every few bars (`J`), and the tab shows the name of each part. Later ones should be a real challenge.
+- **Loop is off by default** and sits next to Start, not in the drawer. The space bar starts and stops.
 - For the playing engine the target is always more features, better sound, and easier to use.
 - Instructions stay in plain words. No sheet music, little theory.
 
@@ -76,7 +99,7 @@ Done: the restyle, the banner on `/projects`, the privacy note at the bottom of 
 - Recordings: FluidR3 GM soundfont by Frank Wen, via midi-js-soundfonts, CC BY 3.0, trimmed and retuned.
   **Keep the credit at the bottom of the page.** The drums are synthesized in `kit()`, so they carry no license.
 - Safari can erase a site's saved data after about a week without a visit, so progress there is not safe for good until
-  there are accounts or an export. The privacy note says so.
+  there are accounts. People can save it to a file and load it again; the privacy note says so.
 - On phones the app asks for "playback" audio, so the silent switch should not mute it, and keeps the screen on while a
   drill plays.
 - Not checked yet: how it sounds to a human ear, a real iPhone, screen readers, and a trademark search for the name.

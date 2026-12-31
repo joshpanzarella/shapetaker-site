@@ -94,6 +94,7 @@ export const markup = `
     <div id="trn">
       <div class="row ct">
         <button type="button" id="go">Start</button>
+        <button type="button" class="tg" id="loop" data-o="loop">Loop off</button>
         <div class="bp">
           <button type="button" data-b="-5" aria-label="5 slower">−5</button>
           <button type="button" data-b="-1" aria-label="1 slower">−1</button>
@@ -160,10 +161,9 @@ export const markup = `
           <h4>Practice</h4>
       <div class="row pk" id="prow">
         <label>
-          Play
+          When looping, play
           <select id="rp">
             <option value="0">Until I stop</option>
-            <option value="1">Once</option>
             <option value="2">2 times</option>
             <option value="4">4 times</option>
             <option value="8">8 times</option>
@@ -292,6 +292,12 @@ export const markup = `
         <svg id="ed" viewBox="0 0 940 176" role="img" aria-label="Tap a string and fret to add a note"></svg>
       </div>
       <div class="row">
+        <button type="button" id="tbend">Bend it</button>
+        <button type="button" id="tshake">Shake it</button>
+        <button type="button" id="tslide" aria-pressed="false">Slide to the next</button>
+        <button type="button" id="thammer" aria-pressed="false">Hammer to the next</button>
+      </div>
+      <div class="row">
         <button type="button" id="mu">Undo last note</button>
         <button type="button" id="mr">Add a rest</button>
         <button type="button" id="mx">Clear</button>
@@ -320,8 +326,9 @@ export const markup = `
         <button type="button" id="md">Delete</button>
       </div>
       <p class="hint">
-        Use h and p for hammer-ons and pull-offs, / for slides, and r for a rest. Play-along timing needs four
-        beats to a bar.
+        Typing it? 7b9 is a bend, 7b9r7 bends and comes back, 7~ is vibrato, h and p are hammer-ons and pull-offs,
+        / is a slide and r is a rest. A line that starts with PM above the strings marks palm mutes. Play-along
+        timing needs four beats to a bar.
       </p>
     </div>
   </div>
@@ -363,7 +370,12 @@ export const markup = `
     <div class="wkl" id="wkl"></div>
   </div>
   <div class="pr foot">
-    <p id="sv"></p>
+    <p id="sv" role="status"></p>
+    <div class="row keep">
+      <button type="button" id="sx">Save progress to a file</button>
+      <button type="button" id="si">Load progress from a file</button>
+      <input type="file" id="sf" accept=".json,application/json" aria-label="Progress file" hidden />
+    </div>
     <p class="note">
       <b>Look after your hands.</b>
       Tired is fine, pain isn’t. If your wrist, forearm or fingers hurt, stop for the day.
@@ -372,7 +384,7 @@ export const markup = `
       <b>Your privacy.</b>
       There is no account. Your progress and tabs are kept in this browser and are never sent to shapetaker. To
       erase them, clear this site’s data in your browser settings. Safari can also clear them by itself if you
-      stay away for more than a week.
+      stay away for more than a week, so save them to a file now and then.
     </p>
     <p class="note small">
       Guitar, bass and electric piano recordings: FluidR3 GM soundfont by Frank Wen, from

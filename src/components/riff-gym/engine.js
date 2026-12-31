@@ -5,6 +5,7 @@
 //   options.store   optional account storage: { load(): Promise<[{ id, data }]>, save(id, data): Promise }
 //   options.debug   exposes internals as window.__riffGym for the tests
 import { markup } from "./markup";
+import { REC } from "./recordings";
 
 export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, debug = false } = {}) {
   root.innerHTML = markup;
@@ -20,6 +21,9 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     });
   // the space bar plays and stops, but the site's own links and buttons keep their keys
   const outside = (e) => e.target !== document.body && !root.contains(e.target);
+  // places where the space bar belongs to the field
+  const typing = ({ target: t }) =>
+    /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === "INPUT" && t.id !== "bpm" && t.type !== "range");
   const $ = (i) => root.querySelector("#" + i),
     A = (q, r = root) => [...r.querySelectorAll(q)],
     FC = ["#ffffff", "#e5383b", "#2f7de1", "#ffc300", "#2fa84f"],
@@ -63,7 +67,35 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       });
       b += len;
     }
-    return { ev, len: Math.round(b), min: dur };
+    return { ev: link(ev), len: Math.round(b), min: dur };
+  };
+  // a slide knows how far it comes from, so it can be heard
+  const link = (ev) => {
+    ev.forEach((e, i) => {
+      const w = i && e.sl && !e.from ? ev[i - 1].n.find((x) => x[0] === e.n[0][0]) : null;
+      if (w && w[1] && e.n[0][1] && w[1] !== e.n[0][1]) e.from = w[1] - e.n[0][1];
+    });
+    return ev;
+  };
+  // an exercise in parts, so it changes every few bars. Each part: [label shown on the tab, notes, grid if different]
+  const J = (dur, parts, ring) => {
+    const ev = [],
+      lab = [];
+    let b = 0,
+      min = dur;
+    for (const [t, x, d = dur] of parts) {
+      const p = P(x, d, ring);
+      lab.push([b, t]);
+      p.ev.forEach((e) => ev.push({ ...e, b: e.b + b }));
+      b += p.len;
+      min = Math.min(min, d);
+    }
+    return { ev: link(ev), len: b, min, lab };
+  };
+  // palm mute the single notes and let the chords ring
+  const chunk = (d) => {
+    d.ev.forEach((e) => (e.pm = e.n.length === 1));
+    return d;
   };
   const T = (s, f, g) => `${s}/${f}.${g}`,
     W = (ss, fr, fi) => ss.map((s) => fr.map((f, i) => T(s, f, fi[i])).join(" ")).join(" "),
@@ -74,6 +106,15 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     As2 = "5/0.0+4/2.2+3/2.3+2/0.0+1/0.0",
     pw = (f) => `6/${f}.1+5/${f + 2}.3+4/${f + 2}.4`,
     eight = (c) => `${c}s ${X(c + "d", 7)}`;
+  const F4 = [1, 2, 3, 4],
+    R4 = [4, 3, 2, 1],
+    fwd = (ss, f = 5) => W(ss, [f, f + 1, f + 2, f + 3], F4),
+    bwd = (ss, f = 5) => W(ss, [f + 3, f + 2, f + 1, f], R4),
+    // four fingers zigzagging over two strings
+    zig = (a, b) => `${a}/5.1 ${b}/6.2 ${a}/7.3 ${b}/8.4`,
+    zag = (a, b) => `${a}/8.4 ${b}/7.3 ${a}/6.2 ${b}/5.1`,
+    idx = (a, i) => i.map((k) => a[k]).join(" "),
+    shift = (a, n) => a.map((t) => t.replace(/\/(\d+)/, (_, f) => "/" + (+f + n)));
   const pent = [
       [6, 5, 1],
       [6, 8, 4],
@@ -117,7 +158,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   const four4 = (i) => pent.slice(i, i + 4),
     seq = [0, 1, 2, 3, 4, 5, 6, 7].flatMap(four4),
     seqd = [8, 7, 6, 5, 4, 3, 2, 1].flatMap((i) => rev(four4(i)));
-  const ped = (a) => a.map((f) => `5/0.0 4/${f}.${{ 4: 1, 5: 2, 7: 4 }[f]}`).join(" ");
+  const ped = (a) => a.map((f) => `5/0.0 4/${f}.${{ 4: 1, 5: 2, 7: 4, 9: 1, 10: 2, 12: 4 }[f]}`).join(" ");
   const th = [
     "3/2.2+2/1.1",
     "3/4.2+2/3.1",
@@ -130,6 +171,17 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   const gal = (n) => X(`${n}*2 ${n} ${n}`, 4),
     br = ([a, b, c, d]) => [a, b, c, d, c, b, c, b].join(" "),
     updn = (a) => [...a, ...rev(a).slice(1, -1)].join(" ") + ` ${a[0]}*2`;
+  // three-string sweep: minor or major shape at fret f
+  const sw = (f, M) =>
+    M
+      ? `3/${f + 1}.2d 2/${f}.1d 1/${f}.1d 1/${f + 4}.4h 1/${f}.1p 2/${f}.1u`
+      : `3/${f}.1d 2/${f}.1d 1/${f}.1d 1/${f + 3}.4h 1/${f}.1p 2/${f}.1u`,
+    // five-string sweep with the root on the A string
+    sw5 = (f, M) =>
+      M
+        ? `5/${f}.1d 5/${f + 4}.4h 4/${f + 2}.3d 3/${f + 2}.3d 2/${f + 2}.3d 1/${f}.1d 1/${f + 5}.4h 1/${f}.1p 2/${f + 2}.3u 3/${f + 2}.3u 4/${f + 2}.3u 5/${f + 4}.4u`
+        : `5/${f}.1d 5/${f + 3}.4h 4/${f + 2}.3d 3/${f + 2}.3d 2/${f + 1}.2d 1/${f}.1d 1/${f + 5}.4h 1/${f}.1p 2/${f + 1}.2u 3/${f + 2}.3u 4/${f + 2}.3u 5/${f + 3}.4u`,
+    leap = (a) => idx(a, [0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 5, 4, 3]);
   const Am2 = ["6/5.1", "6/8.4", "5/7.3", "4/7.3", "3/5.1", "2/5.1", "1/5.1", "1/8.4"],
     AM2 = ["6/5.2", "5/4.1", "5/7.3", "4/7.4", "3/6.3", "2/5.2", "1/5.1", "1/9.4"];
   const trm =
@@ -160,8 +212,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "open",
         "Open strings",
-        "Pick each open string four times, low to high, then back again. No fretting hand at all.",
-        P([...UP, ...DN].map((s) => X(T(s, 0, 0), 4)).join(" "), 1),
+        "Four picks on each string, then two, then one, then you start skipping strings. No fretting hand at all.",
+        J(1, [
+          ["Four each", UP.map((s) => X(T(s, 0, 0), 4)).join(" ")],
+          ["Two each", DN.map((s) => X(T(s, 0, 0), 2)).join(" ")],
+          ["One each", "6/0.0 5/0.0 4/0.0 3/0.0 2/0.0 1/0.0 2/0.0 3/0.0 4/0.0 5/0.0 6/0.0*2"],
+          ["Skip a string", [6, 4, 5, 3, 4, 2, 3, 1, 1, 3, 2, 4, 3, 5, 4, 6].map((s) => T(s, 0, 0)).join(" ")],
+        ]),
         60,
         110,
         [
@@ -172,8 +229,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "walk1",
         "One finger per fret",
-        "Frets 5 to 8 on one string, one finger each, then back down.",
-        P(W([3], [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W([3], [8, 7, 6, 5], [4, 3, 2, 1]), 1),
+        "Frets 5 to 8, one finger each. The order changes every two bars.",
+        J(1, [
+          ["Up and back", fwd([3]) + " " + bwd([3])],
+          ["Rock between two", "3/5.1 3/6.2 3/5.1 3/6.2 3/7.3 3/8.4 3/7.3 3/8.4"],
+          ["Skip one", "3/5.1 3/7.3 3/6.2 3/8.4 3/8.4 3/6.2 3/7.3 3/5.1"],
+          ["Next string", fwd([2]) + " " + bwd([2])],
+        ]),
         60,
         110,
         [
@@ -184,8 +246,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "walk6",
         "Four fingers, six strings",
-        "The same four frets on every string: up from the low E, then back down in reverse.",
-        P(W(UP, [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W(DN, [8, 7, 6, 5], [4, 3, 2, 1]), 1),
+        "The same four frets on every string, up and back. Then your fingers zigzag over two strings at once.",
+        J(1, [
+          ["Up", fwd(UP)],
+          ["Back down", bwd(DN)],
+          ["Two strings at once", `${zig(6, 5)} ${zig(4, 3)} ${zig(2, 1)} ${zag(1, 2)}`],
+        ]),
         60,
         110,
         [
@@ -197,8 +263,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "chords",
         "Two easy chords",
-        "Em for two bars, then Asus2 for two bars. One strum per beat.",
-        P(X(Em, 8) + " " + X(As2, 8), 1),
+        "Em and Asus2. Two bars each at first, then the changes come quicker.",
+        J(1, [
+          ["One strum a beat", X(Em, 8) + " " + X(As2, 8)],
+          ["Let them ring", `${Em}*2 ${Em}*2 ${As2}*2 ${As2}*2`],
+          ["Change twice as fast", `${Em} ${Em} ${As2} ${As2} ${Em}*4`],
+        ]),
         60,
         120,
         [
@@ -210,8 +280,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "du1",
         "Down-up on open strings",
-        "Eighth notes: down on the beat, up in between. Low to high, then back.",
-        P([...UP, ...DN].map((s) => X(T(s, 0, 0), 8)).join(" "), 0.5),
+        "Down on the beat, up in between. Eight picks on a string at first, then you change strings on every note.",
+        J(0.5, [
+          ["Eight each", UP.map((s) => X(T(s, 0, 0), 8)).join(" ")],
+          ["Four each", DN.map((s) => X(T(s, 0, 0), 4)).join(" ")],
+          ["Two strings", X("6/0.0 5/0.0", 4) + " " + X("4/0.0 3/0.0", 4) + " " + X("2/0.0 1/0.0", 4)],
+          ["Skip a string", [[6, 4], [5, 3], [4, 2], [3, 1]].map(([a, b]) => X(`${a}/0.0 ${b}/0.0`, 4)).join(" ")],
+        ]),
         60,
         110,
         [
@@ -222,13 +297,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "du2",
         "Down-up walk",
-        "Frets 5 to 8 and back, now with down-up picking.",
-        P(
-          [3, 2]
-            .map((s) => W([s], [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W([s], [8, 7, 6, 5], [4, 3, 2, 1]))
-            .join(" "),
-          0.5,
-        ),
+        "Frets 5 to 8 with down-up picking, four different ways.",
+        J(0.5, [
+          ["Up and back", [3, 2].map((s) => fwd([s]) + " " + bwd([s])).join(" ")],
+          ["Pick each note twice", "3/5.1 3/5.1 3/6.2 3/6.2 3/7.3 3/7.3 3/8.4 3/8.4 2/8.4 2/8.4 2/7.3 2/7.3 2/6.2 2/6.2 2/5.1 2/5.1"],
+          ["Start from the pinky", [3, 2].map((s) => bwd([s]) + " " + fwd([s])).join(" ")],
+          ["Two strings", "3/5.1 2/5.1 3/6.2 2/6.2 3/7.3 2/7.3 3/8.4 2/8.4 2/8.4 3/8.4 2/7.3 3/7.3 2/6.2 3/6.2 2/5.1 3/5.1"],
+        ]),
         60,
         110,
         ["Pick and finger should land at the same instant. If notes sound clipped, slow down."],
@@ -236,8 +311,14 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "spider",
         "The spider",
-        "Up all six strings, then back down in reverse.",
-        P(W(UP, [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W(DN, [8, 7, 6, 5], [4, 3, 2, 1]), 0.5),
+        "Up all six strings and back down. Then it crosses strings, and walks off up the neck.",
+        J(0.5, [
+          ["Up", fwd(UP)],
+          ["Back down", bwd(DN)],
+          ["Over two strings", `${zig(6, 5)} ${zig(5, 4)} ${zig(4, 3)} ${zig(3, 2)}`],
+          ["And back", `${zag(1, 2)} ${zag(2, 3)} ${zag(3, 4)} ${zag(4, 5)}`],
+          ["Walk up one string", fwd([3], 5) + " " + fwd([3], 6) + " " + fwd([3], 7) + " " + fwd([3], 8)],
+        ]),
         60,
         110,
         [
@@ -248,8 +329,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "power",
         "Power chord slides",
-        "A5, C5, G5, D5. One bar each, all down strokes.",
-        P([5, 8, 3, 10].map((f) => eight(pw(f))).join(" "), 0.5),
+        "A5, C5, G5, D5. One bar each, then half a bar each, then with room to breathe.",
+        J(0.5, [
+          ["One bar each", [5, 8, 3, 10].map((f) => eight(pw(f))).join(" ")],
+          ["Twice as fast", [5, 8, 3, 10].map((f) => `${pw(f)}s ${X(pw(f) + "d", 3)}`).join(" ")],
+          ["Let them ring", `${pw(5)}s*3 ${pw(5)}d ${pw(8)}s*3 ${pw(8)}d ${pw(3)}s*3 ${pw(3)}d ${pw(5)}s*4`],
+        ]),
         60,
         120,
         [
@@ -261,29 +346,30 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "swap",
         "Swapped fingers",
-        "Frets 5, 7, 6, 8 up every string, then 8, 6, 7, 5 back down.",
-        P(W(UP, [5, 7, 6, 8], [1, 3, 2, 4]) + " " + W(DN, [8, 6, 7, 5], [4, 2, 3, 1]), 0.5),
+        "Every string, with the fingers out of order. The order keeps changing.",
+        J(0.5, [
+          ["One, three, two, four", W(UP, [5, 7, 6, 8], [1, 3, 2, 4])],
+          ["Four, two, three, one", W(DN, [8, 6, 7, 5], [4, 2, 3, 1])],
+          ["One, four, two, three", W([6, 5, 4, 3], [5, 8, 6, 7], [1, 4, 2, 3])],
+          ["Two, one, four, three", W([2, 1, 1, 2], [6, 5, 8, 7], [2, 1, 4, 3])],
+          ["Three, two, four, one", W([3, 4, 5, 6], [7, 6, 8, 5], [3, 2, 4, 1])],
+        ]),
         60,
         100,
         [
-          "Say the finger numbers out loud: one, three, two, four. Coming down it’s four, two, three, one.",
+          "Say the finger numbers out loud. The next order is written under the tab before it arrives.",
           "Slow is fine here. This one is about control.",
         ],
       ],
       [
         "weak",
         "Weak pairs",
-        "Trade two fingers at a time: ring and pinky first.",
-        P(
-          X("3/7.3 3/8.4", 4) +
-            " " +
-            X("3/6.2 3/8.4", 4) +
-            " " +
-            X("3/5.1 3/7.3", 4) +
-            " " +
-            X("3/5.1 3/8.4", 4),
-          0.5,
-        ),
+        "Trade two fingers, ring and pinky first. Then spread them over two strings, and bring in a third.",
+        J(0.5, [
+          ["Two at a time", [["3/7.3", "3/8.4"], ["3/6.2", "3/8.4"], ["3/5.1", "3/7.3"], ["3/5.1", "3/8.4"]].map((a) => X(a.join(" "), 4)).join(" ")],
+          ["Over two strings", X("3/7.3 2/8.4", 4) + " " + X("3/6.2 2/8.4", 4)],
+          ["Three fingers", X("3/6.2 3/7.3 3/8.4 3/7.3", 2) + " " + X("3/5.1 3/8.4 3/6.2 3/7.3", 2)],
+        ]),
         60,
         100,
         [
@@ -294,17 +380,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "hop",
         "String hopping",
-        "Two strings, back and forth, then one skipped string.",
-        P(
-          X("4/7.3 3/5.1", 4) +
-            " " +
-            X("3/7.3 2/5.1", 4) +
-            " " +
-            X("2/8.4 1/5.1", 4) +
-            " " +
-            X("4/7.3 2/5.1", 4),
-          0.5,
-        ),
+        "Back and forth between strings, then rolling over three, then big jumps.",
+        J(0.5, [
+          ["Neighbors, then a skip", [["4/7.3", "3/5.1"], ["3/7.3", "2/5.1"], ["2/8.4", "1/5.1"], ["4/7.3", "2/5.1"]].map((a) => X(a.join(" "), 4)).join(" ")],
+          ["Roll over three", X("4/7.3 3/5.1 2/5.1 3/5.1", 2) + " " + X("3/7.3 2/5.1 1/5.1 2/5.1", 2)],
+          ["Big jumps", X("5/7.3 3/5.1", 4) + " " + X("4/7.3 1/5.1", 4)],
+        ]),
         60,
         100,
         [
@@ -315,18 +396,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "pedal",
         "Pedal riff",
-        "An open A between every note, while your fingers walk on the D string.",
-        P(
-          [
-            [7, 5, 4, 5],
-            [7, 5, 4, 5],
-            [4, 5, 7, 5],
-            [4, 7, 5, 4],
-          ]
-            .map(ped)
-            .join(" "),
-          0.5,
-        ),
+        "An open A between every note, while your fingers walk on the D string, then leap up the neck and come home.",
+        J(0.5, [
+          ["The riff", [[7, 5, 4, 5], [7, 5, 4, 5], [4, 5, 7, 5], [4, 7, 5, 4]].map(ped).join(" ")],
+          ["Up high", [[12, 10, 9, 10], [9, 10, 12, 10]].map(ped).join(" ")],
+          ["Back home", ped([7, 5, 4, 5]) + " 5/0.0 4/7.4 5/0.0 4/5.2 5/0.0*4"],
+        ]),
         60,
         120,
         [
@@ -338,8 +413,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "pent",
         "Minor pentatonic",
-        "The most-used shape in rock, up and down.",
-        P([...pent, ...rev(pent)].join(" "), 0.5),
+        "The most-used shape in rock. Up and down, then zigzagging, then as a tune.",
+        J(0.5, [
+          ["Up and down", [...pent, ...rev(pent)].join(" ")],
+          ["Two forward, one back", idx(pent, [0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 8, 7, 9, 8, 10, 9, 11, 10, 9, 8, 7])],
+          ["Make it a tune", "1/5.1 2/8.4 2/5.1 3/7.3 3/5.1*2 3/7.3*2 2/5.1 3/7.3 3/5.1 4/7.3 4/7.3*4"],
+        ]),
         60,
         110,
         [
@@ -350,8 +429,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "slur",
         "Hammer-ons and pull-offs",
-        "Pick once, hammer the next note, pull off the last. Across four strings and back.",
-        P([1, 2, 3, 4, 3, 2].map((s) => X(`${s}/5.1d ${s}/7.3h ${s}/5.1p`, 4)).join(" "), 1 / 3),
+        "Pick once and let the fingers do the rest. Then turn it around, and bring in the pinky.",
+        J(1 / 3, [
+          ["Hammer, then pull", [1, 2, 3, 4].map((s) => X(`${s}/5.1d ${s}/7.3h ${s}/5.1p`, 4)).join(" ")],
+          ["Pull, then hammer", [3, 2].map((s) => X(`${s}/7.3d ${s}/5.1p ${s}/7.3h`, 4)).join(" ")],
+          ["Three fingers", X("3/5.1d 3/6.2h 3/8.4h", 4) + " " + X("3/8.4d 3/6.2p 3/5.1p", 4)],
+        ]),
         60,
         100,
         [
@@ -362,8 +445,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "major",
         "A major scale",
-        "Two octaves with all four fingers.",
-        P([...maj, ...rev(maj).slice(1, -1)].join(" ") + " " + maj[0] + "*4", 0.5),
+        "Two octaves with all four fingers, then in little leaps that already sound like a melody.",
+        J(0.5, [
+          ["Up and down", [...maj, ...rev(maj).slice(1, -1)].join(" ") + " " + maj[0] + "*4"],
+          ["Skip one, going up", [0, 1, 2, 3, 4, 5, 6, 7].map((i) => maj[i] + " " + maj[i + 2]).join(" ")],
+          ["Skip one, coming down", [14, 13, 12, 11, 10, 9, 8].map((i) => maj[i] + " " + maj[i - 2]).join(" ") + " 4/7.4*2"],
+        ]),
         60,
         110,
         ["Your index finger owns fret 4 for the whole scale."],
@@ -371,8 +458,11 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "thirds",
         "Thirds up the neck",
-        "Two notes at a time, climbing a G major scale and coming back.",
-        P([...th, ...rev(th).slice(1, -1)].join(" ") + " " + th[0] + "*4", 1),
+        "Two notes at a time, climbing a G major scale and coming back. Then split the pairs, twice as fast.",
+        J(1, [
+          ["Both at once", [...th, ...rev(th).slice(1, -1)].join(" ") + " " + th[0] + "*4"],
+          ["One after the other", [...th, th[5], th[4], th[3], th[2], th[1]].join(" ").replace(/\+/g, " ") + " " + th[0] + "*8", 0.5],
+        ]),
         60,
         130,
         [
@@ -384,16 +474,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "burst",
         "Bursts",
-        "Four fast notes, then rest on one. Repeat.",
-        P(
-          [3, 2, 1, 4]
-            .map(
-              (s) =>
-                `${W([s], [5, 6, 7, 8], [1, 2, 3, 4])} ${T(s, 5, 1)}*4 ${W([s], [8, 7, 6, 5], [4, 3, 2, 1])} ${T(s, 8, 4)}*4`,
-            )
-            .join(" "),
-          0.25,
-        ),
+        "Four fast notes, then rest on one. The bursts get longer as you go.",
+        J(0.25, [
+          ["Four, then rest", [3, 2, 1, 4].map((s) => `${fwd([s])} ${T(s, 5, 1)}*4 ${bwd([s])} ${T(s, 8, 4)}*4`).join(" ")],
+          ["Eight, then rest", `${fwd([3, 2])} 1/5.1*8 ${bwd([1, 2])} 3/8.4*8`],
+          ["Sixteen in one go", fwd([4, 3, 2, 1]) + " " + bwd([1, 2, 3, 4])],
+        ]),
         50,
         90,
         [
@@ -404,8 +490,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "spider16",
         "Spider at double speed",
-        "The spider again, four notes per beat.",
-        P(W(UP, [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W(DN, [8, 7, 6, 5], [4, 3, 2, 1]), 0.25),
+        "Four notes per beat, and it won’t sit still: across strings, up the neck, then out of order.",
+        J(0.25, [
+          ["The spider", fwd(UP) + " " + bwd(DN)],
+          ["Over two strings", `${zig(6, 5)} ${zig(5, 4)} ${zig(4, 3)} ${zig(3, 2)} ${zag(1, 2)} ${zag(2, 3)} ${zag(3, 4)} ${zag(4, 5)}`],
+          ["Up the neck", [5, 6, 7, 8].map((f) => fwd([3], f)).join(" ") + " " + [8, 7, 6, 5].map((f) => bwd([3], f)).join(" ")],
+          ["Fingers out of order", W([6, 5, 4, 3], [5, 7, 6, 8], [1, 3, 2, 4])],
+        ]),
         45,
         85,
         [
@@ -416,8 +507,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "fours",
         "Pentatonic in fours",
-        "Climb the pentatonic four notes at a time.",
-        P([...seq, ...seqd].join(" "), 0.25),
+        "Climb the pentatonic four notes at a time, tumble down it with pull-offs, then leap over strings.",
+        J(0.25, [
+          ["Up and down in fours", [...seq, ...seqd].join(" ")],
+          ["Hammer and pull", "1/8.4 1/5.1p 2/8.4 2/5.1p 3/7.3 3/5.1p 4/7.3 4/5.1p 5/7.3 5/5.1p 6/8.4 6/5.1p 5/5.1 5/7.3h 4/5.1 4/7.3h 3/5.1 3/7.3h 2/5.1 2/8.4h 1/5.1 1/8.4h 1/5.1p 2/8.4 2/5.1p 3/7.3 3/5.1p 4/7.3*5"],
+          ["Skip a string", ((a) => [...a, ...rev(a)].join(" "))([0, 1, 4, 5, 2, 3, 6, 7, 4, 5, 8, 9, 6, 7, 10, 11].map((i) => pent[i]))],
+        ]),
         45,
         85,
         [
@@ -428,39 +523,31 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "gallop",
         "The gallop",
-        "One long, two short, on the low E string. The classic metal rhythm.",
-        P(["6/0.0", "6/3.1", "6/5.3", "6/3.1"].map(gal).join(" "), 0.25),
+        "One long, two short, on the low E string. Then it flips, and power chords crash in.",
+        chunk(
+          J(0.25, [
+            ["Long, short, short", ["6/0.0", "6/3.1", "6/5.3", "6/3.1"].map(gal).join(" ")],
+            ["Short, short, long", ["6/0.0", "6/3.1"].map((n) => X(`${n} ${n} ${n}*2`, 4)).join(" ")],
+            ["Add chords", `${pw(5)}*4 ${X("6/0.0*2 6/0.0 6/0.0", 2)} ${pw(7)}*4 ${pw(3)}*4 ${X("6/0.0*2 6/0.0 6/0.0", 2)} 6/0.0*4`],
+          ]),
+        ),
         60,
         120,
         [
           "Down, down, up. Say it out loud before you speed up.",
-          "Rest the side of your picking hand on the strings by the bridge for a chunky sound.",
+          "PM under the tab means palm mute: rest the side of your picking hand on the strings by the bridge for a chunky sound.",
         ],
         1,
       ],
       [
         "diag",
         "Diagonal spider",
-        "A new string on every single note.",
-        P(
-          [
-            [4, 3, 2, 1],
-            [5, 4, 3, 2],
-            [6, 5, 4, 3],
-          ]
-            .map(
-              (s) =>
-                s.map((x, i) => T(x, 5 + i, i + 1)).join(" ") +
-                " " +
-                s
-                  .map((x, i) => T(x, 8 - i, 4 - i))
-                  .reverse()
-                  .reverse()
-                  .join(" "),
-            )
-            .join(" "),
-          0.5,
-        ),
+        "A new string on every single note, in a shape that keeps turning.",
+        J(0.5, [
+          ["Forwards, then back", [[4, 3, 2, 1], [5, 4, 3, 2], [6, 5, 4, 3], [5, 4, 3, 2]].map((s) => s.map((x, i) => T(x, 5 + i, i + 1)).join(" ") + " " + s.map((x, i) => T(x, 8 - i, 4 - i)).join(" ")).join(" ")],
+          ["Turned around", [[1, 2, 3, 4], [2, 3, 4, 5]].map((s) => s.map((x, i) => T(x, 5 + i, i + 1)).join(" ") + " " + s.map((x, i) => T(x, 8 - i, 4 - i)).join(" ")).join(" ")],
+          ["Scattered", X("4/5.1 2/7.3 3/6.2 1/8.4", 2) + " " + X("1/8.4 3/6.2 2/7.3 4/5.1", 2)],
+        ]),
         50,
         110,
         ["Move finger and pick across together.", "Get each shape clean on its own before linking them."],
@@ -468,8 +555,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "three",
         "Three notes per string",
-        "G major in triplets, all the way up and back.",
-        P([...n3, ...rev(n3)].join(" "), 1 / 3),
+        "G major in triplets, picked, then slurred, then spinning on two strings.",
+        J(1 / 3, [
+          ["Pick everything", [...n3, ...rev(n3)].join(" ")],
+          ["Pick once a string", n3.map((t, i) => t + (i % 3 ? "h" : "")).join(" ") + " " + rev(n3).map((t, i) => t + (i % 3 ? "p" : "")).join(" ")],
+          ["Round and round", X("1/5.1 1/7.3 1/8.4 2/5.1 2/7.3 2/8.4", 2) + " " + X("1/8.4 1/7.3p 1/5.1p 2/8.4 2/7.3p 2/5.1p", 2)],
+        ]),
         55,
         110,
         [
@@ -480,13 +571,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "sweep",
         "Three-string sweep",
-        "One smooth push of the pick through a minor chord.",
-        P(
-          [5, 10]
-            .map((f) => X(`3/${f}.1d 2/${f}.1d 1/${f}.1d 1/${f + 3}.4h 1/${f}.1p 2/${f}.1u`, 2))
-            .join(" "),
-          1 / 3,
-        ),
+        "One smooth push of the pick through Am, Dm, C and G. Then the chords change twice as fast.",
+        J(1 / 3, [
+          ["Two sweeps each", [sw(5), sw(10), sw(8, 1), sw(3, 1)].map((x) => X(x, 2)).join(" ")],
+          ["One sweep each", [sw(5), sw(10), sw(8, 1), sw(3, 1)].join(" ")],
+          ["Land it", `${sw(5)} ${sw(10)} 3/5.1d 2/5.1d 1/5.1d 1/8.4h*3 1/5.1p*6`],
+        ]),
         45,
         100,
         [
@@ -497,17 +587,20 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "broken",
         "Arpeggio: broken chords",
-        "Am, F, C, G. Hold each shape and pick it one string at a time.",
-        P(
-          [
-            ["4/7.3", "3/5.1", "2/5.1", "1/5.1"],
-            ["4/7.3", "3/5.1", "2/6.2", "1/5.1"],
-            ["4/5.1", "3/5.1", "2/5.1", "1/8.4"],
-            ["4/5.3", "3/4.2", "2/3.1", "1/3.1"],
-          ]
-            .map(br)
-            .join(" "),
+        "Am, F, C, G. Hold each shape and pick it one string at a time, then pick the strings in a new order.",
+        J(
           0.5,
+          [br, ([a, b, c, d]) => [a, c, b, d, c, d, b, c].join(" ")].map((f, i) => [
+            i ? "New order" : "Hold and pick",
+            [
+              ["4/7.3", "3/5.1", "2/5.1", "1/5.1"],
+              ["4/7.3", "3/5.1", "2/6.2", "1/5.1"],
+              ["4/5.1", "3/5.1", "2/5.1", "1/8.4"],
+              ["4/5.3", "3/4.2", "2/3.1", "1/3.1"],
+            ]
+              .map(f)
+              .join(" "),
+          ]),
           1,
         ),
         60,
@@ -518,8 +611,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "arpmin",
         "Arpeggio: A minor, two octaves",
-        "Just the notes of the chord, up and back across all six strings.",
-        P(updn(Am2), 0.5),
+        "Just the notes of the chord across all six strings. Then zigzagging, then up the neck as Dm.",
+        J(0.5, [
+          ["Am, straight", updn(Am2)],
+          ["Am, zigzag", leap(Am2)],
+          ["Dm, straight", updn(shift(Am2, 5))],
+          ["Dm, zigzag", leap(shift(Am2, 5))],
+        ]),
         60,
         130,
         [
@@ -530,8 +628,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "arpmaj",
         "Arpeggio: A major, two octaves",
-        "The brighter version, with a stretch at the top.",
-        P(updn(AM2), 0.5),
+        "The brighter version, with a stretch at the top, moving through A, D and E.",
+        J(0.5, [
+          ["A, straight", updn(AM2)],
+          ["A, zigzag", leap(AM2)],
+          ["D, up the neck", updn(shift(AM2, 5))],
+          ["E, zigzag", leap(shift(AM2, 7))],
+        ]),
         60,
         120,
         [
@@ -541,27 +644,29 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       ],
       [
         "sevenths",
-        "Arpeggio: up Am7, down Dm7",
-        "Climb one chord and come down the other, four notes per beat.",
-        P(
-          "6/5.1 6/8.4 5/7.3 4/5.1 4/7.3 3/5.1 2/5.1 2/8.4 1/8.4 1/5.1 2/6.2 3/7.3 3/5.1 4/7.3 5/8.4 5/5.1",
-          0.25,
-        ),
+        "Arpeggio: seventh chords",
+        "Up one chord and down the next, four notes per beat. A jazzy loop with a new pair every bar.",
+        J(0.25, [
+          ["Am7 up, Dm7 down", "6/5.1 6/8.4 5/7.3 4/5.1 4/7.3 3/5.1 2/5.1 2/8.4 1/8.4 1/5.1 2/6.2 3/7.3 3/5.1 4/7.3 5/8.4 5/5.1"],
+          ["G7 up, Cmaj7 down", "6/3.2 5/2.1 5/5.4 4/3.1 4/5.3 3/4.2 2/3.1 2/6.4 1/7.4 1/3.1 2/5.3 3/5.3 3/4.2 4/5.3 4/2.1 5/3.2"],
+          ["Am7 down, Dm7 up", "2/8.4 2/5.1 3/5.1 4/7.3 4/5.1 5/7.3 6/8.4 6/5.1 5/5.1 5/8.4 4/7.3 3/5.1 3/7.3 2/6.2 1/5.1 1/8.4"],
+          ["G7, and land", "6/3.2 5/2.1 5/5.4 4/3.1 4/5.3 3/4.2 2/3.1 2/6.4 5/3.1+4/5.3+3/4.2+2/5.4*8"],
+        ]),
         45,
         85,
         [
-          "Everything sits between frets 5 and 8, so your hand never moves.",
-          "Learn each half on its own before you join them.",
+          "Am7 and Dm7 sit between frets 5 and 8. For G7 and Cmaj7 your hand drops two or three frets.",
+          "Learn one bar at a time before you join them.",
         ],
       ],
       [
         "sweep5",
         "Arpeggio: five-string sweep",
-        "A minor up at the 12th fret, in one motion down and one back up.",
-        P(
-          "5/12.1d 5/15.4h 4/14.3d 3/14.3d 2/13.2d 1/12.1d 1/17.4h 1/12.1p 2/13.2u 3/14.3u 4/14.3u 5/15.4u",
-          1 / 3,
-        ),
+        "Five strings down and back in one motion, through four chords that fall and then climb again.",
+        J(1 / 3, [
+          ["Falling: Am, G, F, Em", [sw5(12), sw5(10, 1), sw5(8, 1), sw5(7)].join(" ")],
+          ["Climbing: F, G, Am", `${sw5(8, 1)} ${sw5(10, 1)} ${sw5(12)} 5/12.1d 5/15.4h 4/14.3d 3/14.3d 2/13.2d 1/12.1d 1/17.4h*6`],
+        ]),
         40,
         90,
         [
@@ -572,8 +677,11 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "tremolo",
         "Tremolo melody",
-        "A simple tune with four fast picks on every note.",
-        P(trm, 0.25),
+        "A simple tune with four fast picks on every note. The second half climbs up high.",
+        J(0.25, [
+          ["The tune", trm],
+          ["Up high", ["1/8.1 1/10.3 1/12.4 1/10.3", "1/8.2 1/7.1 1/8.2 1/10.4", "1/8.4 1/7.3 1/5.1 1/8.4", "1/7.4 1/4.1 1/5.2 1/5.2"].join(" ").split(" ").map((n) => X(n, 4)).join(" ")],
+        ]),
         45,
         100,
         [
@@ -582,13 +690,54 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         ],
         1,
       ],
+      [
+        "storm",
+        "Storm study",
+        "Everything at once: pull-offs, string changes, a falling run, an arpeggio and a big last chord.",
+        J(0.25, [
+          [
+            "Am, G",
+            X("1/8.4 1/5.1p 2/5.1 1/5.1 1/7.3 1/5.1p 2/5.1 1/5.1", 2) +
+              " " +
+              X("1/7.4 1/3.1p 2/3.1 1/3.1 1/5.3 1/3.1p 2/3.1 1/3.1", 2),
+          ],
+          [
+            "F, E",
+            X("1/5.4 1/1.1p 2/1.1 1/1.1 1/3.3 1/1.1p 2/1.1 1/1.1", 2) +
+              " " +
+              X("1/4.4 1/0.0p 2/0.0 1/0.0 1/2.2 1/0.0p 2/0.0 1/0.0", 2),
+          ],
+          [
+            "Fall, then climb",
+            "1/8.4 1/7.3p 1/5.1p 2/8.4 2/6.2p 2/5.1p 3/7.4 3/5.2p 3/4.1p 4/7.4 4/5.2p 5/8.4 5/7.3p 5/5.1p 6/8.4 6/7.3p " +
+              "6/5.1*4 5/7.3 4/7.3 3/5.1 2/5.1 1/5.1 1/8.4h 1/5.1p 2/5.1 3/5.1 4/7.3 5/7.3 6/5.1",
+          ],
+          [
+            "E7, and home",
+            "4/6.3 3/4.1 3/7.4 2/5.2 1/4.1 1/7.4h 1/4.1p 2/5.2 3/7.4 3/4.1 4/6.3 3/4.1 3/7.4 2/5.2 1/4.1 1/7.4h " +
+              "1/5.1*4 4/7.3+3/5.1+2/5.1+1/5.1*12",
+          ],
+        ]),
+        45,
+        90,
+        [
+          "Learn it two bars at a time. Open Options and loop just those bars.",
+          "Lean on the first note of every beat in the first half. Those notes are the melody.",
+          "Try it on Distorted once it’s clean.",
+        ],
+        1,
+      ],
     ],
     bass: () => [
       [
         "b-open",
         "Open strings",
-        "Pluck each open string four times, low to high, then back again. No fretting hand at all.",
-        P([4, 3, 2, 1, 1, 2, 3, 4].map((s) => X(T(s, 0, 0), 4)).join(" "), 1),
+        "Four plucks on each string, then two, then you start skipping strings. No fretting hand at all.",
+        J(1, [
+          ["Four each", [4, 3, 2, 1].map((s) => X(T(s, 0, 0), 4)).join(" ")],
+          ["Two each", [1, 2, 3, 4].map((s) => X(T(s, 0, 0), 2)).join(" ")],
+          ["Skip a string", [4, 2, 3, 1, 1, 3, 2, 4].map((s) => T(s, 0, 0)).join(" ")],
+        ]),
         60,
         110,
         [
@@ -599,8 +748,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-walk",
         "One finger per fret",
-        "Frets 5 to 8 on one string, one finger each, then back down.",
-        P(W([2], [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W([2], [8, 7, 6, 5], [4, 3, 2, 1]), 1),
+        "Frets 5 to 8, one finger each. The order changes every two bars.",
+        J(1, [
+          ["Up and back", fwd([2]) + " " + bwd([2])],
+          ["Rock between two", "2/5.1 2/6.2 2/5.1 2/6.2 2/7.3 2/8.4 2/7.3 2/8.4"],
+          ["Skip one", "2/5.1 2/7.3 2/6.2 2/8.4 2/8.4 2/6.2 2/7.3 2/5.1"],
+          ["Next string", fwd([3]) + " " + bwd([3])],
+        ]),
         60,
         110,
         [
@@ -611,8 +765,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-four",
         "Four fingers, four strings",
-        "The same four frets on every string, up and back down.",
-        P(W([4, 3, 2, 1], [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W([1, 2, 3, 4], [8, 7, 6, 5], [4, 3, 2, 1]), 1),
+        "The same four frets on every string, up and back. Then your fingers zigzag over two strings at once.",
+        J(1, [
+          ["Up", fwd([4, 3, 2, 1])],
+          ["Back down", bwd([1, 2, 3, 4])],
+          ["Two strings at once", `${zig(4, 3)} ${zig(3, 2)} ${zig(2, 1)} ${zag(1, 2)}`],
+        ]),
         60,
         110,
         [
@@ -623,8 +781,11 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-roots",
         "Holding down the roots",
-        "A, D, E, A. Eight steady notes each, like the verse of a rock song.",
-        P(["4/5.1", "3/5.1", "3/7.3", "4/5.1"].map((n) => X(n, 8)).join(" "), 0.5),
+        "A, D, E, A, like the verse of a rock song. The second time round you walk into each new chord.",
+        J(0.5, [
+          ["Hold it down", ["4/5.1", "3/5.1", "3/7.3", "4/5.1"].map((n) => X(n, 8)).join(" ")],
+          ["Walk to the next one", `${X("4/5.1", 6)} 4/8.4 3/4.1 ${X("3/5.1", 7)} 3/6.2 ${X("3/7.3", 5)} 3/5.1 4/8.4 4/7.3 ${X("4/5.1", 4)} 4/5.1*4`],
+        ]),
         70,
         140,
         [
@@ -636,8 +797,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-alt",
         "Alternating fingers",
-        "Eighth notes on open strings, up and back.",
-        P([4, 3, 2, 1, 1, 2, 3, 4].map((s) => X(T(s, 0, 0), 8)).join(" "), 0.5),
+        "Eighth notes on open strings. Eight on each at first, then you change strings on every note.",
+        J(0.5, [
+          ["Eight each", [4, 3, 2, 1].map((s) => X(T(s, 0, 0), 8)).join(" ")],
+          ["Four each", [1, 2, 3, 4].map((s) => X(T(s, 0, 0), 4)).join(" ")],
+          ["Two strings", X("4/0.0 3/0.0", 4) + " " + X("2/0.0 1/0.0", 4)],
+        ]),
         60,
         120,
         [
@@ -648,11 +813,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-spider",
         "The spider",
-        "Up all four strings, then back down in reverse.",
-        P(
-          W([4, 3, 2, 1], [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W([1, 2, 3, 4], [8, 7, 6, 5], [4, 3, 2, 1]),
-          0.5,
-        ),
+        "Up all four strings and back down. Then it crosses strings, and walks off up the neck.",
+        J(0.5, [
+          ["Up", fwd([4, 3, 2, 1])],
+          ["Back down", bwd([1, 2, 3, 4])],
+          ["Over two strings", `${zig(4, 3)} ${zig(3, 2)} ${zig(2, 1)} ${zag(1, 2)}`],
+          ["Walk up one string", [5, 6, 7, 8].map((f) => fwd([3], f)).join(" ")],
+        ]),
         60,
         110,
         ["String changes are where it falls apart. Look one string ahead."],
@@ -660,8 +827,11 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-oct",
         "Octaves",
-        "Low, high, low, high. G, A, C and D.",
-        P([3, 5, 8, 10].map((f) => X(`4/${f}.1 2/${f + 2}.4`, 4)).join(" "), 0.5),
+        "Low, high, low, high on G, A, C and D. Then the same notes with a new bounce.",
+        J(0.5, [
+          ["Low, high", [3, 5, 8, 10].map((f) => X(`4/${f}.1 2/${f + 2}.4`, 4)).join(" ")],
+          ["Low, low, high, low", [3, 5, 8, 10].map((f) => X(`4/${f}.1 4/${f}.1 2/${f + 2}.4 4/${f}.1`, 2)).join(" ")],
+        ]),
         60,
         120,
         [
@@ -673,29 +843,34 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-swap",
         "Swapped fingers",
-        "Frets 5, 7, 6, 8 up every string, then 8, 6, 7, 5 back down.",
-        P(
-          W([4, 3, 2, 1], [5, 7, 6, 8], [1, 3, 2, 4]) + " " + W([1, 2, 3, 4], [8, 6, 7, 5], [4, 2, 3, 1]),
-          0.5,
-        ),
+        "Every string, with the fingers out of order. The order keeps changing.",
+        J(0.5, [
+          ["One, three, two, four", W([4, 3, 2, 1], [5, 7, 6, 8], [1, 3, 2, 4])],
+          ["Four, two, three, one", W([1, 2, 3, 4], [8, 6, 7, 5], [4, 2, 3, 1])],
+          ["One, four, two, three", W([4, 3, 2, 1], [5, 8, 6, 7], [1, 4, 2, 3])],
+          ["Three, two, four, one", W([1, 2, 3, 4], [7, 6, 8, 5], [3, 2, 4, 1])],
+        ]),
         60,
         100,
-        ["Say the finger numbers out loud: one, three, two, four."],
+        ["Say the finger numbers out loud. The next order is written under the tab before it arrives."],
       ],
       [
         "b-fifth",
         "Root, fifth, octave",
-        "The three notes behind a thousand bass lines. A, C, D, A.",
-        P(
-          [
-            ["4/5.1", "3/7.3", "2/7.4", "3/7.3"],
-            ["4/8.1", "3/10.3", "2/10.4", "3/10.3"],
-            ["3/5.1", "2/7.3", "1/7.4", "2/7.3"],
-            ["4/5.1", "3/7.3", "2/7.4", "3/7.3"],
-          ]
-            .map((a) => X(a.join(" "), 2))
-            .join(" "),
+        "The three notes behind a thousand bass lines. A, C, D, A, steady and then with a groove.",
+        J(
           0.5,
+          [(a) => X(a.join(" "), 2), ([a, b, c]) => `${a}*2 ${a} ${c} ${b}*2 ${c} ${b}`].map((f, i) => [
+            i ? "New rhythm" : "Up and back",
+            [
+              ["4/5.1", "3/7.3", "2/7.4", "3/7.3"],
+              ["4/8.1", "3/10.3", "2/10.4", "3/10.3"],
+              ["3/5.1", "2/7.3", "1/7.4", "2/7.3"],
+              ["4/5.1", "3/7.3", "2/7.4", "3/7.3"],
+            ]
+              .map(f)
+              .join(" "),
+          ]),
         ),
         60,
         130,
@@ -708,8 +883,14 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-pent",
         "Minor pentatonic",
-        "The most-used shape in rock and blues, up and down.",
-        P(updn(["4/5.1", "4/8.4", "3/5.1", "3/7.3", "2/5.1", "2/7.3", "1/5.1", "1/7.3"]), 0.5),
+        "The most-used shape in rock and blues, four ways. The last one is a groove.",
+        ((a) =>
+          J(0.5, [
+            ["Up and down", updn(a)],
+            ["Two forward, one back", idx(a, [0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 4, 5, 3])],
+            ["In fours", idx(a, [0, 1, 2, 3, 1, 2, 3, 4, 4, 3, 2, 1, 3, 2, 1, 0])],
+            ["Make it a groove", "4/5.1*2 4/5.1 4/8.4 3/5.1 3/7.3*2 3/5.1 4/8.4 4/5.1 3/7.3 3/5.1 4/5.1*4"],
+          ]))(["4/5.1", "4/8.4", "3/5.1", "3/7.3", "2/5.1", "2/7.3", "1/5.1", "1/7.3"]),
         60,
         120,
         ["Index covers fret 5, ring covers 7, pinky covers 8."],
@@ -717,8 +898,14 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-major",
         "A major scale",
-        "One octave, using all four fingers.",
-        P(updn(["4/5.2", "4/7.4", "3/4.1", "3/5.2", "3/7.4", "2/4.1", "2/6.3", "2/7.4"]), 0.5),
+        "One octave, using all four fingers, in four different patterns.",
+        ((a) =>
+          J(0.5, [
+            ["Up and down", updn(a)],
+            ["Skip one", idx(a, [0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 4, 5, 3])],
+            ["Up in fours", idx(a, [0, 1, 2, 3, 1, 2, 3, 4, 2, 3, 4, 5, 3, 4, 5, 6])],
+            ["Down in fours", idx(a, [7, 6, 5, 4, 6, 5, 4, 3, 5, 4, 3, 2, 1]) + " 4/5.2*3"],
+          ]))(["4/5.2", "4/7.4", "3/4.1", "3/5.2", "3/7.4", "2/4.1", "2/6.3", "2/7.4"]),
         60,
         110,
         ["Your index finger owns fret 4 for the whole scale."],
@@ -726,8 +913,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-slur",
         "Hammer-ons and pull-offs",
-        "Pluck once, hammer the next note, pull off the last.",
-        P([4, 3, 2, 1, 2, 3].map((s) => X(`${s}/5.1d ${s}/7.3h ${s}/5.1p`, 4)).join(" "), 1 / 3),
+        "Pluck once and let the fingers do the rest. Then turn it around, and bring in the pinky.",
+        J(1 / 3, [
+          ["Hammer, then pull", [4, 3, 2, 1].map((s) => X(`${s}/5.1d ${s}/7.3h ${s}/5.1p`, 4)).join(" ")],
+          ["Pull, then hammer", [2, 3].map((s) => X(`${s}/7.3d ${s}/5.1p ${s}/7.3h`, 4)).join(" ")],
+          ["Three fingers", X("2/5.1d 2/6.2h 2/8.4h", 4) + " " + X("2/8.4d 2/6.2p 2/5.1p", 4)],
+        ]),
         60,
         100,
         ["Bass strings are heavy. Hammer from the knuckle.", "All three notes should be equally loud."],
@@ -735,16 +926,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-burst",
         "Bursts",
-        "Four fast notes, then rest on one. Repeat.",
-        P(
-          [2, 3, 1, 4]
-            .map(
-              (s) =>
-                `${W([s], [5, 6, 7, 8], [1, 2, 3, 4])} ${T(s, 5, 1)}*4 ${W([s], [8, 7, 6, 5], [4, 3, 2, 1])} ${T(s, 8, 4)}*4`,
-            )
-            .join(" "),
-          0.25,
-        ),
+        "Four fast notes, then rest on one. The bursts get longer as you go.",
+        J(0.25, [
+          ["Four, then rest", [2, 3, 1, 4].map((s) => `${fwd([s])} ${T(s, 5, 1)}*4 ${bwd([s])} ${T(s, 8, 4)}*4`).join(" ")],
+          ["Eight, then rest", `${fwd([3, 2])} 1/5.1*8 ${bwd([1, 2])} 3/8.4*8`],
+          ["Sixteen in one go", fwd([4, 3, 2, 1]) + " " + bwd([1, 2, 3, 4])],
+        ]),
         45,
         85,
         ["Relax completely on the long note. That’s the whole point."],
@@ -752,8 +939,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-gallop",
         "The gallop",
-        "One long, two short, on the lowest E.",
-        P(["4/0.0", "4/3.1", "4/5.3", "4/3.1"].map(gal).join(" "), 0.25),
+        "One long, two short, on the lowest E. Then it flips, and the high octave joins in.",
+        J(0.25, [
+          ["Long, short, short", ["4/0.0", "4/3.1", "4/5.3", "4/3.1"].map(gal).join(" ")],
+          ["Short, short, long", ["4/0.0", "4/3.1"].map((n) => X(`${n} ${n} ${n}*2`, 4)).join(" ")],
+          ["Add the octave", `${X("4/0.0*2 4/0.0 4/0.0 2/2.1*4", 2)} 4/3.1*2 4/3.1 4/3.1 4/5.3*2 4/5.3 4/5.3 4/0.0*8`],
+        ]),
         60,
         120,
         [
@@ -765,11 +956,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-spider16",
         "Spider at double speed",
-        "The spider again, four notes per beat.",
-        P(
-          W([4, 3, 2, 1], [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W([1, 2, 3, 4], [8, 7, 6, 5], [4, 3, 2, 1]),
-          0.25,
-        ),
+        "Four notes per beat, and it won’t sit still: across strings, up the neck, then out of order.",
+        J(0.25, [
+          ["The spider", fwd([4, 3, 2, 1]) + " " + bwd([1, 2, 3, 4])],
+          ["Over two strings", `${zig(4, 3)} ${zig(3, 2)} ${zig(2, 1)} ${zag(1, 2)} ${zag(1, 2)} ${zag(2, 3)} ${zag(3, 4)} ${zig(4, 3)}`],
+          ["Up the neck", [5, 6, 7, 8].map((f) => fwd([3], f)).join(" ") + " " + [8, 7, 6, 5].map((f) => bwd([3], f)).join(" ")],
+          ["Fingers out of order", W([4, 3, 2, 1], [5, 7, 6, 8], [1, 3, 2, 4]) + " " + W([1, 2, 3, 4], [8, 6, 7, 5], [4, 2, 3, 1])],
+        ]),
         40,
         80,
         ["Make every movement smaller.", "Drop 10 BPM the moment your forearm gets tight."],
@@ -777,17 +970,20 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-arp",
         "Arpeggio: Am, F, C, G",
-        "The notes inside each chord, one bar each.",
-        P(
-          [
-            ["4/5.1", "4/8.4", "3/7.3", "2/7.4"],
-            ["3/8.2", "2/7.1", "2/10.4", "1/10.4"],
-            ["4/8.2", "3/7.1", "3/10.4", "2/10.4"],
-            ["4/3.2", "3/2.1", "3/5.4", "2/5.4"],
-          ]
-            .map(br)
-            .join(" "),
+        "The notes inside each chord, one bar each. Then the same notes in a new order.",
+        J(
           0.5,
+          [br, ([a, b, c, d]) => [a, c, b, d, c, d, b, c].join(" ")].map((f, i) => [
+            i ? "New order" : "Up and back",
+            [
+              ["4/5.1", "4/8.4", "3/7.3", "2/7.4"],
+              ["3/8.2", "2/7.1", "2/10.4", "1/10.4"],
+              ["4/8.2", "3/7.1", "3/10.4", "2/10.4"],
+              ["4/3.2", "3/2.1", "3/5.4", "2/5.4"],
+            ]
+              .map(f)
+              .join(" "),
+          ]),
         ),
         60,
         120,
@@ -800,11 +996,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-walkln",
         "Walking blues line",
-        "Quarter notes over A7 and D7, always stepping towards the next chord.",
-        P(
-          "4/5.2 3/4.1 3/7.4 2/4.1 2/5.2 2/4.1 3/7.4 3/6.3 3/5.2 2/4.1 2/7.4 1/4.1 1/5.2 1/4.1 2/7.4 2/6.3",
-          1,
-        ),
+        "Quarter notes over A7, D7 and E7, always stepping towards the next chord.",
+        J(1, [
+          ["A7, then D7", "4/5.2 3/4.1 3/7.4 2/4.1 2/5.2 2/4.1 3/7.4 3/6.3 3/5.2 2/4.1 2/7.4 1/4.1 1/5.2 1/4.1 2/7.4 2/6.3"],
+          ["D7 again", "3/5.2 2/4.1 2/7.4 1/4.1 1/7.4 1/5.2 2/7.4 2/4.1"],
+          ["E7, and home", "3/7.3 2/6.2 1/4.1 1/7.4 2/7.4 2/5.2 3/7.4 4/6.3"],
+        ]),
         70,
         160,
         ["Lean into beats 2 and 4.", "The last note of each bar leads into the next one."],
@@ -813,21 +1010,58 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       [
         "b-fours",
         "Pentatonic in fours",
-        "Climb the pentatonic four notes at a time.",
-        P(
-          ((a) =>
-            [0, 1, 2, 3, 4]
-              .flatMap((i) => a.slice(i, i + 4))
-              .concat([4, 3, 2].flatMap((i) => rev(a.slice(i, i + 4))))
-              .join(" "))(["4/5.1", "4/8.4", "3/5.1", "3/7.3", "2/5.1", "2/7.3", "1/5.1", "1/7.3"]),
-          0.25,
-        ),
+        "Climb the pentatonic four notes at a time, tumble down it with pull-offs, then leap over strings.",
+        ((a) =>
+          J(0.25, [
+            [
+              "Up and down in fours",
+              [0, 1, 2, 3, 4]
+                .flatMap((i) => a.slice(i, i + 4))
+                .concat([4, 3, 2].flatMap((i) => rev(a.slice(i, i + 4))))
+                .join(" "),
+            ],
+            [
+              "Hammer and pull",
+              "1/7.3 1/5.1p 2/7.3 2/5.1p 3/7.3 3/5.1p 4/8.4 4/5.1p 3/5.1 3/7.3h 2/5.1 2/7.3h 1/5.1 1/7.3h 1/5.1p 2/7.3",
+            ],
+            ["Skip a string", idx(a, [0, 1, 4, 5, 2, 3, 6, 7, 5, 4, 7, 6, 3, 2, 1, 0])],
+          ]))(["4/5.1", "4/8.4", "3/5.1", "3/7.3", "2/5.1", "2/7.3", "1/5.1", "1/7.3"]),
         40,
         80,
         [
           "Accent the first note of each four.",
           "Learn it with no click first. The pattern is the hard part.",
         ],
+      ],
+      [
+        "b-pocket",
+        "Pocket study",
+        "A whole tune’s worth of bass: a groove, a change of chord, two octave bars and a run to finish.",
+        J(0.25, [
+          [
+            "The groove",
+            "4/5.1*3 4/5.1 2/7.4*2 2/5.1 3/7.3 4/5.1*2 4/8.4 4/5.1 3/5.1 3/7.3 3/5.1 4/8.4 " +
+              "4/5.1*3 4/5.1 2/7.4*2 2/5.1 3/7.3 2/5.1 2/7.3h 2/5.1p 3/7.3 3/5.1*2 4/8.4*2",
+          ],
+          [
+            "Up a string",
+            "3/5.1*3 3/5.1 1/7.4*2 1/5.1 2/7.3 3/5.1*2 3/8.4 3/5.1 2/5.1 2/7.3 2/5.1 3/8.4 " +
+              "3/7.3*2 3/7.3 3/7.3 2/5.1*2 2/7.3*2 1/5.1 1/7.3h 1/5.1p 2/7.3 2/5.1 3/7.3 3/5.1 4/8.4",
+          ],
+          ["Octaves", [8, 3].map((f) => X(`4/${f}.1*2 4/${f}.1 4/${f}.1 2/${f + 2}.4*2 3/${f + 2}.3 2/${f + 2}.4`, 2)).join(" ")],
+          [
+            "Run home",
+            "4/5.1 4/8.4 3/5.1 3/7.3 2/5.1 2/7.3 1/5.1 1/7.3 1/7.3 1/5.1p 2/7.3 2/5.1p 3/7.3 3/5.1p 4/8.4 4/5.1p " +
+              "4/5.1*4 2/7.4*2 2/7.4*2 4/5.1*8",
+          ],
+        ]),
+        45,
+        85,
+        [
+          "Keep the short notes short. The gaps are what makes it bounce.",
+          "Learn it two bars at a time. Open Options and loop just those bars.",
+        ],
+        1,
       ],
     ],
   };
@@ -1043,6 +1277,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       three: "Groups of three",
       four: "Groups of four",
       third: "In thirds",
+      mix: "Change it up",
       jam: "Improvise, no drill",
     },
     NPB = { 1: "1 note a beat", 2: "2 notes a beat", 3: "3 notes a beat", 4: "4 notes a beat" };
@@ -1057,6 +1292,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       isR = (i) => pc(OP[P0.n[i][0]] + P0.n[i][1]) === c.k,
       r0 = [...Array(N).keys()].find(isR) || 0,
       R = (a) => [...Array(a).keys()];
+    const UD = [...R(N).slice(r0), ...R(N - 1).reverse(), ...R(r0 + 1).slice(1)];
     let I;
     if (c.pat === "three")
       I = [
@@ -1070,8 +1306,8 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       ];
     else if (c.pat === "third")
       I = [...R(N - 2).flatMap((i) => [i, i + 2]), ...R(N - 2).flatMap((i) => [N - 1 - i, N - 3 - i])];
-    else I = [...R(N).slice(r0), ...R(N - 1).reverse(), ...R(r0 + 1).slice(1)];
-    if (c.pat !== "ud" && I[I.length - 1] !== r0) I.push(r0);
+    else I = UD;
+    if (c.pat !== "ud" && c.pat !== "mix" && I[I.length - 1] !== r0) I.push(r0);
     const d = 1 / c.n,
       jam = c.pat === "jam",
       len = jam ? prog().c.length * 4 : Math.ceil((I.length * d - 1e-6) / 4) * 4,
@@ -1084,6 +1320,26 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
             n: [nt(x)],
             st: k % 2 ? "U" : "D",
           }));
+    let mix = {};
+    if (c.pat === "mix") {
+      const lab = [];
+      let b = 0;
+      ev.length = 0;
+      for (const [t, J_] of [
+        ["Up and down", UD],
+        ["Skip one, going up", R(N - 2).flatMap((i) => [i, i + 2])],
+        ["Fours, coming down", R(N - 3).flatMap((i) => [N - 1 - i, N - 2 - i, N - 3 - i, N - 4 - i])],
+      ]) {
+        const L_ = J_.at(-1) === r0 || t[0] === "S" ? J_ : [...J_, r0],
+          z = Math.ceil((L_.length * d - 1e-6) / 4) * 4;
+        lab.push([b, t]);
+        L_.forEach((x, k) =>
+          ev.push({ b: b + k * d, d: k === L_.length - 1 ? z - k * d : d, n: [nt(x)], st: k % 2 ? "U" : "D" }),
+        );
+        b += z;
+      }
+      mix = { lab, len: b };
+    }
     return {
       id: jam ? "jam" : `sc-${isB() ? "b-" : ""}${c.s}-${c.pat}-${c.n}`,
       name: `${root} ${nm.toLowerCase()}`,
@@ -1107,6 +1363,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       jam,
       sync: jam,
       prog: { cb: 4, c: prog().c },
+      ...mix,
       pl,
       P0,
     };
@@ -1244,7 +1501,9 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           ? S.sc.sty
           : DST[SC[S.sc.s][2]],
     backing = () => !!(cur.prog && S.o.bk && !cur.nobk),
-    RP = () => (S.mode === "path" ? 0 : S.o.rep);
+    // how many times to play it; 0 is until stopped. Jams and the workout run on their own clock
+    RP = () =>
+      wk || cur.jam ? 0 : S.o.loop ? (S.mode === "path" ? 0 : S.o.rep) : S.o.turn && S.o.gtr ? 2 : 1;
   const inR = (p, lo) => lo + pc(p - lo);
   const bkBeat = (t, s, g) => {
     const { c: p, cb } = cur.prog,
@@ -1549,6 +1808,14 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     const s = S.ch.set === "own" ? S.ch.sl : (CS[S.ch.set] || CS.first)[1];
     return s.filter((x) => x && x[0] >= 0).slice(0, 8);
   };
+  // strums as [beat, length, stroke]
+  const STRUM = {
+    folk: [[0, 1, "D"], [1, 0.5, "D"], [1.5, 1, "U"], [2.5, 0.5, "U"], [3, 0.5, "D"], [3.5, 0.5, "U"]],
+    two: [[0, 2, "D"], [2, 2, "D"]],
+    push: [[0, 1, "D"], [1, 2, "D"], [3, 1, "D"]],
+    gap: [[0, 1, "D"], [1, 0.5, "D"], [1.5, 0.5, "U"], [2, 1, "D"], [3, 0.5, "D"], [3.5, 0.5, "U"]],
+    stab: [[0, 1.5, "D"], [1.5, 0.5, "U"], [2, 1, "D"], [3, 0.5, "D"], [3.5, 0.5, "U"]],
+  };
   const chordDrill = () => {
     const d0 = { ton: true };
     tuneFor(d0);
@@ -1580,13 +1847,15 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         goal: 0,
         tips: [],
       };
-    const reps = (C.length * cb) % 4 ? 2 : 1,
+    const p2 = S.ch.pat2,
+      reps = p2 ? (C.length < 2 ? 4 : 2) : (C.length * cb) % 4 ? 2 : 1,
       ev = [],
       len = C.length * cb * reps,
-      pat = S.ch.pat,
+      pat1 = S.ch.pat,
       all = [...Array(reps)].flatMap(() => C);
     all.forEach((c, j) => {
       const b0 = j * cb,
+        pat = p2 && j >= all.length / 2 ? p2 : pat1,
         n = c.n,
         m = n.length,
         A_ = (b, d, ns, st) => {
@@ -1604,29 +1873,23 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
             [0, 1, 2, 3].forEach((x) => A_(q + x, 1, x % 2 ? F : R, x % 2 ? "U" : "D"));
           else for (let x = 0; x < 4; x++) A_(q + x, 1, [n[[0, 1, m - 2, m - 1][x]]], x % 2 ? "U" : "D");
         } else if (pat === "one") A_(q, 4, n, "D");
+        else if (STRUM[pat])
+          STRUM[pat].forEach(([x, d, s]) => A_(q + x, d, s === "U" ? up : n, s));
         else if (pat === "four") [0, 1, 2, 3].forEach((x) => A_(q + x, 1, n, "D"));
         else if (pat === "eight")
           for (let x = 0; x < 8; x++) A_(q + x / 2, 0.5, x % 2 ? up : n, x % 2 ? "U" : "D");
-        else if (pat === "folk")
-          [
-            [0, 1, "D"],
-            [1, 0.5, "D"],
-            [1.5, 1, "U"],
-            [2.5, 0.5, "U"],
-            [3, 0.5, "D"],
-            [3.5, 0.5, "U"],
-          ].forEach(([x, d, s]) => A_(q + x, d, s === "U" ? up : n, s));
         else
           [0, m - 3, m - 2, m - 1, m - 2, m - 3, m - 2, m - 1].forEach((x, i) =>
             A_(q + i / 2, 0.5, [n[Math.max(0, x)]], i % 2 ? "U" : "D"),
           );
       }
     });
+    const pat = pat1;
     if (!b_ && pat === "pick") ev.forEach((e) => (e.ring = 1));
     const std = OP[0] === STD[NS][0];
     return {
       ...d0,
-      id: `ch-${b_ ? "b-" : ""}${sl.map((x) => (x[3] ? "s" + x[3].replace(/ /g, "_") : x[0] + x[1])).join(".")}-${pat}-${cb}`,
+      id: `ch-${b_ ? "b-" : ""}${sl.map((x) => (x[3] ? "s" + x[3].replace(/ /g, "_") : x[0] + x[1])).join(".")}-${pat}-${cb}${p2 ? "-" + p2 : ""}`,
       name: C.map((c) => c.t).join(", "),
       sub: "Chord practice",
       desc:
@@ -1636,7 +1899,8 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         (std ? "" : " Chords are named by their shape, as in standard tuning."),
       ev,
       len,
-      min: pat === "one" || pat === "four" || (b_ && pat !== "eight") ? 1 : 0.5,
+      min: [pat, p2 || pat].every((x) => x === "one" || x === "four" || x === "two" || x === "push") || (b_ && pat !== "eight") ? 1 : 0.5,
+      lab: p2 ? [[0, ""], [len / 2, "New strum"]] : undefined,
       start: 60,
       goal: cb === 2 ? 100 : cb === 8 ? 140 : 120,
       tips: b_
@@ -2045,22 +2309,30 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   // ---- make your own: read ASCII tab
   const readTab = (txt, npb, sp) => {
     const nm = isB() ? "bass" : "guitar",
-      W0 = txt
-        .split(/\r?\n/)
-        .map((l) => l.replace(/\t/g, " ").trimEnd())
-        .map((l) => l.replace(/^\s*[A-Ga-g][#b♯♭]?\s*(?=[|:\-\d])/, "").replace(/^\s*(?=[|\-])/, ""))
-        .filter(
-          (l) =>
-            /[-|]/.test(l) && (l.match(/[-|\dhprsx~b/\\]/g) || []).length >= l.length * 0.7 && l.length > 2,
-        );
+      W0 = [];
+    let pmL = null;
+    for (const l of txt.split(/\r?\n/).map((x) => x.replace(/\t/g, " ").trimEnd())) {
+      // a line that starts with PM marks palm mutes for the strings below it
+      if (/^\s*P\.?\s?M\b/i.test(l)) {
+        pmL = l;
+        continue;
+      }
+      const t = l.replace(/^\s*[A-Ga-g][#b♯♭]?\s*(?=[|:\-\d])/, "").replace(/^\s*(?=[|\-])/, "");
+      if (!/[-|]/.test(t) || (t.match(/[-|\dhprsxv~b/\\()½]/g) || []).length < t.length * 0.7 || t.length <= 2) continue;
+      W0.push({ t, o: l.length - t.length, pm: pmL });
+      pmL = null;
+    }
     if (!W0.length) return { err: "Type or paste some tab, or tap the neck to add notes." };
     if (W0.length % NS)
       return {
         err: `Found ${W0.length} tab line${W0.length === 1 ? "" : "s"}. Your ${nm} needs ${NS} lines, one for each string.`,
       };
-    const G = Array(NS).fill("");
+    const G = Array(NS).fill(""),
+      PMc = new Set();
     for (let i = 0; i < W0.length; i += NS) {
-      const blk = W0.slice(i, i + NS).map((l) => {
+      const { o: o0, pm } = W0[i],
+        at0 = G[0].length;
+      const blk = W0.slice(i, i + NS).map(({ t: l }) => {
           const e = l.lastIndexOf("|");
           const z = l.slice(e + 1);
           return e > 0 && (!/\d/.test(z) || /^\s*\(?\s*(x\s*\d+|\d+\s*(x|times))\s*\)?\s*$/i.test(z))
@@ -2068,6 +2340,11 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
             : l;
         }),
         w = Math.max(...blk.map((l) => l.length));
+      if (pm) {
+        const cut = o0 + (blk[0].startsWith("|") && G[0].endsWith("|") ? 1 : 0);
+        for (const m of pm.matchAll(/P\.?\s?M\.?[-.]*\|?/gi))
+          for (let x = m.index; x < m.index + m[0].length; x++) PMc.add(at0 + x - cut);
+      }
       blk.forEach((l, k) => {
         G[k] += (l.startsWith("|") && G[k].endsWith("|") ? l.slice(1) : l).padEnd(
           l.startsWith("|") && G[k].endsWith("|") ? w - 1 : w,
@@ -2075,6 +2352,28 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         );
       });
     }
+    // bends (7b, 7b9, 7b9r7, 7bfull) and vibrato (7~): note them, then blank them out so only frets are left
+    const MK = G.map((l, k) => {
+      const o = {};
+      G[k] = l.replace(
+        /(\d+)(b(?:\((?:1\/2|½|full|\d+)\)|1\/2|½|full|\d+)?)?(r\(?\d*\)?)?(-{0,2}~+|v+)?/gi,
+        (all, f, b, r, v, i) => {
+          if (!b && (r || !v)) return all;
+          const L2 = f.length > 1 && +f.slice(-2) >= 10 && +f.slice(-2) <= 24 ? 2 : 1,
+            fr = +f.slice(-L2),
+            to = b ? b.slice(1).replace(/[()]/g, "") : "",
+            back = r?.match(/\d+/)?.[0];
+          o[i + f.length - L2] = {
+            bd: !b ? 0 : to === "1/2" || to === "½" ? 1 : +to > fr && +to - fr < 5 ? +to - fr : 2,
+            rl: !!r,
+            vb: !!v,
+          };
+          const keep = back && +back !== fr ? r.replace(/[r()]/gi, "-") : "-".repeat((r || "").length);
+          return f + "-".repeat((b || "").length) + keep + "-".repeat((v || "").length);
+        },
+      );
+      return o;
+    });
     const w = Math.max(...G.map((l) => l.length)),
       cols = [],
       bars = [],
@@ -2103,7 +2402,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         const q = TK[k][c];
         if (!q) return;
         if (q[1] === 2) two = true;
-        n.push({ s: NS - 1 - k, f: q[0], t: l[c - 1] || "" });
+        n.push({ s: NS - 1 - k, f: q[0], t: l[c - 1] || "", k: MK[k][c] });
       });
       if (!n.length) {
         if (rest) cols.push({ c, n: [], two: false });
@@ -2170,14 +2469,29 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       if (!c.n.length) return;
       const b = at[i] * d,
         nx = i < cols.length - 1 ? at[i + 1] * d : len,
-        t = c.n[0].t;
-      ev.push({
+        t = (c.n.find((q) => /[hps/\\]/.test(q.t)) || c.n[0]).t,
+        bent = c.n.filter((q) => q.k?.bd),
+        e = {
         b,
         d: Math.min(nx - b, 4),
         n: c.n.sort((x, y) => x.s - y.s).map((q) => [q.s, q.f, 0]),
         st: t === "h" ? "H" : t === "p" ? "P" : at[i] % 2 ? "U" : "D",
         sl: t === "/" || t === "\\" || t === "s",
-      });
+      };
+      if (bent.length) {
+        e.bd = bent[0].k.bd;
+        e.rl = bent[0].k.rl;
+        if (bent.length < c.n.length) e.bs = bent.map((q) => q.s);
+      }
+      if (c.n.some((q) => q.k?.vb)) e.vb = true;
+      if (PMc.has(c.c)) e.pm = true;
+      // with nothing to slide from, a slide scoops in from two frets away
+      if (e.sl && c.n[0].f) {
+        const w0 = ev.at(-1)?.n.find((x) => x[0] === c.n[0].s);
+        e.from = w0?.[1] ? w0[1] - c.n[0].f : t === "\\" ? 2 : -Math.min(2, c.n[0].f - 1);
+        e.scoop = !w0?.[1];
+      }
+      ev.push(e);
     });
     if (ev.length > 800) return { err: "That’s more than 800 notes. Try one section at a time." };
     suggest(ev);
@@ -2293,8 +2607,8 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           ],
           [
             "lk-qa", "Question and answer", "The first bar asks, the second bar answers and comes home.",
-            "1/5.1*2 2/8.4 2/5.1*3 r*6 1/5.1*2 2/8.4 2/5.1*2 3/7.3 4/7.3v*3 r*3", Q3,
-            [[9, "7", "A7"]], "shuf", 9, 60, 105,
+            "1/5.1*2 2/8.4 2/5.1*3 r*6 1/5.1*2 2/8.4 2/5.1*2 3/7.3 4/7.3v*3 r*3 1/5.1*2 2/8.4 2/7.3*3 r*6 2/8.4*2 2/5.1 3/7.3*2 3/5.1 3/6.2h*3 r*3", Q3,
+            [[9, "7", "A7"], [9, "7", "A7"], [2, "7", "D7"], [9, "7", "A7"]], "shuf", 9, 60, 105,
             ["Long, short, long, short. Let it swing like a walk with a limp.", "Play the question louder and the answer softer."],
           ],
           [
@@ -2317,31 +2631,31 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         [
           [
             "lk-bend", "Your first bend", "Push one string until the note climbs, then fall back down to home.",
-            "3/7.3b*5 2/5.1 1/5.1*3 r*3 2/8.4*2 2/5.1 3/7.3*2 3/5.1 4/7.3v*6", Q3,
-            [[9, "7", "A7"]], "shuf", 9, 55, 95,
+            "3/7.3b*5 2/5.1 1/5.1*3 r*3 2/8.4*2 2/5.1 3/7.3*2 3/5.1 4/7.3v*6 3/7.3b*2 2/5.1 1/5.1*2 2/8.4 3/7.3*3 r*3 3/7.3b*3 2/5.1*3 1/5.1v*6", Q3,
+            [[9, "7", "A7"], [9, "7", "A7"], [2, "7", "D7"], [9, "7", "A7"]], "shuf", 9, 55, 95,
             ["“Full” means push until it sounds like the note two frets higher. Play fret 9 first to hear the target.", "Put your index and middle finger behind the ring finger and push with all three.", "Turn your wrist like a doorknob. Don’t push with the finger alone."],
           ],
           [
             "lk-curl", "The curl", "A tiny bend on one note. It’s the most bluesy sound there is.",
-            "4/7.3*2 3/5.1c*4 r*6 4/7.3*2 3/5.1c*3 4/7.3 4/5.1*2 4/7.3v*4", Q3,
+            "4/7.3*2 3/5.1c*4 r*6 4/7.3*2 3/5.1c*3 4/7.3 4/5.1*2 4/7.3v*4 4/7.3*2 3/5.1c*2 4/7.3*2 r*6 3/7.3*2 3/5.1c 4/7.3*2 4/5.1 4/7.3v*6", Q3,
             [[9, "7", "A7"]], "shuf", 9, 55, 100,
             ["Pull the string down towards the floor, just a little. It shouldn’t reach the next fret.", "Then stop and let the band play. The silence is what makes it cool."],
           ],
           [
             "lk-majmin", "Sweet and sour", "Slip from the sad note to the happy one. Blues players live in that gap.",
-            "3/5.1 3/6.2h*2 2/5.1*3 1/5.1*2 2/7.3 2/5.1*3 3/7.3*2 3/6.2 4/7.3v*3 r*6", Q3,
-            [[9, "7", "A7"]], "shuf", 9, 55, 100,
+            "3/5.1 3/6.2h*2 2/5.1*3 1/5.1*2 2/7.3 2/5.1*3 3/7.3*2 3/6.2 4/7.3v*3 r*6 3/5.1 3/7.3h*2 2/7.3*3 1/5.1*2 2/8.4 2/7.3*3 3/7.3*2 3/5.1 3/6.2h*3 4/7.3v*6", Q3,
+            [[9, "7", "A7"], [9, "7", "A7"], [2, "7", "D7"], [9, "7", "A7"]], "shuf", 9, 55, 100,
             ["The hammer-on from fret 5 to 6 is the whole trick. Make it quick.", "It fits any 12-bar blues in A."],
           ],
           [
             "lk-sixths", "Sliding sixths", "Two notes at once, stepping down the neck. Old-school and always welcome.",
-            "3/9.2+1/9.3*2 3/9.2+1/9.3 3/8.2+1/8.3*2 3/8.2+1/8.3 3/7.2+1/7.3*2 3/7.2+1/7.3 3/6.2+1/5.1*3 r*3 4/7.3*2 3/5.1 3/6.2h*3 r*3", Q3,
-            [[9, "7", "A7"]], "shuf", 9, 55, 100,
+            "3/9.2+1/9.3*2 3/9.2+1/9.3 3/8.2+1/8.3*2 3/8.2+1/8.3 3/7.2+1/7.3*2 3/7.2+1/7.3 3/6.2+1/5.1*3 r*3 4/7.3*2 3/5.1 3/6.2h*3 r*3 3/11.2+1/10.1*2 3/11.2+1/10.1 3/9.2+1/8.1*2 3/9.2+1/8.1 3/11.2+1/10.1*3 r*3 3/9.2+1/9.3*2 3/9.2+1/9.3 3/8.2+1/8.3*2 3/7.2+1/7.3 3/6.2+1/5.1*6", Q3,
+            [[9, "7", "A7"], [9, "7", "A7"], [2, "7", "D7"], [9, "7", "A7"]], "shuf", 9, 55, 100,
             ["Pluck the two strings with pick and middle finger, or mute the B string with the finger next to it.", "Keep the shape locked as you move down."],
           ],
           [
             "lk-tag", "The turnaround", "How a blues says “here we go again.” Falls down, then climbs back up to the last chord.",
-            "1/5.1 2/8.4 2/5.1 3/8.4 3/7.3 3/5.1 4/7.3*3 r*3 5/5.1 5/6.2 5/7.3v*4 r*6", Q3,
+            "1/5.1 2/8.4 2/5.1 3/8.4 3/7.3 3/5.1 4/7.3*3 r*3 5/5.1 5/6.2 5/7.3v*4 r*6 1/5.1*2 2/8.4 2/5.1*2 3/8.4 3/7.3*2 3/5.1 4/7.3*3 5/7.3 4/6.2 3/4.1 3/7.4 2/5.2*2 1/4.1v*3 r*3", Q3,
             [[9, "7", "A7"], [4, "7", "E7"]], "shuf", 9, 50, 90,
             ["Six even notes, then breathe.", "Use it in the last two bars of a 12-bar blues."],
           ],
@@ -2377,7 +2691,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         [
           [
             "lk-low", "Basement riff", "A low, funky riff with a hole in the middle. The hole is the good part.",
-            "6/0.0*3 6/0.0 r*2 5/0.0 5/2.2h 4/0.0*2 5/2.2*2 6/3.3*2 5/0.0*2 6/0.0*3 6/0.0 r*2 5/0.0 5/2.2h 4/0.0*2 4/2.3*2 r*4", 0.25,
+            "6/0.0*3 6/0.0 r*2 5/0.0 5/2.2h 4/0.0*2 5/2.2*2 6/3.3*2 5/0.0*2 6/0.0*3 6/0.0 r*2 5/0.0 5/2.2h 4/0.0*2 4/2.3*2 r*4 6/0.0*3 6/0.0 r*2 5/0.0 5/2.2h 4/0.0*2 5/2.2*2 4/2.3*2 4/0.0*2 6/3.3*2 6/3.3 r 5/0.0*2 5/1.1 5/2.2h 4/0.0 5/2.2 5/0.0p 6/3.3 6/0.0*4", 0.25,
             [[4, "m7", "Em7"]], "funk", 4, 55, 95,
             ["Stop the strings dead in the gaps with the side of your picking hand.", "Tap your foot on the beat. Most of the notes fall between the taps."],
           ],
@@ -2389,8 +2703,8 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           ],
           [
             "lk-machine", "Round and round", "Three notes spinning over the beat, then one big bend to get out.",
-            "1/8.4 1/5.1p 2/8.4 1/8.4 1/5.1p 2/8.4 1/8.4 1/5.1p 2/8.4 1/8.4 1/5.1p 2/8.4 1/8.4 1/5.1p 2/8.4 2/5.1*3 3/7.3bv*6", Q3,
-            [[9, "m", "Am"], [0, "", "C"]], "rock", 9, 55, 110,
+            "1/8.4 1/5.1p 2/8.4 1/8.4 1/5.1p 2/8.4 1/8.4 1/5.1p 2/8.4 1/8.4 1/5.1p 2/8.4 1/8.4 1/5.1p 2/8.4 2/5.1*3 3/7.3bv*6 2/8.4 2/5.1p 3/7.3 2/8.4 2/5.1p 3/7.3 2/8.4 2/5.1p 3/7.3 2/8.4 2/5.1p 3/7.3 2/8.4 2/5.1p 3/7.3 3/5.1*3 4/7.3v*6", Q3,
+            [[9, "m", "Am"], [0, "", "C"], [7, "", "G"], [9, "m", "Am"]], "rock", 9, 55, 110,
             ["Lay your index finger flat across both strings and leave it there.", "Repeating yourself is fine. The bend is the punchline."],
           ],
         ],
@@ -2401,21 +2715,21 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         [
           [
             "lk-fall", "Waterfall", "Pull-offs tumble down the shape, then climb straight back up into a bend.",
-            "1/8.4 1/5.1p 2/8.4 2/5.1p 3/7.3 3/5.1p 4/7.3 4/5.1p 4/7.3v*4 r*4 4/5.1 4/7.3h 3/5.1 3/7.3h 2/5.1 2/8.4h 1/5.1*2 3/7.3bv*8", 0.25,
-            [[9, "m", "Am"], [0, "", "C"]], "rock", 9, 45, 85,
+            "1/8.4 1/5.1p 2/8.4 2/5.1p 3/7.3 3/5.1p 4/7.3 4/5.1p 4/7.3v*4 r*4 4/5.1 4/7.3h 3/5.1 3/7.3h 2/5.1 2/8.4h 1/5.1*2 3/7.3bv*8 1/8.4 1/5.1p 2/6.2 1/5.1 1/8.4 1/5.1p 2/6.2 1/5.1 1/8.4*2 1/5.1*2 2/6.2*4 2/8.4 2/5.1p 3/7.3 3/5.1p 3/7.3 2/5.1 2/8.4h 2/5.1p 3/7.3bv*8", 0.25,
+            [[9, "m", "Am"], [0, "", "C"], [5, "", "F"], [7, "", "G"]], "rock", 9, 45, 85,
             ["Half of these notes aren’t picked, so your picking hand gets a rest.", "Learn the way down and the way up separately."],
           ],
           [
             "lk-spice", "Candlelight", "One unusual note turns a minor tune dramatic.",
-            "1/5.1*2 1/8.4 1/7.3 1/5.1*2 2/5.1*2 1/4.1*2 1/7.4 1/5.2 1/4.1 2/6.3 2/5.2v*2", 0.5,
-            [[9, "m", "Am"], [4, "7", "E7"]], "ball", 9, 60, 110,
+            "1/5.1*2 1/8.4 1/7.3 1/5.1*2 2/5.1*2 1/4.1*2 1/7.4 1/5.2 1/4.1 2/6.3 2/5.2v*2 2/6.2*2 1/5.1 2/8.4 2/6.2*2 3/7.3*2 4/5.1 4/7.3h 3/5.1 2/5.1 1/5.1v*4", 0.5,
+            [[9, "m", "Am"], [4, "7", "E7"], [2, "m", "Dm"], [9, "m", "Am"]], "ball", 9, 60, 110,
             ["The spicy note is fret 4 on the thinnest string. It only works over the E7, so enjoy it there.", "Shift your hand down one fret for the second bar."],
           ],
           [
             "lk-last", "The last word", "Wait, reach, hold, then walk home. An ending for any slow blues.",
-            "r*3 3/7.3*2 2/5.1 2/8.3bv*6 1/5.1*2 2/8.4 2/5.1 3/7.3 3/5.1 3/6.2h*2 4/7.3v*4", Q3,
-            [[9, "7", "A7"]], "shuf", 9, 45, 85,
-            ["Don’t rush the first bar. The wait makes the bend bigger.", "The bend should reach the same note as fret 5 on the thinnest string. Check it."],
+            "1/5.1*2 2/8.4 2/7.3*3 r*6 2/8.4*2 2/5.1 3/6.2*3 r*6 r*3 3/7.3*2 2/5.1 2/8.3bv*6 1/5.1*2 2/8.4 2/5.1 3/7.3 3/5.1 3/6.2h*2 4/7.3v*4", Q3,
+            [[2, "7", "D7"], [9, "7", "A7"], [9, "7", "A7"], [9, "7", "A7"]], "shuf", 9, 45, 85,
+            ["Don’t rush the third bar. The wait makes the bend bigger.", "The bend should reach the same note as fret 5 on the thinnest string. Check it."],
           ],
         ],
       ],
@@ -2451,19 +2765,19 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         [
           [
             "lk-b-hook", "Hammered hook", "Open strings and two hammer-ons. Heavy without being hard.",
-            "4/0.0*2 4/0.0 4/3.2 3/0.0 3/2.1h 3/0.0p 4/3.2 4/0.0*2 r*2 2/0.0 2/2.1h*3", 0.5,
+            "4/0.0*2 4/0.0 4/3.2 3/0.0 3/2.1h 3/0.0p 4/3.2 4/0.0*2 r*2 2/0.0 2/2.1h*3 4/3.2*2 4/3.2 4/3.2 3/0.0 3/2.1h 3/0.0p 4/3.2 4/0.0 4/0.0 r 2/2.1 2/0.0 3/2.1 4/3.2 4/0.0", 0.5,
             [[4, "m", "Em"]], "rock", 4, 65, 115,
             ["Mute the open strings with your palm in the gap.", "Dig in on the first note of each bar."],
           ],
           [
             "lk-b-bounce", "Octave bounce", "Low note, high note, and a cheeky answer.",
-            "3/5.1*2 r*2 1/7.4 r 3/5.1*2 r*2 2/5.1 2/7.3 1/5.1*2 2/7.3*2 3/5.1*2 r*2 1/7.4 r 3/5.1*2 r*8", 0.25,
+            "3/5.1*2 r*2 1/7.4 r 3/5.1*2 r*2 2/5.1 2/7.3 1/5.1*2 2/7.3*2 3/5.1*2 r*2 1/7.4 r 3/5.1*2 r*8 3/5.1*2 r*2 1/7.4 r 3/5.1*2 r*2 3/8.4 3/5.1 4/8.4*2 3/5.1*2 3/5.1*2 r*2 1/7.4 1/5.1 2/7.3 2/5.1 3/8.4 3/5.1 4/8.4 3/5.1 r*4", 0.25,
             [[2, "m7", "Dm7"]], "funk", 2, 55, 95,
             ["Keep the high notes short, like a tap on the shoulder.", "Half a bar of nothing is allowed. It’s funk."],
           ],
           [
             "lk-b-fill", "Tumble home", "One bar of groove, one quick run down to the root.",
-            "4/5.1*4 4/5.1*2 r*2 4/5.1*4 3/7.3*2 3/5.1*2 1/7.3 1/5.1p 2/7.3 2/5.1p 3/7.3 3/5.1p 4/8.4 4/5.1p*5 r*4", 0.25,
+            "4/5.1*4 4/5.1*2 r*2 4/5.1*4 3/7.3*2 3/5.1*2 1/7.3 1/5.1p 2/7.3 2/5.1p 3/7.3 3/5.1p 4/8.4 4/5.1p*5 r*4 4/5.1*4 4/5.1*2 r*2 4/5.1*2 4/8.4*2 3/5.1*2 3/7.3*2 1/5.1 1/7.3h 1/5.1p 2/7.3 2/5.1 2/7.3h 2/5.1p 3/7.3 3/5.1 3/7.3h 3/5.1p 4/8.4 4/5.1*4", 0.25,
             [[9, "m", "Am"]], "rock", 9, 50, 90,
             ["Land on the low A exactly on time. If the run makes you late, slow down.", "Pull-offs do half the work."],
           ],
@@ -2500,7 +2814,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   };
   const LC = { guitar: 4, bass: 3 },
     TON = new Set(
-      "chords power pedal pent major thirds fours three sweep broken arpmin arpmaj sevenths sweep5 tremolo b-roots b-oct b-fifth b-pent b-major b-arp b-walkln b-fours".split(
+      "chords power pedal pent major thirds fours three sweep broken arpmin arpmaj sevenths sweep5 tremolo storm b-pocket b-roots b-oct b-fifth b-pent b-major b-arp b-walkln b-fours".split(
         " ",
       ),
     );
@@ -2541,6 +2855,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       tb: "std",
       bk: true,
       bv: 60,
+      loop: false,
       rep: 0,
     },
     cur: "open",
@@ -2566,6 +2881,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     };
   } catch (e) {}
   if (!TUN[S.o.inst]) S.o.inst = "guitar";
+  if (S.o.rep === 1) S.o.rep = 0;
   if (!SC[S.sc.s]) S.sc.s = "minp";
   drills();
   let cloud = null,
@@ -2651,7 +2967,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   const vn = () => (isB() ? "bass" : S.o.voice),
     ready = () =>
       Promise.all([
-        load(vn()),
+        prep(vw.ev),
         ...(cur.prog && S.o.bk ? [load("ep"), load("dist"), ...(isB() ? [] : [load("bass")])] : []),
       ]);
   // recorded guitar notes, every third fret; downloaded the first time a sound is used. If that fails, the built-in string plays
@@ -2665,6 +2981,76 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     bass: [28, 31, 34, 37, 40, 43, 46, 49, 52, 55, 58, 61, 64, 67],
     ep: [50, 54, 58, 62, 66, 70],
   };
+  const dec = async (f) => {
+    const r = await fetch(`${sounds}/${f}.mp3`);
+    if (!r.ok) return null;
+    const b = await ac.decodeAudioData(await r.arrayBuffer()),
+      y = b.getChannelData(0);
+    let mx = 0;
+    for (let i = 0; i < y.length; i++) mx = Math.max(mx, Math.abs(y[i]));
+    let i = 0;
+    while (i < y.length && Math.abs(y[i]) < mx * 0.05) i++;
+    return { b, at: Math.max(0, i / b.sampleRate - 0.002) };
+  };
+  // ---- shapetaker's own recordings (recordings.js): the right string, separate strokes, palm mutes and whole power
+  // chords. Only the notes an exercise needs are downloaded. Anything not recorded falls back to the older sounds
+  const VO = {};
+  const near = (set, s, f) => {
+    const fr = REC[vn()]?.[set]?.[NS - s],
+      ef = OP[s] + f - STD[NS][s];
+    if (!fr) return null;
+    // an open string rings differently, so open notes prefer the open recording and fretted notes a fretted one
+    const far = (x) => Math.abs(x - ef) + (x === 0 && f > 0 ? 0.5 : 0) - (x === 0 && f === 0 ? 3 : 0),
+      c = fr.reduce((a, x) => (far(x) < far(a) ? x : a));
+    return Math.abs(c - ef) > 4 ? null : { key: `${set}-${NS - s}-${c}`, set, k: 2 ** ((ef - c) / 12) };
+  };
+  const wanted = (e, s, f) => {
+    const sets = e.pm
+      ? ["mute", "down"]
+      : e.st === "H" || e.st === "P" || (e.st === "D" && e.b % 0.5 > 0.01)
+        ? ["soft", "down"]
+        : e.st === "U"
+          ? ["up", "down"]
+          : ["down"];
+    for (const x of sets) {
+      const r = near(x, s, f);
+      if (r) return r;
+    }
+    return null;
+  };
+  // root and fifth, with or without the octave, on neighboring strings
+  const wholeChord = (e) => {
+    if (!REC[vn()] || e.n.length < 2 || e.n.length > 3 || e.bs || e.st === "H" || e.st === "P") return null;
+    const n = [...e.n].sort((a, b) => a[0] - b[0]),
+      m = n.map(([s, f]) => OP[s] + f);
+    if (n.some((x, i) => x[0] !== n[0][0] + i) || m[1] - m[0] !== 7 || (m.length > 2 && m[2] - m[0] !== 12)) return null;
+    const r = near(e.pm ? "powermute" : "power", n[0][0], n[0][1]);
+    return r && { ...r, n: n[0] };
+  };
+  const want = (ev) => {
+    const v = vn();
+    if (!REC[v]) return null;
+    const have = (VO[v] ??= {}),
+      keys = new Set();
+    for (const e of ev) {
+      const w = wholeChord(e);
+      if (w) keys.add(w.key);
+      else for (const [s, f] of e.n) keys.add(wanted(e, s, f)?.key);
+    }
+    keys.delete(undefined);
+    return Promise.all(
+      [...keys].map(
+        (k) =>
+          (have[k] ??= { p: dec(`own-${v}/${k}`).then((x) => (x ? Object.assign(have[k], x) : delete have[k]), () => delete have[k]) }).p,
+      ),
+    );
+  };
+  const mine = (w) => {
+    const x = w && VO[vn()]?.[w.key];
+    return x?.b ? { b: x.b, at: x.at, k: w.k, set: w.set } : null;
+  };
+  // everything needed to play these notes right now
+  const prep = (ev) => Promise.all([load(vn()), want(ev)]);
   // returns once the sound is ready to play; a failed download is tried again the next time it's asked for
   const load = (v) => {
     if (VB[v]) return VB[v].p;
@@ -2672,15 +3058,8 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     return (o.p = Promise.all(
       KEYS[v].map(async (m) => {
         try {
-          const r = await fetch(`${sounds}/${v}/${m}.mp3`);
-          if (!r.ok) return;
-          const b = await ac.decodeAudioData(await r.arrayBuffer()),
-            y = b.getChannelData(0);
-          let mx = 0;
-          for (let i = 0; i < y.length; i++) mx = Math.max(mx, Math.abs(y[i]));
-          let i = 0;
-          while (i < y.length && Math.abs(y[i]) < mx * 0.05) i++;
-          o.n[m] = { b, at: Math.max(0, i / b.sampleRate - 0.002) };
+const x = await dec(`${v}/${m}`);
+          if (x) o.n[m] = x;
         } catch {}
       }),
     ).then(() => {
@@ -2740,8 +3119,11 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     };
   };
   const note = (e, t, sec) => {
-    const N = e.st === "U" ? [...e.n].reverse() : e.n,
-      sl = e.st === "H" || e.st === "P",
+    const whole = wholeChord(e),
+      chord = mine(whole),
+      N = chord ? [whole.n] : e.st === "U" ? [...e.n].reverse() : e.n,
+      // hammered, pulled, or slid into: no new pick stroke
+      sl = e.st === "H" || e.st === "P" || (!!e.from && e.n.length === 1 && !e.scoop),
       hum = (e.st === "U" ? 0.86 : e.b % 1 < 0.01 ? 1.05 : 0.97) * (0.95 + Math.random() * 0.1),
       // softer touches are also darker, as on a real string
       dark = sl ? 4200 : e.st === "U" ? 6500 : 0;
@@ -2749,10 +3131,16 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       const q = ac.createBufferSource(),
         g = ac.createGain(),
         at = t + i * (N.length > 3 ? 0.011 : N.length > 2 ? 0.007 : 0),
-        end = at + Math.min(2.2, e.ring ? sec * 2.5 : sec),
-        rec = voice(OP[s] + f);
+        own = chord || mine(wanted(e, s, f)),
+        // without a palm mute recording, choke the note and take the shine off
+        damp = e.pm && !/mute/.test(own?.set || ""),
+        end = at + (damp ? Math.min(0.26, sec) : Math.min(2.2, e.ring ? sec * 2.5 : sec)),
+        rec = own || voice(OP[s] + f),
+        // recorded up strokes and soft strokes already sound that way
+        real = own?.set === "up" || own?.set === "soft",
+        lpf = damp ? (S.o.voice === "dist" ? 1700 : 1100) : real ? 0 : dark;
       let v =
-        ((sl ? 0.62 : 1) * hum * (rec ? (S.o.voice === "dist" ? 0.42 : 0.6) : 0.5)) / Math.sqrt(N.length);
+        ((sl ? (own?.set === "soft" ? 0.9 : 0.62) : 1) * (real ? 0.95 + Math.random() * 0.1 : hum) * (rec ? (S.o.voice === "dist" ? 0.42 : 0.6) : 0.5)) / Math.sqrt(N.length);
       // hammer-ons and pull-offs start just after the pick attack, so they sound fretted, not picked
       if (isB()) v *= 1.25;
       if (rec) {
@@ -2769,15 +3157,17 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         g.gain.setValueAtTime(v, at);
       }
       // a slide starts at the fret it came from, a bend climbs after the pick, vibrato sets in once the note has settled
-      if (e.bd || e.vb || e.from) {
+      const bd = e.bd && (!e.bs || e.bs.includes(s)) ? e.bd : 0;
+      if (bd || e.vb || e.from) {
+        const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, x)));
         const r0 = q.playbackRate.value,
           up = Math.min(0.2, sec * 0.4),
           sd = Math.min(0.09, sec * 0.35),
-          v0 = at + Math.max(0.22, e.bd ? up + 0.12 : 0),
+          v0 = at + Math.max(0.22, bd ? up + 0.12 : 0),
           pitch = (x) => {
             let y = 0;
             if (e.from) y += e.from * Math.max(0, 1 - (x - at) / sd);
-            if (e.bd) y += e.bd * (0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, (x - at - 0.03) / up))));
+            if (bd) y += bd * (ease((x - at - 0.03) / up) - (e.rl ? ease((x - at - sec * 0.55) / up) : 0));
             if (e.vb && x > v0) y += 0.22 * Math.min(1, (x - v0) / 0.25) * Math.sin(2 * Math.PI * 5.2 * (x - v0));
             return y;
           };
@@ -2785,12 +3175,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         for (let x = at + 0.012; x < end + 0.03; x += 0.012) q.playbackRate.linearRampToValueAtTime(r0 * 2 ** (pitch(x) / 12), x);
       }
       const cut = Math.min(0.05, sec * 0.25);
-      g.gain.setValueAtTime(v, Math.max(at + 0.008, end - cut));
+      if (damp) g.gain.exponentialRampToValueAtTime(Math.max(0.0001, v * 0.05), end);
+      else g.gain.setValueAtTime(v, Math.max(at + 0.008, end - cut));
       g.gain.linearRampToValueAtTime(0, end + 0.02);
-      if (dark) {
+      if (lpf) {
         const lp = ac.createBiquadFilter();
         lp.type = "lowpass";
-        lp.frequency.value = dark;
+        lp.frequency.value = lpf;
         lp.Q.value = 0.4;
         q.connect(lp).connect(g).connect(gbus);
       } else q.connect(g).connect(gbus);
@@ -3184,7 +3575,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       td = S.y[day()] || 0;
     $("stat").textContent =
       `${k ? k + "-day streak, " : ""}${td < 60 && td > 0 ? "under 1" : Math.floor(td / 60)} min today`;
-    A(".tg").forEach((b) => b.setAttribute("aria-pressed", !!S.o[b.dataset.o]));
+    tgs();
     A(".vc").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === S.o.voice));
     $("prog").innerHTML = L.map(
       ([n, t], l) =>
@@ -3369,9 +3760,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       const m = ((b % vw.len) + vw.len) % vw.len;
       if (
         b < 0 ||
-        (on &&
-          RP() &&
-          !wk &&
+        (RP() &&
           (p.i || 0) + Math.floor(b / vw.len) >= RP() &&
           !(m === 0 && (p.i || 0) + b / vw.len === RP()))
       )
@@ -3381,7 +3770,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         cb &&
         (backing() || cur.chords) &&
         m % Math.min(4, cb) === 0 &&
-        !(on && RP() && (p.i || 0) + Math.floor(b / vw.len) >= RP())
+        !(RP() && (p.i || 0) + Math.floor(b / vw.len) >= RP())
       ) {
         const pp = cur.prog.c,
           gb = cur.sync ? (sec[0] - 1) * 4 + m : (p.o || 0) + b;
@@ -3405,7 +3794,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       l++
     )
       for (const e of vw.ev) {
-        if (on && RP() && !wk && (p.i || 0) + l >= RP()) break;
+        if (RP() && (p.i || 0) + l >= RP()) break;
         const b = e.b + l * vw.len,
           x = Xx(b);
         if (x < -90 || x > Wd + 20) continue;
@@ -3435,7 +3824,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           cx.globalAlpha = 1;
         }
         // hammer-ons and pull-offs: a curve from the note before, as printed tab does it. Slides: a slanted line
-        if ((e.st === "H" || e.st === "P" || e.sl) && b > 0) {
+        if ((e.st === "H" || e.st === "P" || e.sl) && (b > 0 || e.scoop)) {
           const k = vw.ev.indexOf(e),
             q = k ? vw.ev[k - 1] : vw.ev[vw.ev.length - 1],
             xq = Xx(q.b + (k ? l : l - 1) * vw.len);
@@ -3445,12 +3834,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           for (const [s, f] of e.n) {
             const w = q.n.find((z) => z[0] === s),
               yy = y(s);
-            if (!w || (!f && e.sl)) continue;
+            if ((!w && !e.scoop) || (!f && e.sl)) continue;
             cx.beginPath();
             if (e.sl && e.st !== "H" && e.st !== "P") {
-              if (w[1] === f || !w[1]) continue;
-              const up = f > w[1] ? 1 : -1,
-                a0 = Math.max(xq + 15, x - 46);
+              const f0 = e.scoop ? f + e.from : w[1];
+              if (f0 === f || (!f0 && !e.scoop)) continue;
+              const up = f > f0 ? 1 : -1,
+                a0 = e.scoop ? x - 30 : Math.max(xq + 15, x - 46);
               cx.moveTo(a0, yy + 6 * up);
               cx.lineTo(x - 15, yy - 6 * up);
               cx.stroke();
@@ -3466,7 +3856,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           cx.globalAlpha = 1;
         }
         if (e.bd || e.vb) {
-          const [s] = e.n[0],
+          const s = e.bs ? e.bs[0] : e.n[0][0],
             y0 = y(s),
             w = Math.max(16, Math.min(e.d * px - 20, 90));
           cx.globalAlpha = p.x > b + e.d ? 0.35 : 1;
@@ -3483,15 +3873,27 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
             cx.lineTo(x + 27, y0 - 24);
             cx.fill();
             cx.font = `700 12px ${FONT}`;
-            cx.fillText(e.bd === 2 ? "full" : "curl", x + 27, y0 - 31);
+            cx.fillText({ 1: "half", 2: "full", 3: "1½", 4: "2" }[e.bd] || "curl", x + 27, y0 - 31);
+            if (e.rl) {
+              cx.beginPath();
+              cx.moveTo(x + 32, y0 - 16);
+              cx.quadraticCurveTo(x + 44, y0 - 14, x + 44, y0);
+              cx.stroke();
+            }
           }
           if (e.vb) {
-            const a0 = x + (e.bd ? 38 : 16);
+            const a0 = x + (e.rl ? 52 : e.bd ? 38 : 16);
             cx.beginPath();
             for (let i = 0; i <= w; i += 2) cx[i ? "lineTo" : "moveTo"](a0 + i, y0 - 13 + 3 * Math.sin(i * 0.75));
             cx.stroke();
           }
           cx.globalAlpha = 1;
+        }
+        if (e.pm) {
+          const run = vw.ev[vw.ev.indexOf(e) - 1]?.pm;
+          cx.fillStyle = "#a39d90";
+          cx.font = `700 12px ${FONT}`;
+          cx.fillText(run ? "–" : "PM", x, 201);
         }
         const yy = 217;
         cx.strokeStyle = "#fff";
@@ -3514,6 +3916,24 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           cx.stroke();
         }
       }
+    // the name of each part. The current one stays in sight until the next one pushes it out
+    if (vw.lab?.length) {
+      const top = cur.chords || backing(),
+        l0 = Math.max(0, Math.floor(p.x / vw.len)),
+        L_ = [l0 - 1, l0, l0 + 1]
+          .filter((l) => l >= 0 && !(RP() && (p.i || 0) + l >= RP()))
+          .flatMap((l) => vw.lab.map(([b, t]) => [Xx(b + l * vw.len), t]));
+      cx.textAlign = "left";
+      cx.font = `700 15px ${FONT}`;
+      L_.forEach(([x, t], i) => {
+        const nx = L_[i + 1]?.[0] ?? 1e9,
+          tx = Math.min(Math.max(x + 5, 10), nx - cx.measureText(t).width - 16);
+        if (!t || tx > Wd || nx < 0 || (top && S.o.turn && tx < 90)) return;
+        cx.fillStyle = x <= x0 + 1 ? "#f4efe2" : "#d7b56d";
+        cx.fillText(t, tx, top ? 14 : 236);
+      });
+      cx.textAlign = "center";
+    }
     cx.fillStyle = "#fff";
     cx.fillRect(x0 - 1, 22, 2, 178);
     // taking turns: say whose pass this is
@@ -3608,13 +4028,21 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       }
     };
   }
+  function tgs() {
+    A(".tg").forEach((b) => b.setAttribute("aria-pressed", !!S.o[b.dataset.o]));
+    $("loop").textContent = S.o.loop ? "Loop on" : "Loop off";
+    $("loop").hidden = !!(cur.jam || wk);
+  }
   A(".tg").forEach(
     (b) =>
       (b.onclick = () => {
         const o = b.dataset.o;
         S.o[o] = !S.o[o];
+        // speeding up as you go only means something while it loops
+        if (o === "climb" && S.o.climb) S.o.loop = true;
+        if (o === "loop" && !S.o.loop) S.o.climb = false;
         local();
-        b.setAttribute("aria-pressed", S.o[o]);
+        tgs();
         if (o === "left" || o === "names") {
           neck();
           edNeck();
@@ -3637,7 +4065,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         A(".vc").forEach((q) => q.setAttribute("aria-pressed", q === b));
         audio();
         ac.resume();
-        load(vn()).then(() => {
+        prep([{ n: [[2, 2, 1]], st: "D" }]).then(() => {
           if (!on) note({ n: [[2, 2, 1]], st: "D" }, ac.currentTime + 0.03, 1.4);
         });
       }),
@@ -3666,9 +4094,10 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     "keydown",
     (e) => {
       if (outside(e)) return;
-      if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;
       if (e.code === "Space") {
         e.preventDefault();
+        if (e.target === $("bpm")) e.target.blur();
         if (!e.repeat) $("go").click();
       } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
         if (e.target === document.body) {
@@ -3679,11 +4108,22 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     },
     { signal },
   );
+  // a menu opened with the mouse lets go of the keyboard afterwards, so the space bar goes back to Start and Stop
+  let tapped = null;
+  root.addEventListener("pointerdown", (e) => (tapped = e.target.closest("select")), { signal });
+  root.addEventListener(
+    "change",
+    (e) => {
+      if (e.target === tapped) e.target.blur();
+      tapped = null;
+    },
+    { signal },
+  );
   addEventListener(
     "keyup",
     (e) => {
       if (outside(e)) return;
-      if (e.code === "Space" && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) e.preventDefault();
+      if (e.code === "Space" && !typing(e)) e.preventDefault();
     },
     { signal },
   );
@@ -3696,6 +4136,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       ev: cur.ev
         .filter((e) => e.b >= a - 1e-6 && e.b < z - 1e-6)
         .map((e) => ({ ...e, b: e.b - a, d: Math.min(e.d, z - e.b) })),
+      lab: (cur.lab || []).filter(([b], i, L) => b < z && (L[i + 1]?.[0] ?? 1e9) > a).map(([b, t]) => [Math.max(0, b - a), t]),
     };
     const n = Math.max(1, Math.ceil(cur.len / 4)),
       op = (lo, v) =>
@@ -3988,7 +4429,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         [
           "open",
           "Pick the open strings",
-          "Hold the pick between your thumb and the side of your index finger, with only the tip showing. Pick each string four times.",
+          "Hold the pick between your thumb and the side of your index finger, with only the tip showing. Pick each string four times, then watch for the changes.",
           { d: "open", g: 60 },
           [
             "Play each note as it crosses the white line.",
@@ -3999,7 +4440,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         [
           "fret",
           "Press your first notes",
-          "One finger for each fret, on one string. This is how your left hand learns where it lives.",
+          "One finger for each fret, on one string. The order changes as you go. This is how your left hand learns where it lives.",
           { d: "walk1", g: 60 },
           [
             "Press just behind the metal fret, not on top of it.",
@@ -4023,7 +4464,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           "em",
           "One chord: Em",
           "A chord is a few notes played together. Em takes two fingers and uses all six strings, so it’s the friendliest one there is.",
-          { c: { sl: [[4, "m"]], pat: "one", cb: 4 }, g: 60 },
+          { c: { sl: [[4, "m"]], pat: "one", pat2: "four", cb: 4 }, g: 60 },
           [
             "Copy the diagram: each dot is a finger, a circle means play the string open, and × means don’t play it.",
             "Curl your fingers so they don’t touch the strings next door.",
@@ -4060,7 +4501,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
                 [4, "m"],
                 [9, "m"],
               ],
-              pat: "four",
+              pat: "four", pat2: "push",
               cb: 4,
             },
             g: 70,
@@ -4081,7 +4522,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
                 [9, ""],
                 [4, "m"],
               ],
-              pat: "four",
+              pat: "four", pat2: "push",
               cb: 4,
             },
             g: 60,
@@ -4103,7 +4544,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
                 [4, "m"],
                 [9, ""],
               ],
-              pat: "four",
+              pat: "four", pat2: "push",
               cb: 4,
               sty: "rock",
             },
@@ -4177,7 +4618,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
                 [4, "m"],
                 [9, "m"],
               ],
-              pat: "eight",
+              pat: "eight", pat2: "gap",
               cb: 4,
             },
             g: 70,
@@ -4188,7 +4629,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           "pattern",
           "The strum everyone uses",
           "Down, down-up, up-down-up. Learn it on one chord first.",
-          { c: { sl: [[4, "m"]], pat: "folk", cb: 4 }, g: 70 },
+          { c: { sl: [[4, "m"]], pat: "folk", pat2: "gap", cb: 4 }, g: 70 },
           [
             "Your arm keeps swinging the whole time. On the gaps, it just misses the strings.",
             "Say it out loud: down, down-up, up-down-up.",
@@ -4226,7 +4667,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
                 [4, "m"],
                 [0, ""],
               ],
-              pat: "four",
+              pat: "four", pat2: "push",
               cb: 4,
             },
             g: 80,
@@ -4273,7 +4714,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           "pent2",
           "Twice as many notes",
           "Same shape, two notes a beat, down-up picking.",
-          { s: { s: "minp", k: 9, p: 0, pat: "ud", n: 2 }, g: 75 },
+          { s: { s: "minp", k: 9, p: 0, pat: "mix", n: 2 }, g: 75 },
           ["Try it with your eyes closed once you know it."],
         ],
         [
@@ -4297,7 +4738,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           "blues",
           "Add the blues note",
           "One extra note turns the shape bluesy. Pass through it, don’t stop on it.",
-          { s: { s: "blues", k: 9, p: 0, pat: "ud", n: 2 }, g: 75 },
+          { s: { s: "blues", k: 9, p: 0, pat: "mix", n: 2 }, g: 75 },
           ["The new note is on fret 6 of the A string, and on fret 8 of the G string."],
         ],
         [
@@ -4333,7 +4774,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
                 [9, "5"],
                 [2, "5", 0],
               ],
-              pat: "four",
+              pat: "four", pat2: "eight",
               cb: 4,
             },
             g: 80,
@@ -4363,7 +4804,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
                 [7, "5"],
                 [2, "5"],
               ],
-              pat: "eight",
+              pat: "eight", pat2: "stab",
               cb: 4,
               sty: "rock",
             },
@@ -4405,7 +4846,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           "f",
           "The wall: F",
           "One finger holds down every string. Everyone finds this hard. It isn’t you.",
-          { c: { sl: [[5, "", 0]], pat: "one", cb: 4 }, g: 60 },
+          { c: { sl: [[5, "", 0]], pat: "one", pat2: "two", cb: 4 }, g: 60 },
           [
             "Roll your index finger slightly onto its side, where it’s bonier.",
             "Pull back with your arm instead of squeezing with your thumb.",
@@ -4443,7 +4884,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
                 [9, "m"],
                 [5, ""],
               ],
-              pat: "four",
+              pat: "four", pat2: "gap",
               cb: 4,
             },
             g: 75,
@@ -4483,7 +4924,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
                 [9, "7"],
                 [4, "7"],
               ],
-              pat: "four",
+              pat: "four", pat2: "gap",
               cb: 4,
               sty: "shuf",
             },
@@ -4501,21 +4942,21 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           "box2",
           "The shape next door",
           "The same five notes, one position higher. Now your solos have somewhere to go.",
-          { s: { s: "minp", k: 9, p: 3, pat: "ud", n: 2 }, g: 80 },
+          { s: { s: "minp", k: 9, p: 3, pat: "mix", n: 2 }, g: 80 },
           ["The top half of the old shape is the bottom half of this one."],
         ],
         [
           "box5",
           "The shape below",
           "And the neighbour on the other side.",
-          { s: { s: "minp", k: 9, p: 10, pat: "ud", n: 2 }, g: 80 },
+          { s: { s: "minp", k: 9, p: 10, pat: "mix", n: 2 }, g: 80 },
           ["Play the home shape, then this one, then home again."],
         ],
         [
           "major",
           "The major scale",
           "Bright and tuneful. Most melodies you can hum come from this one.",
-          { s: { s: "major", k: 9, p: 0, pat: "ud", n: 2 }, g: 80 },
+          { s: { s: "major", k: 9, p: 0, pat: "mix", n: 2 }, g: 80 },
           ["All four fingers get a job here. Your index finger stays on fret 4."],
         ],
         [
@@ -4529,7 +4970,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           "newkey",
           "Same shape, new key",
           "Everything you know, moved to C, up at fret 8.",
-          { s: { s: "minp", k: 0, p: 0, pat: "ud", n: 2 }, g: 80 },
+          { s: { s: "minp", k: 0, p: 0, pat: "mix", n: 2 }, g: 80 },
           [
             "Nothing changes except where your hand starts.",
             "When this is easy, open Scales and press Random key.",
@@ -4590,7 +5031,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
                 [4, "m"],
                 [0, ""],
               ],
-              pat: "folk",
+              pat: "folk", pat2: "gap",
               cb: 2,
             },
             g: 75,
@@ -4816,7 +5257,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       if (on) stop();
       audio();
       ac.resume();
-      load(vn()).then(() => {
+      prep([a, b].flatMap((n) => [{ n, st: "D" }, ...(isB() ? n.map((x) => ({ n: [x], st: "D" })) : [])])).then(() => {
         for (const x of live) {
           try {
             x.stop();
@@ -4960,13 +5401,48 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   };
   ["mt", "mn"].forEach((i) => ($(i).oninput = eread));
   ["mb", "ms"].forEach((i) => ($(i).onchange = eread));
+  // what joins the next tapped note to the last one: nothing, a slide, or a hammer-on (a pull-off when it goes down)
+  let tie = "";
+  const tied = (v) => {
+    tie = v;
+    $("tslide").setAttribute("aria-pressed", v === "/");
+    $("thammer").setAttribute("aria-pressed", v === "h");
+  };
+  $("tslide").onclick = () => tied(tie === "/" ? "" : "/");
+  $("thammer").onclick = () => tied(tie === "h" ? "" : "h");
+  // bend or shake the last note; again takes it off
+  const mark = (c) => {
+    const l = $("mt").value.split("\n");
+    while (l.length && !l[l.length - 1].trim()) l.pop();
+    const b = l.length - NS;
+    if (b < 0) return;
+    const h = l.slice(b),
+      E_ = Math.max(...h.map((x) => (/.*\d/.exec(x.slice(0, x.search(/(?:[b~]*[-|]*)$/))) || [""])[0].length));
+    if (!E_) return;
+    const old = h.reduce((m, x) => (/\d/.test(x[E_ - 1] || "") ? /^[b~]*/.exec(x.slice(E_))[0] : m), ""),
+      now = ["b", "~"].filter((k) => (k === c) !== old.includes(k)).join("");
+    h.forEach(
+      (x, k) =>
+        (l[b + k] =
+          x.slice(0, E_) + (/\d/.test(x[E_ - 1] || "") ? now : "-".repeat(now.length)) + x.slice(E_ + old.length)),
+    );
+    $("mt").value = l.join("\n");
+    eread();
+  };
+  $("tbend").onclick = () => mark("b");
+  $("tshake").onclick = () => mark("~");
   const col = (f) => {
     const l = $("mt").value.split("\n");
     while (l.length && !l[l.length - 1].trim()) l.pop();
     if (l.length < NS) l.splice(0, l.length, ...blank().split("\n"));
     const b = l.length - NS,
       w = Math.max(...l.slice(b).map((x) => x.length)),
-      t = l.slice(b).map((x, k) => x.padEnd(w, "-") + "-" + f(k));
+      t = l.slice(b).map((x, k) => {
+        const p = tie && /(\d+)[b~]*$/.exec(x.padEnd(w, "-")),
+          v = f(k);
+        return x.padEnd(w, "-") + (p && /\d/.test(v) ? (tie === "h" && +v < +p[1] ? "p" : tie) : "-") + v;
+      });
+    tied("");
     const m = Math.max(...t.map((x) => x.length));
     t.forEach((x, k) => (l[b + k] = x.padEnd(m, "-")));
     $("mt").value = l.join("\n");
@@ -4985,7 +5461,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     if (b < 0) return;
     const h = l.slice(b);
     let w = Math.max(...h.map((x) => x.length));
-    const at = (c) => h.some((x) => /[\dr]/.test(x[c] || ""));
+    const at = (c) => h.some((x) => /[\drb~]/.test(x[c] || ""));
     let c = w - 1;
     while (c > 0 && !at(c)) c--;
     while (c > 0 && at(c)) c--;
@@ -5022,7 +5498,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     col((k) => (k === NS - 1 - s ? f : "-"));
     audio();
     ac.resume();
-    load(vn()).then(() => {
+    prep([{ n: [[s, +f, 1]], st: "D" }]).then(() => {
       if (!on) note({ n: [[s, +f, 1]], st: "D" }, ac.currentTime + 0.02, 0.8);
     });
   };
@@ -5204,7 +5680,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     const s0 = +b.dataset.s;
     audio();
     ac.resume();
-    load(vn()).then(() => {
+    prep([{ n: [[s0, 0, 0]], st: "D" }]).then(() => {
       for (const x of live) {
         try {
           x.stop();
@@ -5216,42 +5692,123 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   };
   fit();
   raf = requestAnimationFrame(draw);
+  // ---- merge saved records with what is in this browser: the best speed, the longest time and the newest tab win
+  const merge = (docs) => {
+    const seen = {};
+    docs.forEach(({ id: k, data: v }) => {
+      seen[k] = 1;
+      if (k.startsWith("d-")) {
+        const n = k.slice(2),
+          a = S.d[n];
+        const h = [...new Map([...(v.h || []), ...(a?.h || [])].map((x) => [x[0], x])).values()]
+          .sort((x, y) => x[0] - y[0])
+          .slice(-40);
+        const lastA = a?.h?.at(-1)?.[0] || 0,
+          lastV = v.h?.at(-1)?.[0] || 0;
+        S.d[n] = { b: Math.max(v.b || 0, a?.b || 0), t: (lastA > lastV ? a.t : v.t) || v.t || null, h };
+      } else if (k.startsWith("p-")) {
+        const n = k.slice(2),
+          a = S.p[n] || {};
+        S.p[n] = { ...a, ...v, s: Math.max(+v.s || 0, a.s || 0) };
+      } else if (k.startsWith("m-")) {
+        const n = k.slice(2);
+        if (!S.m[n] || (v.at || 0) > (S.m[n].at || 0)) S.m[n] = { ...v };
+        else if ((S.m[n].at || 0) > (v.at || 0)) seen[k] = 0;
+      } else if (k.startsWith("y-")) {
+        const n = k.slice(2);
+        S.y[n] = Math.max(+v.s || 0, S.y[n] || 0);
+      }
+    });
+    return seen;
+  };
+  const sync = (seen) => {
+    for (const n in S.d) if (!seen["d-" + n] && S.d[n].h?.length) push("d-" + n, S.d[n]);
+    for (const n in S.p) if (!seen["p-" + n]) push("p-" + n, S.p[n]);
+    for (const n in S.m) if (!seen["m-" + n]) push("m-" + n, S.m[n]);
+    for (const n in S.y) if (!seen["y-" + n]) push("y-" + n, { s: S.y[n] });
+  };
+  // ---- progress as a file, to keep safe or to carry to another device
+  $("sx").onclick = () => {
+    const all = (k, o, f = (v) => v) => Object.entries(o).map(([n, v]) => ({ id: `${k}-${n}`, data: f(v) })),
+      docs = [...all("d", S.d), ...all("p", S.p), ...all("m", S.m), ...all("y", S.y, (s) => ({ s }))],
+      a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob([JSON.stringify({ app: "riff-gym", version: 1, docs })], { type: "application/json" }),
+    );
+    a.download = `riff-gym-progress-${day()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    $("sv").textContent = "Saved to a file. Keep it somewhere safe, or open it here on another device.";
+  };
+  // a file can come from anywhere, so only take what looks like progress
+  const sane = ({ id, data: v } = {}) => {
+    if (typeof id !== "string" || id.length > 200 || !v || typeof v !== "object") return null;
+    const k = id[0],
+      n = id.slice(2),
+      num = (x, hi) => (Number.isFinite(x) && x >= 0 && x <= hi ? x : 0);
+    if (id[1] !== "-" || !n || n in {}) return null;
+    if (k === "d")
+      return {
+        id,
+        data: {
+          b: num(v.b, 400),
+          t: num(v.t, 400) || null,
+          h: (Array.isArray(v.h) ? v.h : [])
+            .filter((x) => Array.isArray(x) && x.length === 3 && x.every(Number.isFinite))
+            .slice(-40),
+        },
+      };
+    if (k === "p") return { id, data: { ...(v.v ? { v: 1 } : {}), ...(v.k ? { k: 1 } : {}), s: num(v.s, 1e7) } };
+    if (k === "y") return /^\d{4}-\d\d-\d\d$/.test(n) ? { id, data: { s: num(v.s, 86400) } } : null;
+    if (k !== "m") return null;
+    if (v.x) return { id, data: { x: 1, at: num(v.at, 1e14) } };
+    if (typeof v.tab !== "string" || !TUN[v.i] || !Object.hasOwn(TUN, v.i)) return null;
+    return {
+      id,
+      data: {
+        name: String(v.name || "Untitled").slice(0, 60),
+        tab: v.tab.slice(0, 30000),
+        b: [1, 2, 3, 4].includes(v.b) ? v.b : 2,
+        sp: v.sp ? 1 : 0,
+        i: v.i,
+        ns: [4, 5, 6].includes(v.ns) ? v.ns : 6,
+        at: num(v.at, 1e14),
+      },
+    };
+  };
+  $("si").onclick = () => $("sf").click();
+  $("sf").onchange = async () => {
+    const f = $("sf").files[0];
+    $("sf").value = "";
+    if (!f) return;
+    let docs = null;
+    try {
+      const q = f.size < 2e7 && JSON.parse(await f.text());
+      if (q?.app === "riff-gym" && Array.isArray(q.docs)) docs = q.docs.map((x) => sane(x || {})).filter(Boolean);
+    } catch {}
+    if (dead) return;
+    if (!docs) {
+      $("sv").textContent = "That doesn’t look like a Riff Gym progress file. Nothing was changed.";
+      return;
+    }
+    merge(docs);
+    if (cloud) sync({});
+    if (on) stop();
+    $("rate").hidden = true;
+    mode(S.mode);
+    const st = LS.filter(pdone).length,
+      tb = Object.values(S.m).filter((v) => !v.x).length;
+    $("sv").textContent = `Loaded and added to what was here: ${st} step${st === 1 ? "" : "s"} done, ${tb} tab${tb === 1 ? "" : "s"}.`;
+  };
   // ---- account storage, when the page passes a store. Merges what is saved there with what is in this browser
   (async () => {
     if (!store) return;
     try {
       const docs = await store.load();
       if (dead) return;
-      const seen = {};
-      docs.forEach(({ id: k, data: v }) => {
-        seen[k] = 1;
-        if (k.startsWith("d-")) {
-          const n = k.slice(2),
-            a = S.d[n];
-          const h = [...new Map([...(v.h || []), ...(a?.h || [])].map((x) => [x[0], x])).values()]
-            .sort((x, y) => x[0] - y[0])
-            .slice(-40);
-          const lastA = a?.h?.at(-1)?.[0] || 0,
-            lastV = v.h?.at(-1)?.[0] || 0;
-          S.d[n] = { b: Math.max(v.b || 0, a?.b || 0), t: (lastA > lastV ? a.t : v.t) || v.t || null, h };
-        } else if (k.startsWith("p-")) {
-          const n = k.slice(2),
-            a = S.p[n] || {};
-          S.p[n] = { ...a, ...v, s: Math.max(+v.s || 0, a.s || 0) };
-        } else if (k.startsWith("m-")) {
-          const n = k.slice(2);
-          if (!S.m[n] || (v.at || 0) > (S.m[n].at || 0)) S.m[n] = { ...v };
-          else if ((S.m[n].at || 0) > (v.at || 0)) seen[k] = 0;
-        } else if (k.startsWith("y-")) {
-          const n = k.slice(2);
-          S.y[n] = Math.max(+v.s || 0, S.y[n] || 0);
-        }
-      });
+      const seen = merge(docs);
       cloud = { doc: (k) => ({ set: (v) => store.save(k, v) }) };
-      for (const n in S.d) if (!seen["d-" + n] && S.d[n].h?.length) push("d-" + n, S.d[n]);
-      for (const n in S.p) if (!seen["p-" + n]) push("p-" + n, S.p[n]);
-      for (const n in S.m) if (!seen["m-" + n]) push("m-" + n, S.m[n]);
-      for (const n in S.y) if (!seen["y-" + n]) push("y-" + n, { s: S.y[n] });
+      sync(seen);
       local();
       $("sv").textContent = "Progress is saved to your account.";
       if (!on && !wk) {
@@ -5329,6 +5886,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       S,
       audio,
       pluck,
+      REC,
+      near,
+      wanted,
+      wholeChord,
+      prep,
+      mk,
       get cur() {
         return cur;
       },

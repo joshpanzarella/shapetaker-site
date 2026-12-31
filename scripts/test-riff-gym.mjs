@@ -2,6 +2,7 @@
 // Another address: node scripts/test-riff-gym.mjs http://localhost:3001
 // Needs the dev server: the music checks use window.__riffGym, which production builds leave out.
 // In Safari's engine: BROWSER=webkit node scripts/test-riff-gym.mjs
+import { readFileSync } from "node:fs";
 import { chromium, webkit } from "playwright";
 
 const base = process.argv[2] ?? "http://localhost:3000";
@@ -155,6 +156,81 @@ const licks = await page.evaluate(() => {
   return { n, bad };
 });
 check("licks fit the hand and the chords", licks.n === 24 && !licks.bad.length, `${licks.n} licks ${JSON.stringify(licks.bad)}`);
+// exercises: whole bars, parts that start on a bar and change every few bars, slurs that go the right way
+const parts = await page.evaluate(() => {
+  const g = window.__riffGym;
+  const bad = [];
+  let n = 0;
+  const was = g.S.o.inst;
+  for (const inst of ["guitar", "bass"]) {
+    g.S.o.inst = inst;
+    g.drills();
+    for (const d of g.D) {
+      n++;
+      const last = d.ev.at(-1);
+      if (d.len % 4 || Math.abs(last.b + last.d - d.len) > 1e-6) bad.push([d.id, "bars", d.len, last.b + last.d]);
+      if (d.len < 16 || !d.lab || d.lab.length < 2) bad.push([d.id, "never changes"]);
+      d.lab.forEach(([b], i) => {
+        const to = d.lab[i + 1]?.[0] ?? d.len;
+        if (b % 4 || to - b < 4 || to - b > 24) bad.push([d.id, "part", b, to]);
+        if (!d.ev.some((e) => Math.abs(e.b - b) < 1e-6)) bad.push([d.id, "part starts on nothing", b]);
+      });
+      d.ev.forEach((e, i) => {
+        const p = d.ev[i - 1];
+        if (i && Math.abs(p.b + p.d - e.b) > 1e-6) bad.push([d.id, "gap", e.b]);
+        for (const [x, f, k] of e.n) if (!(x >= 0 && x < (inst === "bass" ? 4 : 6) && f >= 0 && f <= 22 && (f === 0) === (k === 0))) bad.push([d.id, "note", `${x},${f},${k}`]);
+        if ((e.st === "H" || e.st === "P") && (!p || p.n[0][0] !== e.n[0][0] || (e.st === "H") !== e.n[0][1] > p.n[0][1])) bad.push([d.id, "slur", e.b]);
+        const hand = ([, f, k]) => f - k;
+        if (p && d.min < 0.5 && e.n[0][1] && p.n[0][1] && p.d < 0.4 && Math.abs(hand(e.n[0]) - hand(p.n[0])) > 5 && !d.lab.some(([b]) => b === e.b)) bad.push([d.id, "jump", e.b]);
+      });
+    }
+  }
+  g.S.o.inst = was;
+  g.drills();
+  return { n, bad: bad.slice(0, 12) };
+});
+check("exercises change as they go", parts.n === 49 && !parts.bad.length, `${parts.n} exercises ${JSON.stringify(parts.bad)}`);
+// tab reading: bends, releases, vibrato, slides, palm mutes
+const tab = await page.evaluate(() => {
+  const g = window.__riffGym;
+  g.drills();
+  const read = (a, b = "", pm = "") => {
+    const L = ["e", "B", "G", "D", "A", "E"].map((n) => `${n}|${"-".repeat(40)}|`);
+    const put = (i, t) => (L[i] = `${L[i].slice(0, 2)}${t.padEnd(40, "-")}|`);
+    put(2, a);
+    if (b) put(5, b);
+    const q = g.readTab((pm ? pm + "\n" : "") + L.join("\n"), 2, 0);
+    return q.err || q.ev.map((e) => [e.n.map((x) => x[1]).join("+"), e.bd ? `b${e.bd}` : "", e.rl ? "r" : "", e.vb ? "~" : "", e.from ? `s${e.from}` : "", e.pm ? "pm" : "", /[HP]/.test(e.st) ? e.st : ""].join("")).join(" ");
+  };
+  return [
+    read("-7b9--5-"), read("-7b9r7p5--5-"), read("-7b--7b(8)--7bfull-"), read("-12b14~~--7~--5v-"), read("-5/7--9\\7--"),
+    read("-r-5h7--"), read("-/7-"), read("-7b9r7-", "----0--0-3--", "  PM-----|"),
+  ];
+});
+const tabWant = ["7b2 5", "7b2r 5P 5", "7b2 7b1 7b2", "12b2~ 7~ 5~", "5 7s-2 9 7s2", "5 7H", "7s-2", "7b2rpm 0pm 0pm 3"];
+check("tabs with bends, slides, vibrato and palm mutes are read", JSON.stringify(tab) === JSON.stringify(tabWant), JSON.stringify(tab));
+// recorded guitar: the right string, stroke and pitch, and a fallback for what isn't recorded
+const rec = await page.evaluate(() => {
+  const g = window.__riffGym;
+  const was = g.REC.clean;
+  const fr = [0, 2, 5, 8, 11, 14, 17, 20];
+  g.REC.clean = { down: { 6: fr, 3: fr }, up: { 6: fr }, mute: { 6: [0, 2, 5] }, power: { 6: [0, 2, 5] } };
+  g.drills();
+  const t = (e) => {
+    const w = g.wholeChord(e) || g.wanted(e, e.n[0][0], e.n[0][1]);
+    return w && `${w.key} ${(12 * Math.log2(w.k)).toFixed(0)}`;
+  };
+  const o = [
+    t({ b: 0, st: "D", n: [[0, 6, 1]] }), t({ b: 0.5, st: "U", n: [[0, 0, 0]] }), t({ b: 0, st: "D", n: [[0, 1, 1]] }),
+    t({ b: 0, st: "U", n: [[3, 7, 3]] }), t({ b: 0, st: "D", pm: true, n: [[0, 3, 1]] }), t({ b: 0, st: "D", n: [[1, 3, 1]] }),
+    t({ b: 0, st: "D", n: [[0, 5, 1], [1, 7, 3], [2, 7, 4]] }), t({ b: 0, st: "D", n: [[0, 5, 1], [1, 7, 3], [2, 6, 2]] }),
+  ];
+  if (was) g.REC.clean = was;
+  else delete g.REC.clean;
+  return o;
+});
+const recWant = ["down-6-5 1", "up-6-0 0", "down-6-2 -1", "down-3-8 -1", "mute-6-2 1", null, "power-6-5 0", "down-6-5 0"];
+check("recorded notes are chosen well", JSON.stringify(rec) === JSON.stringify(recWant), JSON.stringify(rec));
 const lessons = await page.evaluate(() => {
   const g = window.__riffGym;
   return g.LS.filter((l) => {
@@ -203,8 +279,62 @@ await page.click("[data-m=mine]");
 await page.fill("#mt", "e|-----5-8-|\nB|-5-8-----|\nG|---------|\nD|---------|\nA|---------|\nE|---------|");
 await page.waitForTimeout(400);
 check("a pasted tab is read", (await text("#mm")).startsWith("4 notes"));
+// bend, shake and slide without typing
+const twice = await page.evaluate(() => [...document.querySelectorAll(".riff-gym [id]")].map((e) => e.id).filter((id, i, a) => a.indexOf(id) !== i));
+check("no two parts share an id", !twice.length, twice.join(" "));
+check("the tab buttons say what they do", (await text("#thammer")) === "Hammer to the next");
+await page.click("#mx");
+const tap = (s, f) => page.evaluate(([a, b]) => document.querySelector(`#ed [data-s="${a}"][data-f="${b}"]`).dispatchEvent(new MouseEvent("click", { bubbles: true })), [s, f]);
+await tap(3, 7);
+await page.click("#tbend");
+await page.click("#tshake");
+await page.click("#tslide");
+await tap(3, 9);
+await page.click("#thammer");
+await tap(3, 7);
+const typed = (await page.inputValue("#mt")).split("\n");
+check("tab buttons write bends, vibrato, slides and pull-offs", typed[2] === "G|-7b~/9p7" && new Set(typed.map((l) => l.length)).size === 1, typed[2]);
+await page.click("#mu");
+check("undo takes the last note back", (await page.inputValue("#mt")).split("\n")[2].startsWith("G|-7b~/9"), (await page.inputValue("#mt")).split("\n")[2]);
+
+// loop and the space bar
+const go = () => page.innerText("#go").then((t) => t.toLowerCase().split("\n")[0]);
+const running = (t) => page.waitForFunction((x) => document.querySelector("#go").textContent === x, t, { timeout: 15000 });
+await page.click("[data-m=lick]");
+check("loop starts off", (await page.textContent("#loop")) === "Loop off");
+await page.fill("#bpm", "240");
+await page.press("#bpm", "Space");
+await running("Stop");
+check("the space bar starts it, even from the tempo box", (await page.inputValue("#bpm")) === "240", await go());
+await running("Start");
+check("it stops by itself after one time through", await page.isVisible("#rate"));
+await page.click("#loop");
+await page.fill("#bpm", "240");
+await page.press("#bpm", "Space");
+await running("Stop");
+await page.waitForTimeout(6500);
+check("with the loop on it keeps going", (await page.textContent("#go")) === "Stop", await page.textContent("#loop"));
+await page.keyboard.press("Space");
+check("the space bar stops it", (await page.textContent("#go")) === "Start");
+await page.click("#loop");
+
+// progress to a file and back
+const [file] = await Promise.all([page.waitForEvent("download"), page.click("#sx")]);
+const saved = JSON.parse(readFileSync(await file.path(), "utf8"));
+const before = await text("#pcnt");
+await page.evaluate(() => localStorage.removeItem("riff-gym"));
+await page.reload();
+await page.waitForFunction(() => window.__riffGym);
+const load = (o) => page.setInputFiles("#sf", { name: "p.json", mimeType: "application/json", buffer: Buffer.from(typeof o === "string" ? o : JSON.stringify(o)) });
+await load("not a progress file");
+await page.waitForFunction(() => document.querySelector("#sv").textContent.startsWith("That doesn"));
+saved.docs.push({ id: "m-zz", data: { name: "<img src=x onerror=alert(1)>", tab: "e|-1-|", i: "guitar", ns: 6, b: 9, at: 5 } }, { id: "d-__proto__", data: { b: 9 } }, null, { id: "y-soon", data: { s: 5 } });
+await load(saved);
+await page.waitForFunction(() => document.querySelector("#sv").textContent.startsWith("Loaded"));
+const back = await page.evaluate(() => ({ steps: document.querySelector("#pcnt").textContent, b: window.__riffGym.S.m.zz.b, y: Object.keys(window.__riffGym.S.y), img: document.querySelectorAll(".riff-gym img").length }));
+check("progress goes to a file and comes back", back.steps === before && back.steps.startsWith("3 of") && back.b === 2 && !back.y.includes("soon") && !back.img, `${back.steps}; ${await text("#sv")}`);
 await page.click("[data-m=prog]");
-check("drills", (await page.locator("#prog [data-d]").count()) === 29);
+check("drills", (await page.locator("#prog [data-d]").count()) === 30);
 
 await page.click("[data-m=lick]");
 check("licks tab", (await page.locator("#lks [data-k]").count()) === 18, await text("#dn"));

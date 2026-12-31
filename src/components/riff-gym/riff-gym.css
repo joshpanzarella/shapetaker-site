@@ -1021,3 +1021,25 @@
 .riff-gym .hear:has([data-o="gtr"][aria-pressed="false"]) [data-o="turn"] {
   display: none;
 }
+.riff-gym #loop {
+  min-height: 56px;
+  min-width: 112px;
+}
+.riff-gym .foot .keep {
+  margin: 12px 0 20px;
+}
+/* the space bar starts and stops, for people with a keyboard */
+@media (hover: hover) and (pointer: fine) and (min-width: 700px) {
+  .riff-gym #go {
+    line-height: 1;
+  }
+  .riff-gym #go::after {
+    content: "space bar";
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: lowercase;
+    opacity: 0.7;
+  }
+}
