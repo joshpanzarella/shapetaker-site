@@ -4387,21 +4387,18 @@ h3 {
 }
 
 /* The drawn handheld stands upright, so its three stills stand in a column beside it. */
-.home-door__art:has(> .handheld),
-.proj-apo__art:has(> .handheld) {
+.home-door__art:has(> .handheld) {
   --handheld-width: clamp(150px, 40vw, 260px);
   grid-template-columns: auto auto;
   justify-content: center;
   column-gap: clamp(1rem, 4vw, 2.5rem);
 }
 
-.home-door__art:has(> .handheld) .handheld,
-.proj-apo__art:has(> .handheld) .handheld {
+.home-door__art:has(> .handheld) .handheld {
   width: var(--handheld-width);
 }
 
-.home-door__art:has(> .handheld) .home-door__stills,
-.proj-apo__art:has(> .handheld) .proj-apo__stills {
+.home-door__art:has(> .handheld) .home-door__stills {
   grid-template-columns: 1fr;
   width: calc(var(--handheld-width) * 0.56);
 }
@@ -5250,10 +5247,6 @@ h3 {
   .home-door__art:has(> .handheld) {
     --handheld-width: calc((clamp(340px, 34vw, 500px) - 2 * clamp(1.2rem, 3vw, 2.2rem)) / 1.56);
   }
-
-  .proj-apo__art:has(> .handheld) {
-    --handheld-width: clamp(170px, 20vw, 280px);
-  }
 }
 
 .home-door__panel img {
@@ -5561,9 +5554,34 @@ h3 {
 
 .proj-apo__stills {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.6rem;
-  width: min(100%, 460px);
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.9rem;
+  width: 100%;
+}
+
+/* Beside the drawn handheld: two screens in a column, wider than the handheld so they can be read. */
+.proj-apo__art:has(> .handheld) {
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1fr);
+  column-gap: clamp(1rem, 2.2vw, 1.9rem);
+}
+
+.proj-apo__art:has(> .handheld) .proj-apo__stills {
+  grid-template-columns: 1fr;
+}
+
+/* On a phone: the handheld, and one screen the full width under it. */
+@media (max-width: 560px) {
+  .proj-apo__art:has(> .handheld) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .proj-apo__art > .handheld {
+    max-width: 190px;
+  }
+
+  .proj-apo__art:has(> .handheld) .proj-apo__stills .screen-frame:nth-child(n + 2) {
+    display: none;
+  }
 }
 
 .proj-apo__stills .screen-frame {

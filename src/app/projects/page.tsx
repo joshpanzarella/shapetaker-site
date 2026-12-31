@@ -70,9 +70,9 @@ export default function ProjectsPage() {
               priority
             />
             <div className="proj-apo__stills" aria-hidden="true">
-              {["/apotheca/manual/drums.png", "/apotheca/manual/morph.png", "/apotheca/manual/fx.png"].map((src) => (
+              {["/apotheca/manual/drums.png", "/apotheca/manual/fx.png"].map((src) => (
                 <span className="screen-frame" key={src}>
-                  <Image src={src} alt="" width={640} height={480} sizes="(max-width: 960px) 28vw, 12vw" />
+                  <Image src={src} alt="" width={640} height={480} sizes="(max-width: 560px) 90vw, (max-width: 960px) 50vw, 26vw" quality={90} />
                 </span>
               ))}
             </div>
