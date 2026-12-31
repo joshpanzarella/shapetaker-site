@@ -31,6 +31,7 @@ export const markup = `
           <select id="ot"></select>
         </label>
         <button type="button" class="tg" data-o="left">Left-handed</button>
+        <button type="button" id="tno" aria-pressed="false">Tuner</button>
       </div>
     </div>
   </div>
@@ -90,7 +91,28 @@ export const markup = `
       <p class="lab">Where on the neck</p>
       <div class="row" id="pos" role="group" aria-label="Where on the neck"></div>
     </div>
-    <div id="ptune" class="row" role="group" aria-label="Hear each open string" hidden></div>
+    <div id="tnr" role="group" aria-label="Tuner" hidden>
+      <div class="tn">
+        <b id="tnn">–</b>
+        <div id="tnm">
+          <div class="needle" aria-hidden="true"><i id="tni"></i></div>
+          <p id="tnt" role="status"></p>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" id="tnl">Listen</button>
+        <label id="tnd" hidden>
+          Listening to
+          <select id="tns"></select>
+        </label>
+      </div>
+      <p class="small">
+        Works with a microphone, or with your instrument plugged into an audio interface. The sound stays on your
+        device and isn’t recorded.
+      </p>
+      <p class="lab">Tap a string to hear it</p>
+      <div id="ptune" class="row" role="group" aria-label="Strings"></div>
+    </div>
     <div id="trn">
       <div class="row ct">
         <button type="button" id="go">Start</button>
@@ -335,7 +357,7 @@ export const markup = `
   <div id="ppath" hidden>
     <h2>the path</h2>
     <p>
-      From never having held a guitar to taking a solo, in one line. A little every day beats a lot on Sunday.
+      From never having held one to taking a solo, in one line, for guitar or for bass. A little every day beats a lot on Sunday.
       You can jump around, but nothing here is out of order by accident.
     </p>
     <div id="plist"></div>
@@ -382,7 +404,8 @@ export const markup = `
     </p>
     <p class="note">
       <b>Your privacy.</b>
-      There is no account. Your progress and tabs are kept in this browser and are never sent to shapetaker. To
+      There is no account. Your progress and tabs are kept in this browser and are never sent to shapetaker. The
+      tuner only listens while it says so, and nothing it hears is recorded or sent. To
       erase them, clear this site’s data in your browser settings. Safari can also clear them by itself if you
       stay away for more than a week, so save them to a file now and then.
     </p>

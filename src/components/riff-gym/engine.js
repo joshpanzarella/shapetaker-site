@@ -1899,8 +1899,8 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         (std ? "" : " Chords are named by their shape, as in standard tuning."),
       ev,
       len,
-      min: [pat, p2 || pat].every((x) => x === "one" || x === "four" || x === "two" || x === "push") || (b_ && pat !== "eight") ? 1 : 0.5,
-      lab: p2 ? [[0, ""], [len / 2, "New strum"]] : undefined,
+      min: [pat, p2 || pat].every((x) => x === "one" || x === "four" || x === "two" || x === "push") || (b_ && pat !== "eight" && p2 !== "eight") ? 1 : 0.5,
+      lab: p2 ? [[0, ""], [len / 2, b_ ? "Twice as many" : "New strum"]] : undefined,
       start: 60,
       goal: cb === 2 ? 100 : cb === 8 ? 140 : 120,
       tips: b_
@@ -2882,6 +2882,11 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   } catch (e) {}
   if (!TUN[S.o.inst]) S.o.inst = "guitar";
   if (S.o.rep === 1) S.o.rep = 0;
+  // the path used to be guitar only and put the instrument aside
+  if (TUN[S.keep?.inst]) {
+    S.o.inst = S.keep.inst;
+    delete S.keep.inst;
+  }
   if (!SC[S.sc.s]) S.sc.s = "minp";
   drills();
   let cloud = null,
@@ -3338,7 +3343,239 @@ const x = await dec(`${v}/${m}`);
     },
     { signal },
   );
+  // how a sound repeats tells its pitch. Returns Hz, or null when there's nothing clear to hear
+  function hear(y, sr) {
+    const D_ = Math.max(1, Math.round(sr / 24000)),
+      r = sr / D_,
+      x = new Float32Array(Math.floor(y.length / D_)),
+      N = 2048,
+      hi = Math.min(Math.floor(r / 27), x.length - N - 1);
+    let dc = 0;
+    for (let i = 0; i < x.length; i++) {
+      let a = 0;
+      for (let k = 0; k < D_; k++) a += y[i * D_ + k];
+      dc += x[i] = a / D_;
+    }
+    dc /= x.length;
+    let e0 = 0;
+    for (let i = 0; i < x.length; i++) x[i] -= dc;
+    for (let i = 0; i < N; i++) e0 += x[i] * x[i];
+    if (Math.sqrt(e0 / N) < 0.0015) return null;
+    const v = new Float32Array(hi + 1);
+    let e1 = e0,
+      top = 0,
+      from = 0;
+    for (let l = 1; l <= hi; l++) {
+      e1 += x[l + N - 1] ** 2 - x[l - 1] ** 2;
+      let c = 0;
+      for (let i = 0; i < N; i++) c += x[i] * x[i + l];
+      v[l] = (2 * c) / (e0 + e1 + 1e-12);
+      if (!from && v[l] < 0) from = l;
+      if (from && v[l] > top) top = v[l];
+    }
+    if (!from || top < 0.8) return null;
+    const peak = (l) => {
+      const a = v[l - 1],
+        b = v[l],
+        c = v[l + 1],
+        q = a - 2 * b + c;
+      return q ? l + (0.5 * (a - c)) / q : l;
+    };
+    let l = from + 1;
+    while (l < hi && !(v[l] > top * 0.93 && v[l] >= v[l - 1] && v[l] >= v[l + 1])) l++;
+    if (l >= hi) return null;
+    // several periods later the same peak gives a finer reading
+    let p = peak(l);
+    for (let k = 2; k <= 6 && p * k < hi - 3; k++) {
+      let m = Math.round(p * k);
+      for (const z of [m - 2, m - 1, m + 1, m + 2]) if (v[z] > v[m]) m = z;
+      if (v[m] < top * 0.8) break;
+      p = peak(m) / k;
+    }
+    return r / p;
+  }
+  let tn = null,
+    tasks = 0;
+  const tsay = (t) => {
+    if ($("tnt").textContent !== t) $("tnt").textContent = t;
+  };
+  function tstrings() {
+    const t = tun()[1],
+      nz = t.map((m) => NN[pc(m)]);
+    if (nz.length === 6 && nz[5] === nz[0]) nz[5] = nz[5].toLowerCase();
+    $("ptune").innerHTML = nz
+      .map(
+        (n, s) =>
+          `<button type="button" data-s="${s}" class="${tn?.ok.has(s) ? "ok" : ""}" aria-pressed="${tn?.only === s}">${n}<small>${tn?.ok.has(s) ? "in tune" : s === 0 ? "thickest" : s === nz.length - 1 ? "thinnest" : "\u00a0"}</small></button>`,
+      )
+      .join("");
+  }
+  // in the path it's part of the step; from the button at the top it opens above whatever is there
+  function tshow(open, step) {
+    if (!open) tstop();
+    $("tnr").hidden = !open;
+    $("tno").setAttribute("aria-pressed", open);
+    if (!open) return;
+    if (step) $("tips").before($("tnr"));
+    else {
+      $("dn").before($("tnr"));
+      if (on) stop();
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      $("tnl").hidden = true;
+      tsay("This browser can’t listen here. Tap a string and match it by ear.");
+    } else if (!tn) tsay("Press Listen, then play one string at a time.");
+    tstrings();
+  }
+  function tstop(msg) {
+    tasks++;
+    if (!tn) return;
+    clearInterval(tn.timer);
+    tn.stream.getTracks().forEach((t) => {
+      t.onended = null;
+      t.stop();
+    });
+    tn.nodes.forEach((n) => n.disconnect());
+    tn = null;
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch {}
+    $("tnl").textContent = "Listen";
+    $("tnd").hidden = true;
+    $("tnn").textContent = "–";
+    $("tnm").className = "";
+    tsay(typeof msg === "string" ? msg : "Press Listen, then play one string at a time.");
+    tstrings();
+  }
+  async function tinputs() {
+    const all = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
+    if (!tn) return;
+    const now = tn.stream.getAudioTracks()[0]?.getSettings().deviceId;
+    $("tns").textContent = "";
+    all.forEach((d, i) => $("tns").add(new Option(d.label || `Input ${i + 1}`, d.deviceId, false, d.deviceId === now)));
+    $("tnd").hidden = !all.length;
+  }
+  async function tlisten(id, chosen) {
+    tstop();
+    const me = ++tasks;
+    if (on) stop();
+    audio();
+    ac.resume();
+    $("tnl").textContent = "Waiting…";
+    tsay("Your browser may ask to use the microphone. Allow it, even for an audio interface.");
+    // the browser's cleanup is made for voices and would eat a guitar
+    const ask = (dev) =>
+      navigator.mediaDevices.getUserMedia({
+        audio: {
+          ...(dev ? { deviceId: { exact: dev } } : {}),
+          channelCount: { ideal: 2 },
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+        },
+      });
+    let stream;
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "play-and-record";
+    } catch {}
+    try {
+      stream = await ask(id).catch((e) => {
+        // the input used last time may be unplugged today
+        if (id && !chosen && /Overconstrained|NotFound/.test(e.name)) return ask();
+        throw e;
+      });
+    } catch (e) {
+      if (dead || me !== tasks) return;
+      $("tnl").textContent = "Listen";
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+      } catch {}
+      tsay(
+        /NotAllowed|Security/.test(e.name)
+          ? "The browser blocked listening. Allow the microphone for this site in your browser’s settings, or tap a string and match it by ear."
+          : /NotFound|Overconstrained/.test(e.name)
+            ? "Couldn’t find that input. Check that it’s plugged in, then press Listen again."
+            : "Couldn’t open that input. Another program may be using it.",
+      );
+      return;
+    }
+    if (dead || me !== tasks) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    if (chosen) {
+      S.o.mic = id;
+      local();
+    }
+    // an interface often has the guitar on its second input, so listen to both sides and follow the louder one
+    const src = ac.createMediaStreamSource(stream),
+      two = ac.createChannelSplitter(2),
+      mute = ac.createGain(),
+      size = 2 ** Math.ceil(Math.log2(3000 * Math.max(1, Math.round(ac.sampleRate / 24000)))),
+      ears = [0, 1].map((c) => {
+        const a = ac.createAnalyser();
+        a.fftSize = Math.min(32768, size);
+        two.connect(a, c);
+        a.connect(mute);
+        return a;
+      });
+    mute.gain.value = 0;
+    src.connect(two);
+    mute.connect(ac.destination);
+    tn = { stream, nodes: [src, two, mute, ...ears], only: null, ok: new Set(), last: [], s: -1, quiet: 0 };
+    stream.getAudioTracks()[0].onended = () => tstop("That input was unplugged. Press Listen to start again.");
+    $("tnl").textContent = "Stop listening";
+    tsay("Listening. Play one string and let it ring.");
+    tstrings();
+    tinputs().catch(() => {});
+    const buf = ears.map((a) => new Float32Array(a.fftSize));
+    tn.timer = setInterval(() => {
+      if (!tn || live.length) return;
+      const loud = buf.map((b, i) => {
+          ears[i].getFloatTimeDomainData(b);
+          let e = 0;
+          for (let k = 0; k < b.length; k += 4) e += b[k] * b[k];
+          return e;
+        }),
+        hz = hear(buf[loud[1] > loud[0] ? 1 : 0], ac.sampleRate);
+      if (!hz) {
+        if (++tn.quiet > 12) $("tnm").classList.add("idle");
+        tn.last = [];
+        return;
+      }
+      tn.quiet = 0;
+      const t = tun()[1],
+        off = t.map((m) => 1200 * Math.log2(hz / (440 * 2 ** ((m - 69) / 12)))),
+        s = tn.only ?? off.reduce((a, c, i) => (Math.abs(c) < Math.abs(off[a]) ? i : a), 0);
+      if (s !== tn.s) tn.last = [];
+      tn.s = s;
+      tn.last = [...tn.last, off[s]].slice(-5);
+      if (tn.last.length < 3) return;
+      const c = [...tn.last].sort((a, b) => a - b)[Math.floor(tn.last.length / 2)],
+        good = Math.abs(c) <= 4;
+      $("tnn").textContent = $("ptune").children[s].firstChild.textContent;
+      $("tnm").className = good ? "on ok" : "on";
+      $("tni").style.left = `${50 + Math.max(-50, Math.min(50, c))}%`;
+      tsay(
+        good
+          ? "In tune."
+          : `${Math.abs(c) > 100 ? "Much too" : Math.abs(c) > 15 ? "Too" : "A little too"} ${c < 0 ? "low. Tighten the string." : "high. Loosen the string."}`,
+      );
+      if (good && tn.last.length === 5 && !tn.ok.has(s)) {
+        tn.ok.add(s);
+        tstrings();
+        if (tn.ok.size === t.length) {
+          tsay("Every string is in tune.");
+          if (S.mode === "path" && les?.go.tune && !pdone(les)) {
+            pmark(les, { v: 1 });
+            pathUI();
+          }
+        }
+      }
+    }, 80);
+  }
   async function start() {
+    tstop();
     audio();
     ac.resume();
     const me = ++pending;
@@ -4418,12 +4655,12 @@ const x = await dec(`${v}/${m}`);
         [
           "tune",
           "Get in tune",
-          "An out-of-tune guitar makes good playing sound wrong, so do this every time. Tap a string below, then turn that string’s peg until yours sounds the same.",
+          "An out-of-tune guitar makes good playing sound wrong, so do this every time. Press Listen and play one string at a time, or tap a string and match it by ear.",
           { x: 1, tune: 1 },
           [
             "Go slowly. If you’re turning a lot and nothing changes, check you’ve got the right peg.",
             "Come up to the note from below. It stays in tune better.",
-            "A clip-on tuner or a free tuner app is quicker while your ears are learning.",
+            "The Tuner button at the top of the page opens this any time.",
           ],
         ],
         [
@@ -5128,10 +5365,100 @@ const x = await dec(`${v}/${m}`);
       ],
     ],
   ];
-  const LS = PATH.flatMap(([st, A_], si) =>
-      A_.map(([id, t, w, go, tips]) => ({ id, t, w, go, tips, st, si })),
-    ),
-    pdone = (l) => !!S.p[l.id]?.v || ((l.go.d || l.go.l) && (S.d[l.go.d || l.go.l]?.b || 0) >= l.go.g) || false,
+  // the same idea for bass, ending with a groove and a solo of your own
+  const PATHB = [
+    [
+      "Get set up",
+      [
+        ["b-hold", "Hold it and learn the screen", "Sit up, with the neck pointing slightly up. Your plucking arm rests over the top, and your thumb rests on a pickup or on the thickest string.", { x: 1 }, ["Fretting fingers have numbers: index 1, middle 2, ring 3, pinky 4. This app colors them red, blue, yellow and green.", "The thickest string is at the bottom of the screen and the thinnest is at the top. It looks upside down at first. Every bass tab is drawn this way.", "A number on a line means: press that string at that fret. A 0 means play the string without pressing anything."]],
+        ["b-tune", "Get in tune", "Do this every time. Press Listen and play one string at a time, or tap a string and match it by ear.", { x: 1, tune: 1 }, ["Come up to the note from below. It stays in tune better.", "Low notes are hard to hear. If you’re tuning by ear, play each string at fret 12 and match that."]],
+        ["b-pluck", "Pluck the open strings", "Two fingers take turns: index, middle, index, middle. Pull across the string and let the finger rest on the next one down.", { d: "b-open", g: 60 }, ["Under the tab, i is index and m is middle.", "Play each note as it crosses the white line.", "When you stop, tell the app how it went. It sets the next speed for you."]],
+        ["b-fret", "Press your first notes", "One finger for each fret, on one string. The order changes as you go.", { d: "b-walk", g: 60 }, ["Press just behind the metal fret, not on top of it.", "The frets are wide down low. Let your thumb slide along behind the neck so your hand can follow."]],
+        ["b-steady", "Steady eighths", "Two notes to every beat, and the two fingers never stop swapping.", { d: "b-alt", g: 70 }, ["Same finger order even when you change string.", "Aim for every note to be as loud as the last."]],
+      ],
+    ],
+    [
+      "Your first bass lines",
+      [
+        ["b-onenote", "One note, right on time", "The whole job in one note. First on every beat, then twice as often.", { c: { sl: [[9, "m"]], pat: "four", pat2: "eight", cb: 4 }, g: 75 }, ["Listen for the click to disappear behind your note. That means you’re on it."]],
+        ["b-follow", "Follow the chords", "Am, F, C, G, one note each. Now the band needs you.", { c: { sl: [[9, "m"], [5, ""], [0, ""], [7, ""]], pat: "four", cb: 4, sty: "rock" }, g: 80, band: 1 }, ["Look at the next root before you get there.", "Lock in with the kick drum. It’s your partner."]],
+        ["b-gap", "Leave a gap", "Your first real groove. Two notes, a breath, two notes to the next chord.", { l: "lk-b-space", g: 80, band: 1 }, ["Stop the note on purpose. Silence is half of a groove."]],
+        ["b-hold-down", "Hold down the verse", "Eight steady notes a chord, then you walk into each new one.", { d: "b-roots", g: 85 }, ["Every note the same length and the same volume."]],
+        ["b-drive", "Drive the band", "Steady eighths under four chords. A lot of rock bass is exactly this.", { c: { sl: [[9, "m"], [5, ""], [0, ""], [7, ""]], pat: "eight", cb: 4, sty: "rock" }, g: 95, band: 1 }, ["If your arm gets tired, you’re plucking too hard. Turn up and play softer."]],
+      ],
+    ],
+    [
+      "Make your hands agree",
+      [
+        ["b-fourfour", "Four fingers, four strings", "The warm-up you’ll use for years.", { d: "b-four", g: 75 }, ["Slow and clean beats fast and messy, always."]],
+        ["b-spid", "The spider", "Up, down, across, and off up the neck.", { d: "b-spider", g: 70 }, ["Look one string ahead."]],
+        ["b-hook", "Hammered hook", "Two hammer-ons and an open string. Heavy without being hard.", { l: "lk-b-hook", g: 80, band: 1 }, ["Mute the open strings with your palm in the gap."]],
+        ["b-mix", "Swapped fingers", "The order keeps changing, so your hands have to listen.", { d: "b-swap", g: 65 }, ["The next order is written under the tab before it arrives."]],
+      ],
+    ],
+    [
+      "Shapes that work everywhere",
+      [
+        ["b-octa", "Octaves", "Two strings up, two frets up. The same shape for every note there is.", { d: "b-oct", g: 80 }, ["Rest your index finger lightly on the string in between to keep it quiet."]],
+        ["b-rfo", "Root, fifth, octave", "Three notes that fit any major or minor chord.", { d: "b-fifth", g: 85 }, ["Keep the shape and move your whole hand."]],
+        ["b-slow", "Slow dance", "The same three notes, played like a love song.", { l: "lk-b-fifths", g: 75, band: 1 }, ["Let the high note sing before you move."]],
+        ["b-country", "Root and fifth with the band", "Low, high, low, high. Simple, and people will dance.", { c: { sl: [[7, ""], [0, ""], [2, ""], [7, ""]], pat: "folk", cb: 4, sty: "rock" }, g: 90, band: 1 }, ["The root goes on beats 1 and 3. Lean on those."]],
+      ],
+    ],
+    [
+      "Your first solo",
+      [
+        ["b-five", "The five-note shape", "This one pattern is behind most rock and blues bass. Slowly at first, one note per beat.", { s: { s: "minp", k: 9, p: 0, pat: "ud", n: 1 }, g: 90 }, ["Index covers fret 5, ring covers 7, pinky covers 8.", "The notes with a white ring are home."]],
+        ["b-fiveways", "Four ways through it", "Up and down sounds like practice. This ends as a groove.", { d: "b-pent", g: 75 }, ["Try it with your eyes closed once you know it."]],
+        ["b-tumble", "Tumble home", "A groove with a quick run back to the root. That’s called a fill.", { l: "lk-b-fill", g: 65, band: 1 }, ["Land on the low A exactly on time. If the run makes you late, slow down."]],
+        ["b-blue", "Add the blues note", "One extra note turns the shape bluesy. Pass through it, don’t stop on it.", { s: { s: "blues", k: 9, p: 0, pat: "mix", n: 2 }, g: 75 }, ["It sits between fret 5 and fret 7 on the A string."]],
+        ["b-jam", "Make something up", "No tab this time. The band plays and you choose the notes.", { t: 3, s: { s: "minp", k: 9, p: 0, pat: "jam", n: 2, pr: "rock", sty: "rock" }, bpm: 85, band: 1 }, ["Start with the root and one other note. Leave gaps.", "Find something you like, then keep playing it. That’s a bass line."]],
+      ],
+    ],
+    [
+      "Groove",
+      [
+        ["b-slurs", "Notes you don’t pluck", "Hammer a finger down, or flick one off, and the string sounds by itself.", { d: "b-slur", g: 70 }, ["Bass strings are heavy. Hammer from the knuckle."]],
+        ["b-bounce", "Octave bounce", "Low note, high note, and a cheeky answer. It’s funk.", { l: "lk-b-bounce", g: 70, band: 1 }, ["Keep the high notes short, like a tap on the shoulder."]],
+        ["b-gal", "The gallop", "One long, two short. Half of heavy metal runs on this.", { d: "b-gallop", g: 80 }, ["Play lightly. Speed comes from less force."]],
+        ["b-write", "Write your own groove", "Tap notes on the neck to build a line, save it, and practice it like any other drill.", { x: 1, go: "mine", lab: "Open My tabs" }, ["Start with three notes and a rest. Loop it, then change one thing.", "If you can hum it, it’s good."]],
+      ],
+    ],
+    [
+      "Walk",
+      [
+        ["b-maj", "The major scale", "One octave, four fingers, four patterns.", { d: "b-major", g: 80 }, ["Your index finger owns fret 4 for the whole scale."]],
+        ["b-chordtones", "The notes inside the chords", "Am, F, C, G, spelled out. These are the notes to reach for in your own lines.", { d: "b-arp", g: 90 }, ["Say the chord name as you land on each root."]],
+        ["b-wink", "Walk with a wink", "A blues walk that skips just before each change.", { l: "lk-b-walk", g: 90, band: 1 }, ["Steady on the beat, lazy on the skip."]],
+        ["b-walking", "The walking line", "One note a beat, always stepping towards the next chord.", { d: "b-walkln", g: 105 }, ["Lean into beats 2 and 4."]],
+        ["b-blueswalk", "Walk the blues", "Climb the chord, one note a beat, with the band behind you.", { c: { sl: [[9, "7"], [2, "7"], [9, "7"], [4, "7"]], pat: "pick", cb: 4, sty: "shuf" }, g: 100, band: 1 }, ["Once it’s easy, change the last note of a bar so it leads into the next chord."]],
+      ],
+    ],
+    [
+      "Speed and polish",
+      [
+        ["b-bursts", "Fast in small doses", "Four quick notes, then rest. The bursts get longer.", { d: "b-burst", g: 65 }, ["Completely let go on the long note."]],
+        ["b-spid16", "The spider at double speed", "Four notes to every beat, and it won’t sit still.", { d: "b-spider16", g: 60 }, ["Smaller movements, not harder ones."]],
+        ["b-runs", "Runs in fours", "The classic fast fill, with pull-offs to help you out.", { d: "b-fours", g: 60 }, ["Accent the first note of each four."]],
+      ],
+    ],
+    [
+      "Take the lead",
+      [
+        ["b-study", "Pocket study", "A whole tune’s worth of bass, from groove to finish.", { d: "b-pocket", g: 65 }, ["Learn it two bars at a time.", "Keep the short notes short. The gaps are what makes it bounce."]],
+        ["b-jam2", "Jam in a major key", "A brighter band. Look for a line you could sing.", { t: 4, s: { s: "majp", k: 7, p: 0, pat: "jam", n: 2, pr: "pop", sty: "rock" }, bpm: 90, band: 1 }, ["Root on the first beat of each chord, then wander.", "Come home before the chord changes."]],
+        ["b-song", "Write a song", "Build a chord loop of your own, then find the bass line that makes it move.", { x: 1, go: "chord", lab: "Open Chords" }, ["Try staying on one note while the chords change above you. It’s a classic trick."]],
+        ["b-hero", "Hold the room", "Ten minutes with a blues band. Groove for most of it, then step out and take a solo.", { t: 10, s: { s: "blues", k: 9, p: 0, pat: "jam", n: 2, pr: "twelve", sty: "shuf" }, bpm: 95, band: 1 }, ["If the groove stops when you solo, play less.", "Record yourself on your phone. Then find a drummer."]],
+      ],
+    ],
+  ];
+  // the path follows the instrument; mode() keeps LS in step
+  const steps = (P_) =>
+      P_.flatMap(([st, A_], si) => A_.map(([id, t, w, go, tips]) => ({ id, t, w, go, tips, st, si }))),
+    ROUTE = { guitar: PATH, bass: PATHB },
+    LSS = { guitar: steps(PATH), bass: steps(PATHB) };
+  let LS = LSS[S.o.inst];
+  const pdone = (l) => !!S.p[l.id]?.v || ((l.go.d || l.go.l) && (S.d[l.go.d || l.go.l]?.b || 0) >= l.go.g) || false,
     pnext = () => LS.find((l) => !pdone(l)) || LS[LS.length - 1];
   let les = null;
   const lessonDrill = (l) => {
@@ -5162,7 +5489,7 @@ const x = await dec(`${v}/${m}`);
         goal: g.g,
       };
     if (g.d) {
-      const d = mk.guitar().find((a) => a[0] === g.d);
+      const d = mk[S.o.inst]().find((a) => a[0] === g.d);
       return {
         id: g.d,
         ...d[3],
@@ -5281,7 +5608,6 @@ const x = await dec(`${v}/${m}`);
       g = l.go;
     $("pbar").style.width = (cnt / LS.length) * 100 + "%";
     $("pcnt").textContent = `${cnt} of ${LS.length} steps done`;
-    $("ptune").hidden = !g.tune;
     $("pgo").hidden = !g.go;
     if (g.go) $("pgo").textContent = g.lab;
     $("pok").textContent = ok
@@ -5307,7 +5633,7 @@ const x = await dec(`${v}/${m}`);
         : g.g
           ? `To finish: play it at ${g.g} BPM and rate it clean.`
           : "";
-    $("plist").innerHTML = PATH.map(([st, A_], si) => {
+    $("plist").innerHTML = ROUTE[S.o.inst].map(([st, A_], si) => {
       const mine = LS.filter((x) => x.si === si),
         dn = mine.filter(pdone).length;
       return `<details${l.si === si ? " open" : ""}><summary><b>${si + 1}. ${st}</b><small>${dn === mine.length ? "Finished" : `${dn} of ${mine.length}`}</small></summary><div class="ds">${mine.map((x) => `<button type="button" data-l="${x.id}" class="${pdone(x) ? "ok" : ""}" aria-current="${x === l}"><i>${pdone(x) ? "✓" : LS.indexOf(x) + 1}</i><span>${x.t}</span><small>${x.go.x ? "read" : x.go.t ? x.go.t + " min" : x.go.g + " BPM"}</small></button>`).join("")}</div></details>`;
@@ -5333,13 +5659,7 @@ const x = await dec(`${v}/${m}`);
         .map((x, i) => `<div data-i="${i}"><b>${x.t}</b>${cbox(x)}</div>`)
         .join("");
     }
-    if (l.go.tune) {
-      const nz = names();
-      $("ptune").innerHTML = OP.map(
-        (m, s) =>
-          `<button type="button" data-s="${s}">${nz[s]}<small>${s === 0 ? "thickest" : s === NS - 1 ? "thinnest" : ""}</small></button>`,
-      ).join("");
-    }
+    tshow(!!l.go.tune, true);
     local();
     pathUI();
   }
@@ -5577,28 +5897,28 @@ const x = await dec(`${v}/${m}`);
     }
     if (on) stop();
     if (m === "path" && !S.keep) {
-      S.keep = { sc: S.sc, ch: S.ch, inst: S.o.inst, tg: S.o.tg };
-      S.o.inst = "guitar";
-      S.o.tg = "std";
+      S.keep = { sc: S.sc, ch: S.ch, tg: S.o.tg, tb: S.o.tb };
+      S.o.tg = S.o.tb = "std";
     } else if (m !== "path" && S.keep) {
       const k = S.keep;
       S.sc = k.sc;
       S.ch = k.ch;
-      S.o.inst = k.inst;
       S.o.tg = k.tg;
+      S.o.tb = k.tb || S.o.tb;
       delete S.keep;
     }
+    LS = LSS[S.o.inst];
     const was = S.mode;
     S.mode = m;
     setup();
     drills();
     root.dataset.m = m;
     $("ptop").hidden = $("pfoot").hidden = $("ppath").hidden = m !== "path";
-    $("ptune").hidden = $("trn").hidden = $("sty").hidden = false;
-    $("ptune").hidden = true;
+    $("trn").hidden = $("sty").hidden = false;
+    tshow(false);
     $("dd").classList.remove("bigt");
     $("nextrow").hidden = true;
-    if (m === "path") $("trn").before($("ptune"), $("tips"));
+    if (m === "path") $("trn").before($("tips"));
     else $("trn").after($("tips"));
     $("pscale").hidden = $("bpl").hidden = m !== "scale";
     $("pchord").hidden = m !== "chord";
@@ -5677,19 +5997,45 @@ const x = await dec(`${v}/${m}`);
   $("ptune").onclick = (e) => {
     const b = e.target.closest("[data-s]");
     if (!b) return;
-    const s0 = +b.dataset.s;
+    const s0 = +b.dataset.s,
+      // while listening, tapping a string also means: only this one. Again lets the tuner choose
+      free = tn && tn.only === s0;
+    if (tn) {
+      tn.only = free ? null : s0;
+      tstrings();
+      if (free) return;
+    }
     audio();
     ac.resume();
-    prep([{ n: [[s0, 0, 0]], st: "D" }]).then(() => {
+    const at = (f) => {
+      const o = OP;
+      OP = tun()[1];
+      try {
+        return f();
+      } finally {
+        OP = o;
+      }
+    };
+    at(() => prep([{ n: [[s0, 0, 0]], st: "D" }])).then(() => {
       for (const x of live) {
         try {
           x.stop();
         } catch (z) {}
       }
       live = [];
-      [0, 2.1, 4.2].forEach((t) => note({ n: [[s0, 0, 0]], st: "D" }, ac.currentTime + 0.03 + t, 2.1));
+      at(() =>
+        (tn ? [0] : [0, 2.1, 4.2]).forEach((t) =>
+          note({ n: [[s0, 0, 0]], st: "D" }, ac.currentTime + 0.03 + t, 2.1),
+        ),
+      );
     });
   };
+  // ---- the tuner: hears one string at a time through a microphone or an audio interface
+  $("tno").onclick = () => tshow($("tnr").hidden);
+  $("tnl").onclick = () => (tn ? tstop() : tlisten(S.o.mic));
+  $("tns").onchange = (e) => tlisten(e.target.value, true);
+  document.addEventListener("visibilitychange", () => document.hidden && tstop(), { signal });
+  navigator.mediaDevices?.addEventListener?.("devicechange", () => tn && tinputs(), { signal });
   fit();
   raf = requestAnimationFrame(draw);
   // ---- merge saved records with what is in this browser: the best speed, the longest time and the newest tab win
@@ -5822,7 +6168,10 @@ const x = await dec(`${v}/${m}`);
   if (debug)
     window.__riffGym = {
       relOf,
-      LS,
+      get LS() {
+        return LS;
+      },
+      hear,
       get KL() {
         return KL;
       },
@@ -5903,6 +6252,7 @@ const x = await dec(`${v}/${m}`);
   return {
     destroy() {
       if (dead) return;
+      tstop();
       stop();
       dead = true;
       pending = 0;

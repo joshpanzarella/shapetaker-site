@@ -500,7 +500,6 @@
     #gprac,
     #gclick,
     #gshow,
-    #lin,
     #ltu,
     #pchord .pk
   ) {
@@ -1041,5 +1040,94 @@
     letter-spacing: 0.08em;
     text-transform: lowercase;
     opacity: 0.7;
+  }
+}
+/* the tuner */
+.riff-gym #tno {
+  text-transform: lowercase;
+}
+.riff-gym #tnr {
+  margin: 14px 0 22px;
+  padding: 16px;
+  border: 1px solid var(--p-line);
+  background: var(--p-well);
+}
+.riff-gym #tnr[hidden] {
+  display: none;
+}
+.riff-gym .tn {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.riff-gym #tnn {
+  font: 400 60px/1 var(--rg-display);
+  text-align: center;
+}
+.riff-gym .needle {
+  position: relative;
+  height: 34px;
+  border: 1px solid var(--p-line);
+  background: linear-gradient(var(--p-mut), var(--p-mut)) 50% / 2px 100% no-repeat;
+}
+.riff-gym .needle i {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 50%;
+  width: 8px;
+  margin-left: -4px;
+  background: var(--p-brass);
+  opacity: 0;
+  transition: left 0.12s linear;
+}
+.riff-gym #tnm.on .needle i {
+  opacity: 1;
+}
+.riff-gym #tnm.ok .needle i {
+  background: #5ec2ab;
+}
+.riff-gym #tnm.idle .needle i {
+  opacity: 0.35;
+}
+.riff-gym #tnt {
+  margin-top: 8px;
+  min-height: 1.5em;
+}
+.riff-gym #tnr .small {
+  margin: 10px 0;
+  font-size: 15px;
+  color: var(--p-mut);
+}
+.riff-gym #tnd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.riff-gym #tnd[hidden] {
+  display: none;
+}
+.riff-gym #tns {
+  min-width: 0;
+  max-width: min(320px, 100%);
+}
+.riff-gym #ptune button.ok small {
+  color: #5ec2ab;
+}
+@media (prefers-reduced-motion: reduce) {
+  .riff-gym .needle i {
+    transition: none;
+  }
+}
+@media (max-width: 700px) {
+  .riff-gym #tno {
+    grid-column: 1/-1;
+  }
+  .riff-gym #tnd {
+    width: 100%;
+    flex-wrap: wrap;
   }
 }

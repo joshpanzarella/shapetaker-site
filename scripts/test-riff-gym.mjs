@@ -233,12 +233,93 @@ const recWant = ["down-6-5 1", "up-6-0 0", "down-6-2 -1", "down-3-8 -1", "mute-6
 check("recorded notes are chosen well", JSON.stringify(rec) === JSON.stringify(recWant), JSON.stringify(rec));
 const lessons = await page.evaluate(() => {
   const g = window.__riffGym;
-  return g.LS.filter((l) => {
-    g.lesson(l);
-    return g.cur.len % 4 || (!g.cur.read && !g.cur.jam && !g.cur.ev.length);
-  }).map((l) => l.id);
+  const was = g.S.o.inst;
+  const seen = new Set();
+  const bad = [];
+  let bass = 0;
+  for (const inst of ["bass", "guitar"]) {
+    g.S.o.inst = inst;
+    g.mode("path");
+    if (inst === "bass") bass = g.LS.length;
+    for (const l of g.LS) {
+      g.lesson(l);
+      const c = g.cur;
+      if (seen.has(l.id) || c.len % 4 || (!c.read && !c.jam && (!c.ev.length || !(c.goal >= 50))) || c.ev.some((e) => e.n.some(([s]) => !(s >= 0 && s < (inst === "bass" ? 4 : 6))))) bad.push(l.id);
+      seen.add(l.id);
+    }
+  }
+  g.S.o.inst = was;
+  g.mode("path");
+  return { bad, bass };
 });
-check("every step on the path loads", !lessons.length, `${music.steps} steps ${lessons}`);
+check("every step on both paths loads", !lessons.bad.length && lessons.bass === 39, `guitar ${music.steps}, bass ${lessons.bass} ${lessons.bad}`);
+
+// ---- the tuner: a made-up instrument through a made-up input. The guitar is on the second channel, as on many interfaces
+const pitch = await page.evaluate(() => {
+  const g = window.__riffGym;
+  let worst = 0;
+  for (const sr of [44100, 48000, 96000])
+    for (const hz of [23.12 * 1.335, 41.2, 55.3, 82.41, 97.1, 110, 146.83, 196, 246.94, 329.63, 350]) {
+      const y = new Float32Array(sr > 60000 ? 16384 : 8192);
+      // a weak fundamental and strong overtones, as from a bridge pickup
+      for (let i = 0; i < y.length; i++) for (const [k, a] of [[1, 0.3], [2, 1], [3, 0.7], [4, 0.3]]) y[i] += 0.05 * a * Math.sin((2 * Math.PI * hz * k * i) / sr + k);
+      const h = g.hear(y, sr);
+      worst = Math.max(worst, h ? Math.abs(1200 * Math.log2(h / hz)) : 999);
+    }
+  return { worst, silence: g.hear(new Float32Array(8192), 48000), noise: g.hear(Float32Array.from({ length: 8192 }, () => Math.random() * 0.2 - 0.1), 48000) };
+});
+check("the tuner hears pitch exactly", pitch.worst < 1.5 && pitch.silence === null && pitch.noise === null, `worst ${pitch.worst.toFixed(2)} cents`);
+await page.evaluate(() => {
+  window.fake = { asked: [], cents: -30, midi: 45, deny: false };
+  const md = navigator.mediaDevices ?? {};
+  md.getUserMedia = async (c) => {
+    window.fake.asked.push(c.audio.deviceId?.exact ?? "default");
+    if (window.fake.deny) throw Object.assign(new Error("no"), { name: "NotAllowedError" });
+    const ac = (window.fake.ac ??= new AudioContext());
+    await ac.resume();
+    const out = ac.createMediaStreamDestination();
+    const m = ac.createChannelMerger(2);
+    const o = (window.fake.o = ac.createOscillator());
+    o.type = "triangle";
+    window.fake.play = (midi, cents) => (o.frequency.value = 440 * 2 ** ((midi - 69 + cents / 100) / 12));
+    window.fake.play(window.fake.midi, window.fake.cents);
+    const v = ac.createGain();
+    v.gain.value = 0.1;
+    o.connect(v).connect(m, 0, 1);
+    m.connect(out);
+    o.start();
+    return out.stream;
+  };
+  md.enumerateDevices = async () => [
+    { kind: "audioinput", label: "Built-in Microphone", deviceId: "mic" },
+    { kind: "audioinput", label: "USB Audio Interface", deviceId: "usb" },
+    { kind: "audiooutput", label: "Speakers", deviceId: "out" },
+  ];
+  if (!navigator.mediaDevices) Object.defineProperty(navigator, "mediaDevices", { value: md });
+});
+const says = (t) => page.waitForFunction((x) => document.querySelector("#tnt").textContent.startsWith(x), t, { timeout: 8000 }).then(() => true, () => false);
+await page.click("[data-m=prog]");
+await page.click("#tno");
+await page.click("#tnl");
+const low = await says("Too low");
+const heard = await page.textContent("#tnn");
+await page.evaluate(() => window.fake.play(45, 1));
+const tuned = await says("In tune");
+check("it hears a low A string and then an in-tune one, on the second input", low && heard === "A" && tuned, `${heard}, ${await page.textContent("#tnt")}`);
+await page.waitForFunction(() => document.querySelectorAll("#ptune .ok").length === 1);
+const inputs = await page.$$eval("#tns option", (o) => o.map((x) => x.textContent));
+await page.selectOption("#tns", "usb");
+await page.waitForFunction(() => window.fake.asked.length === 2 && document.querySelector("#tnl").textContent === "Stop listening");
+check("an audio interface can be picked, and is remembered", inputs.join() === "Built-in Microphone,USB Audio Interface" && (await page.evaluate(() => window.fake.asked[1] === "usb" && window.__riffGym.S.o.mic === "usb")), inputs.join(", "));
+await page.click("#go");
+check("playing turns the listening off", (await page.textContent("#tnl")) === "Listen" && !(await page.isVisible("#tnd")));
+await page.waitForFunction(() => document.querySelector("#go").textContent === "Stop");
+await page.click("#go");
+await page.evaluate(() => (window.fake.deny = true));
+await page.click("#tnl");
+check("a blocked microphone is explained", await says("The browser blocked"));
+await page.click("#tno");
+check("the tuner closes", !(await page.isVisible("#tnr")));
 
 // ---- the path: play, rate, move on, remember
 await page.evaluate(() => localStorage.removeItem("riff-gym"));
