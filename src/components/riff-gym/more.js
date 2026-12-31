@@ -397,8 +397,16 @@ export const moreLicks = {
 
 // [the step it follows, id, title, what to do, what it plays, tips]
 const L = (l, g) => ({ l, g, band: 1 });
+const song = (id, part) => ({ x: 1, go: "song", song: id, part, lab: "Open the song" });
 export const moreSteps = {
   guitar: [
+    ["campstrum", "sg1", "Play a whole song", "First light, from the first bar to the last, with a band behind you. Everything in it is something you can already do.", song("first", "r"), ["Start at 50%. Tap a part of the song to loop it until it feels easy.", "When it holds together at 75%, you’re playing a song."]],
+    ["jam1", "sg2", "Take the lead", "Cold coffee, a twelve-bar blues. You play the tune and the solo.", song("coffee", "l"), ["The same call keeps coming back, so learn that first.", "In the stops the whole band waits for you."]],
+    ["write", "sg3", "Be the rhythm section", "Rust and neon. A palm-muted riff, big choruses, two and a half minutes of holding it together.", song("rust", "r"), ["Rest the side of your hand by the bridge for the muted notes."]],
+    ["jam2", "sg4", "Sing it on the guitar", "Rust and neon again, but now you play the melody and the solo.", song("rust", "l"), ["Loop the solo two bars at a time. You can pick the bars under Options."]],
+    ["three", "sg5", "Get funky", "Loose change. Tiny chords, scratches in between, and a line the whole band plays together.", song("change", "r"), ["Keep the hand swinging in sixteenths. Most of them are only scratches."]],
+    ["jz6", "sg6", "A song for after midnight", "Velvet hour, a bossa from start to finish. Learn the chords first, then come back for the tune.", song("velvet", "r"), ["Bass note, then chord. Thumb and fingers work better here than a pick."]],
+    ["song", "sg7", "The big one", "Black lantern. Gallops, taps, a fast run and a chorus that soars.", song("lantern", "l"), ["Nobody learns this in a day. Two bars at a time, half speed, every day."]],
     ["updown", "nut", "Notes by the nut", "Your first small tune, on the two thinnest strings.", { d: "nut", g: 70 }, ["Index finger on fret 1, ring finger on fret 3."]],
     ["emam", "ring", "Let it ring", "The same two chords, one string at a time.", { d: "ring", g: 75 }, ["Keep every finger down until the chord changes."]],
     ["band1", "threech", "The three-chord trick", "G, C and D. Take it slowly. These shapes are bigger than the first ones.", { d: "threech", g: 60 }, ["Move all your fingers at once, even if they land badly at first."]],
@@ -435,6 +443,12 @@ export const moreSteps = {
     ["letter", "drive", "Night drive study", "Fourteen bars with everything you’ve learned.", { d: "drive", g: 75 }, ["One part at a time. Options can loop just those bars."]],
   ],
   bass: [
+    ["b-drive", "b-sg1", "Play a whole song", "First light, from the first bar to the last. Long notes, and everyone leans on you.", song("first"), ["Start at 50%. Tap a part of the song to loop it.", "When it holds together at 75%, you’re playing a song."]],
+    ["b-country", "b-sg2", "A twelve-bar blues", "Cold coffee. Four even steps a bar, and a few stops where nobody plays but the guitar.", song("coffee"), ["Count out loud through the stops."]],
+    ["b-jam", "b-sg3", "Double the riff", "Rust and neon. You and the guitar play the same line, so be exactly together.", song("rust"), ["Turn the notes off and see if you still lock in."]],
+    ["b-write", "b-sg4", "Get funky", "Loose change. Short notes, deep gaps, and one line the whole band plays together.", song("change"), ["The first note of the bar is the one that counts."]],
+    ["b-jz4", "b-sg5", "A song for after midnight", "Velvet hour, a bossa from start to finish.", song("velvet"), ["Long, short, long, short. Look one chord ahead."]],
+    ["b-song", "b-sg6", "The big one", "Black lantern. Two minutes of gallop.", song("lantern"), ["Two fingers, strictly in turn. Stop when your arm gets tight."]],
     ["b-steady", "b-nut1", "Notes by the nut", "Open strings and the first three frets.", { d: "b-nut", g: 75 }, ["Hold each note until the next one starts."]],
     ["b-gap", "b-long", "Long and short", "One note, four rhythms.", { d: "b-rhythm", g: 80 }, ["Try to make the click disappear."]],
     ["b-drive", "b-stairs", "Up the stairs", "Spell out the chords for everyone else.", L("lk-b-chords", 80), ["The same shape works on G, C and D."]],

@@ -1,6 +1,7 @@
 // Checks Riff Gym in a real browser. Start the site first (npm run dev), then: node scripts/test-riff-gym.mjs
 // Another address: node scripts/test-riff-gym.mjs http://localhost:3001
 // Needs the dev server: the music checks use window.__riffGym, which production builds leave out.
+// The songs have their own script, which can run at the same time: node scripts/test-riff-gym-songs.mjs
 // In Safari's engine: BROWSER=webkit node scripts/test-riff-gym.mjs
 import { readFileSync } from "node:fs";
 import { chromium, webkit } from "playwright";
@@ -82,6 +83,7 @@ const music = await page.evaluate(() => {
     drills: g.D.length,
     scales: Object.keys(g.SC).length,
     licks: g.KL.length,
+    songs: g.SONGS.length,
   };
 });
 check("scales and chords are correct", !music.bad.length, `${music.positions} positions, ${music.shapes} shapes ${JSON.stringify(music.bad)}`);
@@ -259,7 +261,7 @@ const lessons = await page.evaluate(() => {
   g.mode("path");
   return { bad, bass };
 });
-check("every step on both paths loads", !lessons.bad.length && lessons.bass === 55, `guitar ${music.steps}, bass ${lessons.bass} ${lessons.bad}`);
+check("every step on both paths loads", !lessons.bad.length && lessons.bass === 61, `guitar ${music.steps}, bass ${lessons.bass} ${lessons.bad}`);
 
 // ---- the tuner: a made-up instrument through a made-up input. The guitar is on the second channel, as on many interfaces
 const pitch = await page.evaluate(() => {
@@ -332,7 +334,7 @@ check("the tuner closes", !(await page.isVisible("#tnr")));
 await page.evaluate(() => localStorage.removeItem("riff-gym"));
 await page.reload();
 await page.waitForFunction(() => window.__riffGym);
-check("a new visitor starts at step 1", (await text("#dl")).startsWith("Step 1 of"));
+check("a new visitor starts at step 1", (await text("#dl")).startsWith("Step 1:"));
 await page.click("#pok");
 await page.click("#pok");
 await page.fill("#bpm", "60");
@@ -477,7 +479,7 @@ check("drills", (await page.locator("#prog [data-d]").count()) === 55);
 
 // choosing a lesson, a drill or a lick puts the practice panel right below the site's header
 const landed = [];
-for (const [m, pickAt, top] of [["path", "#plist details[open] [data-l]", "#ptop"], ["prog", "#prog details[open] [data-d]", "#dn"], ["lick", "#lks details[open] [data-k]", "#dn"]])
+for (const [m, pickAt, top] of [["path", "#plist details[open] [data-l]", "#ptop"], ["prog", "#prog details[open] [data-d]", "#dl"], ["lick", "#lks details[open] [data-k]", "#dl"]])
   for (const width of [1100, 390]) {
     await page.setViewportSize({ width, height: 800 });
     await page.click(`[data-m=${m}]`);
@@ -527,8 +529,8 @@ await page.evaluate(() => (document.documentElement.dataset.theme = "dark"));
 check("it follows the theme toggle", light !== (await ink()), `${light} / ${await ink()}`);
 
 const phone = await open({ viewport: { width: 360, height: 800 } });
-for (const m of ["path", "prog", "lick", "scale", "chord", "mine"]) {
-  await phone.click(`[data-m=${m}]`);
+for (const m of ["song", "prog", "lick", "scale", "chord", "mine", "path"]) {
+  await phone.click(`.md[data-m=${m}]`);
   const w = await phone.evaluate(() => document.documentElement.scrollWidth);
   check(`fits a phone: ${m}`, w <= 360, w);
 }

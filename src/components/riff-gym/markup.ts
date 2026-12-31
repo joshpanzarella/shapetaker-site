@@ -10,29 +10,33 @@ export const markup = `
       <p id="stat"></p>
     </div>
     <div class="row nav">
-      <div class="row" role="group" aria-label="What to practice">
+      <div class="row tabs" role="group" aria-label="What to practice">
         <button type="button" class="md" data-m="path">Start here</button>
-        <button type="button" class="md" data-m="prog">Drills</button>
+        <button type="button" class="md" data-m="song">Songs</button>
         <button type="button" class="md" data-m="lick">Licks</button>
+        <button type="button" class="md" data-m="prog">Drills</button>
         <button type="button" class="md" data-m="scale">Scales</button>
         <button type="button" class="md" data-m="chord">Chords</button>
         <button type="button" class="md" data-m="mine">My tabs</button>
-      </div>
-      <div class="row set">
-        <label id="lin">
-          Instrument
-          <select id="oi">
-            <option value="guitar">Guitar</option>
-            <option value="bass">Bass</option>
-          </select>
-        </label>
-        <label id="ltu">
-          Tuning
-          <select id="ot"></select>
-        </label>
-        <button type="button" class="tg" data-o="left">Left-handed</button>
         <button type="button" id="tno" aria-pressed="false">Tuner</button>
       </div>
+      <details id="setd">
+        <summary id="sets" aria-label="Your instrument"></summary>
+        <div class="set">
+          <label id="lin">
+            Instrument
+            <select id="oi">
+              <option value="guitar">Guitar</option>
+              <option value="bass">Bass</option>
+            </select>
+          </label>
+          <label id="ltu">
+            Tuning
+            <select id="ot"></select>
+          </label>
+          <button type="button" class="tg" data-o="left">Left-handed</button>
+        </div>
+      </details>
     </div>
   </div>
 </div>
@@ -41,10 +45,12 @@ export const markup = `
   <div class="w">
     <div id="ptop" hidden>
       <div class="pb"><i id="pbar"></i></div>
-      <p id="pcnt"></p>
+    </div>
+    <div class="row eye">
+      <p id="dl"></p>
+      <p id="pcnt" hidden></p>
     </div>
     <h2 id="dn"></h2>
-    <p id="dl"></p>
     <p id="dd"></p>
     <p id="dt" hidden></p>
     <div id="pchord" hidden>
@@ -113,13 +119,16 @@ export const markup = `
       <p class="lab">Tap a string to hear it</p>
       <div id="ptune" class="row" role="group" aria-label="Strings"></div>
     </div>
+    <div id="part" class="seg" role="group" aria-label="Your part">
+      <button type="button" data-p="r">Rhythm guitar</button>
+      <button type="button" data-p="l">Lead guitar</button>
+    </div>
     <div id="trn">
       <div class="row ct">
         <button type="button" id="go">Start</button>
         <button type="button" class="tg" id="loop" data-o="loop">Loop off</button>
         <div class="bp">
-          <button type="button" data-b="-5" aria-label="5 slower">−5</button>
-          <button type="button" data-b="-1" aria-label="1 slower">−1</button>
+          <button type="button" data-b="-5" aria-label="5 slower">−</button>
           <input
             id="bpm"
             type="text"
@@ -129,11 +138,16 @@ export const markup = `
             aria-label="Tempo in beats per minute"
             value="60"
           />
-          <button type="button" data-b="1" aria-label="1 faster">+1</button>
-          <button type="button" data-b="5" aria-label="5 faster">+5</button>
+          <button type="button" data-b="5" aria-label="5 faster">+</button>
+        </div>
+        <div id="spd" class="seg" role="group" aria-label="Speed">
+          <button type="button" data-p="50">50%</button>
+          <button type="button" data-p="75">75%</button>
+          <button type="button" data-p="90">90%</button>
+          <button type="button" data-p="100">100%</button>
+          <span id="spb"></span>
         </div>
         <div id="sp">
-          <span id="spn"></span>
           <span id="spg">
             <label for="goal">Goal</label>
             <input id="goal" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Your goal in beats per minute" />
@@ -145,8 +159,9 @@ export const markup = `
       <div class="row hear" role="group" aria-label="What you hear">
         <span class="lab">Hear</span>
         <button type="button" class="tg" data-o="gtr">The notes</button>
-        <button type="button" class="tg" data-o="click">Click</button>
+        <button type="button" class="tg" data-o="oth">Other guitar</button>
         <button type="button" class="tg" data-o="bk">Backing band</button>
+        <button type="button" class="tg" data-o="click">Click</button>
         <button type="button" class="tg" data-o="turn">Take turns</button>
       </div>
       <div id="rate" hidden>
@@ -160,7 +175,17 @@ export const markup = `
       <div class="row" id="nextrow" style="margin-top: 14px" hidden>
         <button type="button" id="nx" class="big"></button>
       </div>
-      <canvas id="roll" aria-label="Scrolling tab for this drill"></canvas>
+      <div id="now"></div>
+      <canvas id="roll" aria-label="Scrolling tab"></canvas>
+      <div id="map">
+        <div class="row">
+          <span id="seekt"></span>
+          <span id="seekm"></span>
+        </div>
+        <input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="Place in the song" />
+        <div class="row" id="secs" role="group" aria-label="Play one part of the song, over and over"></div>
+      </div>
+      <svg id="fb" role="img"></svg>
       <div class="fg">
         <span>
           <i style="background: var(--f1)">1</i>
@@ -184,7 +209,6 @@ export const markup = `
         </span>
         <span id="legp" hidden>Under the tab: i is index, m is middle</span>
       </div>
-      <svg id="fb" role="img"></svg>
       <details id="opts">
         <summary>Options</summary>
         <div class="og" id="gprac">
@@ -212,6 +236,7 @@ export const markup = `
       </div>
           <div class="row">
             <button type="button" class="tg" data-o="climb">Speed up as I play</button>
+            <span id="spn"></span>
           </div>
         </div>
         <div class="og">
@@ -231,8 +256,12 @@ export const markup = `
           Chords
           <select id="bp"></select>
         </label>
+        <label id="ovl">
+          Other guitar
+          <input type="range" id="ov" min="0" max="100" />
+        </label>
         <label>
-          Volume
+          Band volume
           <input type="range" id="bv" min="0" max="100" />
         </label>
       </div>
@@ -248,6 +277,10 @@ export const markup = `
             <button type="button" class="tg" data-o="names">Note names on the neck</button>
           </div>
         </div>
+      </details>
+      <details id="wtab">
+        <summary>The tab, written out</summary>
+        <div id="wt2"></div>
       </details>
     </div>
     <ul class="tp" id="tips"></ul>
@@ -365,17 +398,18 @@ export const markup = `
   <div id="ppath" hidden>
     <h2>the path</h2>
     <p>
-      From never having held one to taking a solo, in one line, for guitar or for bass. A little every day beats a lot on Sunday.
-      You can jump around, but nothing here is out of order by accident.
+      From never having held one to taking a solo, one step at a time. A little every day beats a lot on Sunday.
     </p>
     <div id="plist"></div>
   </div>
+  <div id="psong" hidden>
+    <h2>songs</h2>
+    <p>Whole songs with a band. Drag the tab to move around, or tap a part of the song to loop it.</p>
+    <div class="ds" id="sgs"></div>
+  </div>
   <div id="plick" hidden>
     <h2>licks</h2>
-    <p>
-      Short phrases that already sound like music. Turn on “take turns” to hear one, then play it back. Steal the
-      parts you like and change the rest.
-    </p>
+    <p>Short phrases that already sound like music. Steal the parts you like and change the rest.</p>
     <div id="lks"></div>
   </div>
   <div id="pprog">

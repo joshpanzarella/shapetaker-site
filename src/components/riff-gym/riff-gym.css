@@ -482,7 +482,6 @@
   font: 400 16px var(--rg-label);
   letter-spacing: 0.08em;
   color: var(--p-mut);
-  margin-block: 8px 20px;
 }
 .riff-gym #dd.bigt {
   font-size: 18px;
@@ -651,24 +650,6 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
   }
-  .riff-gym .nav > .row:first-child {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-  }
-  .riff-gym .md {
-    padding: 0 4px;
-    font-size: 17px;
-    white-space: nowrap;
-  }
-  .riff-gym .nav > .set {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 5fr 7fr auto;
-    gap: 8px;
-    align-items: end;
-  }
   .riff-gym .pk {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -691,9 +672,6 @@
   .riff-gym .pk > button,
   .riff-gym #bv {
     width: 100%;
-  }
-  .riff-gym .set button {
-    padding: 0 10px;
   }
   .riff-gym #pos button {
     padding: 0 9px;
@@ -753,7 +731,7 @@
   margin-top: 10px;
   color: var(--mut);
 }
-.riff-gym :is(#bh, #mh, #prog summary b, #lks summary b, .hear .lab, #opts summary, #opts h4) {
+.riff-gym :is(#bh, #mh, #prog summary b, #lks summary b, .hear .lab, #opts summary, #opts h4, #wtab summary, #wtab h4) {
   text-transform: lowercase;
 }
 .riff-gym :is(#prog, #lks) details > p {
@@ -816,13 +794,12 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid var(--mut);
+  color: var(--mut);
   font: 600 14px/1 var(--rg-num);
   letter-spacing: 0;
 }
 .riff-gym .ds .ok i {
   background: var(--teal);
-  border-color: var(--teal);
   color: var(--paper-deep);
 }
 .riff-gym .ds small {
@@ -998,26 +975,24 @@
 .riff-gym .tr:has(#pback[hidden]) .hear [data-o="bk"] {
   display: none;
 }
-.riff-gym #opts {
-  margin-top: 18px;
-  border: 1px solid var(--p-line);
-  background: var(--p-card);
+.riff-gym :is(#opts, #wtab) {
+  margin-top: 6px;
 }
-.riff-gym #opts summary {
+.riff-gym :is(#opts, #wtab) summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 48px;
-  padding: 0 16px;
+  gap: 10px;
+  width: fit-content;
+  min-height: 44px;
   cursor: pointer;
   list-style: none;
   font: 400 18px var(--rg-label);
   letter-spacing: 0.06em;
 }
-.riff-gym #opts summary::-webkit-details-marker {
+.riff-gym :is(#opts, #wtab) summary::-webkit-details-marker {
   display: none;
 }
-.riff-gym :is(#opts, #plist details, #prog details, #lks details) > summary::after {
+.riff-gym :is(#opts, #wtab, #plist details, #prog details, #lks details) > summary::after {
   content: "+";
   font: 400 22px/1 var(--rg-num);
   color: var(--p-brass);
@@ -1030,12 +1005,12 @@
 .riff-gym :is(#plist, #prog, #lks) summary small {
   margin-left: auto;
 }
-.riff-gym :is(#opts, #plist details, #prog details, #lks details)[open] > summary::after {
+.riff-gym :is(#opts, #wtab, #plist details, #prog details, #lks details)[open] > summary::after {
   content: "−";
 }
 .riff-gym .og {
-  padding: 14px 16px 16px;
-  border-top: 1px dotted var(--p-line);
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--p-line);
 }
 .riff-gym .og h4 {
   margin: 0;
@@ -1055,7 +1030,6 @@
 }
 .riff-gym #loop {
   min-height: 56px;
-  min-width: 112px;
 }
 .riff-gym .foot .keep {
   margin: 12px 0 20px;
@@ -1156,11 +1130,386 @@
   }
 }
 @media (max-width: 700px) {
-  .riff-gym #tno {
-    grid-column: 1/-1;
-  }
   .riff-gym #tnd {
     width: 100%;
     flex-wrap: wrap;
+  }
+}
+
+/* ---- one calm layer: only Start, and the thing that is chosen, get a solid shape. Switches are a small lamp and a word */
+.riff-gym .hd {
+  padding-block: clamp(1rem, 2.4vw, 1.75rem) 0.9rem;
+}
+.riff-gym .nav {
+  margin-top: clamp(0.9rem, 2vw, 1.4rem);
+  flex-wrap: nowrap;
+}
+.riff-gym .tabs {
+  gap: 2px;
+  margin-left: -15px;
+}
+.riff-gym .hd .tabs button {
+  border-color: transparent;
+  background: none;
+  padding: 0 15px;
+  font-size: 18px;
+}
+.riff-gym .hd .tabs button:hover {
+  color: var(--ink);
+}
+.riff-gym .hd .tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.riff-gym #setd {
+  position: relative;
+  flex: none;
+}
+.riff-gym #sets {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--mut);
+  font: 400 17px var(--rg-label);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.riff-gym #sets::-webkit-details-marker {
+  display: none;
+}
+.riff-gym #sets::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: -4px 4px 0 10px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.riff-gym #setd[open] #sets::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+.riff-gym #setd .set {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  top: 100%;
+  display: grid;
+  gap: 12px;
+  width: 250px;
+  padding: 16px;
+  border: 1px solid var(--ln);
+  background: var(--paper-deep);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+.riff-gym #setd .set label {
+  display: grid;
+  gap: 4px;
+}
+.riff-gym .eye {
+  justify-content: space-between;
+  margin: 14px 0 8px;
+}
+.riff-gym .tr:has(#ptop[hidden]) .eye {
+  margin-top: 0;
+}
+.riff-gym .tr #dl {
+  margin: 0;
+}
+.riff-gym .pb {
+  height: 3px;
+}
+.riff-gym .ct {
+  gap: 12px 22px;
+}
+/* switches */
+.riff-gym .tr .tg {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--p-mut);
+}
+.riff-gym .tr .tg::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--p-mut);
+  border-radius: 50%;
+}
+.riff-gym .tr .tg:hover {
+  color: var(--p-ink);
+}
+.riff-gym .tr .tg[aria-pressed="true"] {
+  border-color: transparent;
+  background: none;
+  color: var(--p-ink);
+}
+.riff-gym .tr .tg[aria-pressed="true"]::before {
+  border-color: var(--p-teal);
+  background: var(--p-teal);
+  box-shadow: 0 0 7px var(--p-teal);
+}
+.riff-gym .hear {
+  gap: 2px 22px;
+  margin-top: 10px;
+}
+.riff-gym .hear .lab {
+  margin: 0;
+  color: var(--p-mut);
+}
+.riff-gym .og > .row {
+  gap: 8px 22px;
+}
+/* tempo */
+.riff-gym .bp {
+  gap: 0;
+  border: 1px solid var(--p-line);
+}
+.riff-gym .tr .bp button {
+  width: 48px;
+  min-height: 54px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 26px;
+}
+.riff-gym #bpm {
+  width: 84px;
+  height: 54px;
+  border: 0;
+  background: none;
+}
+.riff-gym #goal {
+  border-width: 0 0 1px;
+  background: none;
+}
+/* one choice out of a few */
+.riff-gym .seg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.riff-gym .tr .seg button {
+  border-color: transparent;
+  background: none;
+  color: var(--p-mut);
+}
+.riff-gym .tr .seg button[aria-pressed="true"] {
+  border-color: var(--p-line);
+  background: var(--p-key);
+  color: var(--p-ink);
+}
+/* what the colors mean: small, once you know it you never look again */
+.riff-gym .fg {
+  gap: 4px 14px;
+  margin-top: 4px;
+  color: var(--p-mut);
+  font-size: 15px;
+}
+.riff-gym .fg i {
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  font-size: 11px;
+}
+.riff-gym #roll,
+.riff-gym #fb {
+  margin-top: 12px;
+}
+.riff-gym .tr .tp {
+  color: var(--p-mut);
+}
+/* lists */
+.riff-gym .rg-main .ds button {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--sf) 60%, transparent);
+  min-height: 58px;
+}
+.riff-gym .rg-main .ds button:hover {
+  background: var(--sf);
+}
+.riff-gym .rg-main .ds button[aria-current="true"] {
+  background: var(--sf);
+}
+
+/* ---- songs */
+.riff-gym:not([data-m="song"]) :is(#part, #spd, #now, #map, #wtab, #ovl, [data-o="oth"]),
+.riff-gym[data-m="song"] :is(.bp, #sp, [data-o="turn"], #sty, #prow),
+.riff-gym[data-m="song"][data-part="b"] #ovl,
+.riff-gym[data-m="song"][data-part="r"] #fb {
+  display: none !important;
+}
+.riff-gym[data-m="song"] #prow {
+  display: flex !important;
+}
+.riff-gym[data-m="song"] #prow > label {
+  display: none;
+}
+.riff-gym #part {
+  margin: 14px 0 0 -1px;
+}
+.riff-gym #spb {
+  margin-left: 12px;
+  color: var(--p-mut);
+  font: 400 16px var(--rg-label);
+  letter-spacing: 0.06em;
+}
+.riff-gym #now {
+  display: flex;
+  gap: 12px clamp(28px, 6vw, 72px);
+  margin-top: 16px;
+}
+.riff-gym #now > div {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  align-items: end;
+  gap: 0 16px;
+}
+.riff-gym #now small {
+  color: var(--p-mut);
+  font: 400 15px var(--rg-label);
+  letter-spacing: 0.08em;
+}
+.riff-gym #now b {
+  grid-column: 1;
+  min-width: 2.6ch;
+  font: 400 clamp(30px, 5vw, 44px)/1.1 var(--rg-display);
+}
+.riff-gym #now svg {
+  grid-area: 1/2/3/3;
+  width: 150px;
+}
+.riff-gym #now > div + div {
+  opacity: 0.6;
+}
+.riff-gym[data-m="song"] #roll {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.riff-gym[data-m="song"] #roll:active {
+  cursor: grabbing;
+}
+.riff-gym #map {
+  margin-top: 8px;
+  color: var(--p-mut);
+  font: 400 16px var(--rg-label);
+  letter-spacing: 0.06em;
+}
+.riff-gym #map > .row:first-child {
+  justify-content: space-between;
+}
+.riff-gym #seek {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  accent-color: var(--p-brass);
+  cursor: pointer;
+}
+.riff-gym #secs {
+  gap: 2px;
+}
+.riff-gym .tr #secs button {
+  border-color: transparent;
+  background: none;
+  color: var(--p-mut);
+  padding: 0 12px;
+  font-size: 16px;
+}
+.riff-gym .tr #secs button:hover {
+  color: var(--p-ink);
+}
+.riff-gym .tr #secs button[aria-pressed="true"] {
+  background: var(--p-brass);
+  color: var(--p-dark);
+}
+.riff-gym #ov {
+  width: 130px;
+  min-height: 44px;
+  accent-color: var(--p-teal);
+}
+.riff-gym #wtab h4 {
+  margin: 14px 0 6px;
+  color: var(--p-brass);
+  font: 400 17px var(--rg-label);
+  letter-spacing: 0.08em;
+}
+.riff-gym .bars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 0;
+}
+.riff-gym .bars pre {
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  color: var(--p-ink);
+  font: 400 13px/1.35 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.riff-gym .bars pre b {
+  color: var(--p-brass);
+  font-weight: 700;
+}
+.riff-gym #sgs {
+  margin-top: 18px;
+}
+.riff-gym #sgs button {
+  padding-block: 14px;
+}
+.riff-gym #sgs em {
+  grid-column: 2/4;
+  color: var(--mut);
+  font: 400 16px/1.4 var(--rg-text);
+  letter-spacing: 0;
+}
+@media (max-width: 900px) {
+  .riff-gym .nav {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .riff-gym .tabs {
+    margin-left: 0;
+  }
+}
+@media (max-width: 700px) {
+  .riff-gym .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+  }
+  .riff-gym .hd .tabs button {
+    padding: 0;
+    font-size: 16px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .riff-gym #setd .set {
+    right: auto;
+    left: 0;
+  }
+  .riff-gym #sp {
+    flex-basis: 100%;
+  }
+  .riff-gym #now svg {
+    width: 112px;
+  }
+  .riff-gym #now > div {
+    gap: 0 2px;
+  }
+  .riff-gym #now {
+    gap: 12px 14px;
+  }
+  .riff-gym #ov {
+    width: 100%;
+  }
+  .riff-gym .tr .seg button {
+    padding: 0 12px;
   }
 }

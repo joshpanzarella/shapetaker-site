@@ -20,10 +20,10 @@ const MANUAL_MD_URL = "https://github.com/joshpanzarella/apotheca/blob/main/docs
 
 // scripts/test-riff-gym.mjs checks these against the app.
 const RIFF_GYM_NUMBERS = [
-  { value: 100, label: "steps" },
+  { value: 107, label: "steps" },
   { value: 55, label: "drills" },
   { value: 58, label: "licks" },
-  { value: 12, label: "scales" },
+  { value: 6, label: "songs" },
 ];
 
 const n = (value: number) => value.toLocaleString("en-US");
@@ -136,7 +136,7 @@ export default function ProjectsPage() {
             </div>
             <h2 className="proj-apo__title" id="proj-riff-title">riff gym</h2>
             <p className="proj-apo__lead">
-              a practice gym for guitar and bass. one path, from first note to first solo.
+              a practice gym for guitar and bass. one path, from first note to first solo, and whole songs to play with a band.
             </p>
             <p>
               The tab scrolls, the band plays along, and every note is colored by the finger that plays it. Drills,

@@ -1,7 +1,7 @@
 # Riff Gym
 
-A free practice app for guitar and bass at `/projects/riff-gym`: a step by step path for guitar (100 steps) and
-bass (55 steps), drills, licks from easy to jazz and tapping, a tuner, a scale trainer, chord practice with next-chord ideas, a backing band, and drills made from your own tabs.
+A free practice app for guitar and bass at `/projects/riff-gym`: a step by step path for guitar (107 steps) and
+bass (61 steps), six whole songs, drills, licks from easy to jazz and tapping, a tuner, a scale trainer, chord practice with next-chord ideas, a backing band, and drills made from your own tabs.
 It was built in a Claude chat in December 2026 and moved here so the rest of the work happens in this repo.
 **These files are now the source of truth.** Don't regenerate them from the chat version.
 
@@ -13,16 +13,18 @@ It was built in a Claude chat in December 2026 and moved here so the rest of the
 | `src/components/riff-gym/RiffGym.tsx` | Loads the app in the browser, shuts it down on leaving the page |
 | `src/components/riff-gym/engine.js` | The app: drills, path, scales, chords, sound, drawing. Plain JavaScript |
 | `src/components/riff-gym/more.js` | More drills, licks and steps. **Add new ones here.** Drills say their level, licks their group, steps the step they follow |
+| `src/components/riff-gym/songs.js` | The songs: rhythm, lead and bass parts, chords, sections, band feel. The top of the file explains the notation |
 | `src/components/riff-gym/engine.d.ts` | Types for `mountRiffGym()` and the account storage hook |
 | `src/components/riff-gym/markup.ts` | The HTML. The engine finds parts by `id`, so keep the ids |
 | `src/components/riff-gym/riff-gym.css` | Styles, all scoped under `.riff-gym` |
 | `public/riff-gym/sounds/<voice>/<midi note>.mp3` | Recordings: clean, acoustic, dist, bass, ep |
 | `src/components/riff-gym/recordings.js` | Which of shapetaker's own notes exist. Written by the cutting script, don't edit by hand |
 | `scripts/cut-riff-gym.mjs` | Cuts long recordings into single notes, checks them, and installs them |
-| `scripts/test-riff-gym.mjs` | Browser test (58 checks), in Chromium or Safari's engine |
+| `scripts/test-riff-gym.mjs` | Browser test (59 checks), in Chromium or Safari's engine |
+| `scripts/test-riff-gym-songs.mjs` | The same for the songs and their player (15 checks). Can run at the same time |
 | `public/riff-gym/practice.webp` | The picture on `/projects`: a capture of the A blues scale playing |
 
-Useful places in `engine.js`: `PATH`/`PATHB` (the steps for guitar and bass), `hear`/`tlisten` (the tuner), `lk` (licks), `phrase` (lick notation: bends, slides, vibrato, rests, `t` taps, `%3`/`%2`/`%4` change the grid), `swing` and `feel` (exercises that swing with the band), `STY` (band styles), `PR` (progressions to improvise over), `J` (exercises in parts), `readTab` (pasted tabs), `near`/`wanted` (which recorded note to use), `merge` (combining saved progress), `mk` (drills), `SC` (scales), `OC`/`MV` (chord shapes),
+Useful places in `engine.js`: `PATH`/`PATHB` (the steps for guitar and bass), `hear`/`tlisten` (the tuner), `lk` (licks), `phrase` (lick notation: bends, slides, vibrato, rests, `t` taps, `%3`/`%2`/`%4` change the grid), `swing` and `feel` (exercises that swing with the band), `STY` (band styles), `PR` (progressions to improvise over), `J` (exercises in parts), `readTab` (pasted tabs), `near`/`wanted` (which recorded note to use), `merge` (combining saved progress), `mk` (drills), `songDrill` (one part of a song, plus what the others play), `seek`/`jump` (moving around in a song), `songNow` (chords now and next), `SC` (scales), `OC`/`MV` (chord shapes),
 `nextChords` (chord ideas), `voicing` (shapes that suit the chord before), `relOf` (related chords), `bkBeat` (backing band), `kit` (drums), `draw` (moving tab), `neck` (fretboard).
 The canvas and the SVG fretboard have their colors in the code, not in the CSS.
 
@@ -53,6 +55,7 @@ one string is enough to try it. The app only downloads the notes an exercise nee
 ```bash
 npm run dev
 node scripts/test-riff-gym.mjs      # in a second terminal
+node scripts/test-riff-gym-songs.mjs
 BROWSER=webkit node scripts/test-riff-gym.mjs      # the same in Safari's engine
 npm run lint && npm run build
 ```
@@ -90,14 +93,18 @@ If Playwright has no browser yet: `npx playwright install chromium webkit`.
   plainly as the first lesson. Jazz has its own stage near the end of both paths.
 - The tuner listens through a microphone or an audio interface, whichever the visitor picks. It never starts by itself, and
   nothing it hears is recorded or sent.
+- **Keep it clean.** Josh has asked for this twice. Only Start and the thing that is chosen get a solid shape; switches are a
+  lamp and a word; instrument, tuning and left-handed live in one drawer; anything used now and then goes under Options.
+  A new feature should not add a new row to look at if it can replace one.
+- Songs are original, start at full speed so people hear them first, and change speed without stopping. A part of a song that is
+  picked loops by itself. A song is only rated when it was played whole, all of it at one speed.
 - Instructions stay in plain words. No sheet music, little theory.
 
 ## Next steps, in order
 
 Done: the restyle, the banner on `/projects`, the privacy note at the bottom of the app.
 
-1. **Full songs.** Original ones only. What to build: drag the tab to move through the song, tap a section to loop it, change
-   the speed without changing the pitch, a count-in, and the current and next chord shown large.
+1. **More songs**, once Josh has said which of the first six feel good to play.
 2. **Try it on a real iPhone**, with the silent switch on, and after locking the phone in the middle of a drill.
 3. **Email box, last.** Kit's free plan was the suggestion; check its current terms first. The disabled "get notified"
    button on `/projects/patch-base` could use the same list. The checkbox for news must be separate from any account, and
@@ -115,6 +122,6 @@ Done: the restyle, the banner on `/projects`, the privacy note at the bottom of 
   there are accounts. People can save it to a file and load it again; the privacy note says so.
 - On phones the app asks for "playback" audio, so the silent switch should not mute it, and keeps the screen on while a
   drill plays.
-- When adding drills, licks, steps or scales, update the counts in `scripts/test-riff-gym.mjs` and `RIFF_GYM_NUMBERS`.
+- When adding songs, drills, licks or steps, update the counts in `scripts/test-riff-gym.mjs` and `RIFF_GYM_NUMBERS`.
 - Not checked yet: how it sounds to a human ear, a real iPhone, the tuner with a real microphone or interface, screen readers, and a trademark search for the name.
 - Progress made in the Claude version does not carry over to the site.
