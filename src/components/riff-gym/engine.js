@@ -1232,7 +1232,9 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       return { k, c: A[k][1].map(([a, g, q]) => ({ r: pc(S.sc.k + a), q, t: spell(r, a, g) + q })) };
     },
     style = () =>
-      cur.chords
+      cur.lick
+        ? cur.sty
+        : cur.chords
         ? STY[S.ch.sty]
           ? S.ch.sty
           : slots().every((x) => x[1] === "7")
@@ -2236,6 +2238,266 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       p = bk[i][p];
     }
   };
+  // ---- licks: short original phrases over a band. Same notation as the drills, plus r = rest, b = bend up two frets,
+  // c = curl up a hair under one fret, v = vibrato. Letters can be combined. x*n = n grid steps
+  const phrase = (txt, dur) => {
+    let b = 0,
+      last = null,
+      flip = false;
+    const ev = [];
+    for (const t of txt.trim().split(/\s+/)) {
+      const m = t.match(/^(.*?)([hpsdubcv]*)(?:\*(\d+))?$/),
+        len = dur * (+m[3] || 1);
+      if (m[1] === "r") {
+        b += len;
+        last = null;
+        continue;
+      }
+      const x = m[2],
+        n = m[1].split("+").map((q) => {
+          const a = q.match(/(\d)\/(\d+)\.(\d)/);
+          return [NS - a[1], +a[2], +a[3]];
+        }),
+        k = Math.round((b % 1) / dur),
+        up = dur < 1 && (Math.abs(dur - 1 / 3) < 0.01 ? (last && last.d < 0.4 ? !flip : k > 0) : k % 2 === 1);
+      flip = up;
+      const e = {
+        b,
+        d: len,
+        n,
+        st: x.includes("h") ? "H" : x.includes("p") ? "P" : up ? "U" : "D",
+        sl: x.includes("s"),
+        bd: x.includes("b") ? 2 : x.includes("c") ? 0.7 : 0,
+        vb: x.includes("v"),
+      };
+      if (e.sl && last) e.from = last.n[0][1] - n[0][1];
+      ev.push(e);
+      last = e;
+      b += len;
+    }
+    return { ev, len: Math.round(b), min: dur };
+  };
+  const Q3 = 1 / 3;
+  // [group, what it is about, [id, name, about, notes, grid, chords [root, kind, label], band, key, start, goal, tips]]
+  const lk = {
+    guitar: [
+      [
+        "Easy wins",
+        "A handful of notes, plenty of space. These sound good on day one.",
+        [
+          [
+            "lk-hook", "Three-note hook", "Three notes, said three times, with a small change at the end. That’s how most hooks work.",
+            "3/5.1 3/7.3 2/5.1*3 r*3 3/5.1 3/7.3 2/5.1 3/7.3 3/5.1*2 r*2 3/5.1 3/7.3 2/5.1*3 r*3 2/5.1 3/7.3*3 r*4", 0.5,
+            [[9, "m", "Am"], [5, "", "F"], [0, "", "C"], [7, "", "G"]], "rock", 9, 65, 100,
+            ["The gaps are part of the tune. Let the band fill them.", "Once you know it, change the last note and see what happens."],
+          ],
+          [
+            "lk-qa", "Question and answer", "The first bar asks, the second bar answers and comes home.",
+            "1/5.1*2 2/8.4 2/5.1*3 r*6 1/5.1*2 2/8.4 2/5.1*2 3/7.3 4/7.3v*3 r*3", Q3,
+            [[9, "7", "A7"]], "shuf", 9, 60, 105,
+            ["Long, short, long, short. Let it swing like a walk with a limp.", "Play the question louder and the answer softer."],
+          ],
+          [
+            "lk-slide", "Slide into it", "One slide makes five plain notes sound like singing.",
+            "3/5.3 3/7.3s*3 2/5.1*2 r*2 2/8.4*2 2/5.1 3/7.3*3 r*2 3/5.3 3/7.3s*3 2/5.1*2 r*2 3/7.3 3/5.1v*5 r*2", 0.5,
+            [[0, "", "C"], [7, "", "G"], [9, "m", "Am"], [5, "", "F"]], "ball", 0, 55, 85,
+            ["Pick once, then slide with the same finger and keep pressing the whole way.", "The wavy line is vibrato: rock the finger gently so the note shimmers."],
+          ],
+          [
+            "lk-lane", "Country lane", "Open strings and quick hammer-ons, bright and easygoing.",
+            "4/0.0 4/2.2h 3/0.0 3/2.2h 2/0.0*2 r*2 1/0.0*2 2/3.3 2/0.0 3/0.0*2 r*2 2/3.3*2 2/0.0 3/2.2*3 r*2 3/2.2 3/0.0p 4/2.2 4/0.0p 3/0.0*4", 0.5,
+            [[7, "", "G"], [0, "", "C"], [2, "", "D"], [7, "", "G"]], "rock", 7, 60, 105,
+            ["Let the open strings ring over each other.", "Try it on the Acoustic sound."],
+          ],
+        ],
+      ],
+      [
+        "Blues talk",
+        "Bends, curls and swing. Play less than you think you need to.",
+        [
+          [
+            "lk-bend", "Your first bend", "Push one string until the note climbs, then fall back down to home.",
+            "3/7.3b*5 2/5.1 1/5.1*3 r*3 2/8.4*2 2/5.1 3/7.3*2 3/5.1 4/7.3v*6", Q3,
+            [[9, "7", "A7"]], "shuf", 9, 55, 95,
+            ["“Full” means push until it sounds like the note two frets higher. Play fret 9 first to hear the target.", "Put your index and middle finger behind the ring finger and push with all three.", "Turn your wrist like a doorknob. Don’t push with the finger alone."],
+          ],
+          [
+            "lk-curl", "The curl", "A tiny bend on one note. It’s the most bluesy sound there is.",
+            "4/7.3*2 3/5.1c*4 r*6 4/7.3*2 3/5.1c*3 4/7.3 4/5.1*2 4/7.3v*4", Q3,
+            [[9, "7", "A7"]], "shuf", 9, 55, 100,
+            ["Pull the string down towards the floor, just a little. It shouldn’t reach the next fret.", "Then stop and let the band play. The silence is what makes it cool."],
+          ],
+          [
+            "lk-majmin", "Sweet and sour", "Slip from the sad note to the happy one. Blues players live in that gap.",
+            "3/5.1 3/6.2h*2 2/5.1*3 1/5.1*2 2/7.3 2/5.1*3 3/7.3*2 3/6.2 4/7.3v*3 r*6", Q3,
+            [[9, "7", "A7"]], "shuf", 9, 55, 100,
+            ["The hammer-on from fret 5 to 6 is the whole trick. Make it quick.", "It fits any 12-bar blues in A."],
+          ],
+          [
+            "lk-sixths", "Sliding sixths", "Two notes at once, stepping down the neck. Old-school and always welcome.",
+            "3/9.2+1/9.3*2 3/9.2+1/9.3 3/8.2+1/8.3*2 3/8.2+1/8.3 3/7.2+1/7.3*2 3/7.2+1/7.3 3/6.2+1/5.1*3 r*3 4/7.3*2 3/5.1 3/6.2h*3 r*3", Q3,
+            [[9, "7", "A7"]], "shuf", 9, 55, 100,
+            ["Pluck the two strings with pick and middle finger, or mute the B string with the finger next to it.", "Keep the shape locked as you move down."],
+          ],
+          [
+            "lk-tag", "The turnaround", "How a blues says “here we go again.” Falls down, then climbs back up to the last chord.",
+            "1/5.1 2/8.4 2/5.1 3/8.4 3/7.3 3/5.1 4/7.3*3 r*3 5/5.1 5/6.2 5/7.3v*4 r*6", Q3,
+            [[9, "7", "A7"], [4, "7", "E7"]], "shuf", 9, 50, 90,
+            ["Six even notes, then breathe.", "Use it in the last two bars of a 12-bar blues."],
+          ],
+        ],
+      ],
+      [
+        "Sweet and soulful",
+        "Chords and melody holding hands. Good for quiet songs.",
+        [
+          [
+            "lk-double", "Sunday double stops", "Two strings at a time, following the chords like a backing singer.",
+            "3/4.2+2/3.1*2 3/5.1+2/5.1 3/4.2+2/3.1*3 r*2 3/5.1+2/5.1*2 3/7.1+2/7.1 3/9.2+2/8.1*3 r*2 3/7.1+2/7.1*2 3/5.1+2/5.1 3/7.1+2/7.1*3 r*2 3/5.1+2/5.1*2 3/4.2+2/3.1*4 r*2", 0.5,
+            [[7, "", "G"], [0, "", "C"], [2, "", "D"], [7, "", "G"]], "ball", 7, 55, 90,
+            ["Press both notes before you pick.", "Only two shapes: flat across one fret, or one fret apart."],
+          ],
+          [
+            "lk-lazy", "Lazy afternoon", "Four soft chords spelled out one note at a time, with a melody on top.",
+            "2/5.1 1/5.1 1/8.4*2 1/5.1*2 r*2 2/5.1 2/8.4 1/7.3*2 2/8.4*2 r*2 3/7.3 2/6.2 1/5.1*2 2/6.2*2 r*2 3/5.1 2/5.1 2/8.4*2 1/7.3v*4", 0.5,
+            [[5, "maj7", "Fmaj7"], [4, "m7", "Em7"], [2, "m7", "Dm7"], [0, "maj7", "Cmaj7"]], "ball", 0, 55, 90,
+            ["Listen to the highest note of each bar. That’s the melody, so lean on it.", "Clean sound, light touch."],
+          ],
+          [
+            "lk-follow", "Follow the chords", "Same hand position, but every bar lands on notes from the chord behind it. This is what makes solos sound clever.",
+            "4/7.3 3/5.1 2/5.1 1/5.1 2/5.1*2 r*2 3/7.3 2/7.3 1/5.1 2/7.3*3 r*2 3/5.1 2/6.2 1/5.1 1/8.4*3 r*2 2/5.2 1/4.1 1/7.4*2 1/4.1*2 2/5.2*2", 0.5,
+            [[9, "m", "Am"], [2, "", "D"], [5, "", "F"], [4, "7", "E7"]], "rock", 9, 55, 95,
+            ["Stop on any bar and strum the chord. You’ll hear that the lick is the chord.", "The E7 bar pulls hard back to the start. Let it."],
+          ],
+        ],
+      ],
+      [
+        "Rock",
+        "Turn on Distorted and stand up.",
+        [
+          [
+            "lk-low", "Basement riff", "A low, funky riff with a hole in the middle. The hole is the good part.",
+            "6/0.0*3 6/0.0 r*2 5/0.0 5/2.2h 4/0.0*2 5/2.2*2 6/3.3*2 5/0.0*2 6/0.0*3 6/0.0 r*2 5/0.0 5/2.2h 4/0.0*2 4/2.3*2 r*4", 0.25,
+            [[4, "m7", "Em7"]], "funk", 4, 55, 95,
+            ["Stop the strings dead in the gaps with the side of your picking hand.", "Tap your foot on the beat. Most of the notes fall between the taps."],
+          ],
+          [
+            "lk-high", "Up on the twelfth", "Bend, answer, and end low. A complete little solo in four bars.",
+            "3/14.3b*2 2/12.1 1/12.1*2 2/15.4 2/12.1*2 3/14.3b*2 2/12.1 1/12.1v*4 r 2/15.4*2 2/12.1 3/14.3*2 3/12.1 3/14.3*2 3/12.1 3/14.3h 3/12.1p 4/14.3v*5", 0.5,
+            [[4, "m", "Em"], [0, "", "C"], [2, "", "D"], [4, "m", "Em"]], "rock", 4, 60, 110,
+            ["Get to the top of the bend, then hold it there.", "The last note should last. Give it some vibrato."],
+          ],
+          [
+            "lk-machine", "Round and round", "Three notes spinning over the beat, then one big bend to get out.",
+            "1/8.4 1/5.1p 2/8.4 1/8.4 1/5.1p 2/8.4 1/8.4 1/5.1p 2/8.4 1/8.4 1/5.1p 2/8.4 1/8.4 1/5.1p 2/8.4 2/5.1*3 3/7.3bv*6", Q3,
+            [[9, "m", "Am"], [0, "", "C"]], "rock", 9, 55, 110,
+            ["Lay your index finger flat across both strings and leave it there.", "Repeating yourself is fine. The bend is the punchline."],
+          ],
+        ],
+      ],
+      [
+        "Show off, tastefully",
+        "Faster, but still a tune.",
+        [
+          [
+            "lk-fall", "Waterfall", "Pull-offs tumble down the shape, then climb straight back up into a bend.",
+            "1/8.4 1/5.1p 2/8.4 2/5.1p 3/7.3 3/5.1p 4/7.3 4/5.1p 4/7.3v*4 r*4 4/5.1 4/7.3h 3/5.1 3/7.3h 2/5.1 2/8.4h 1/5.1*2 3/7.3bv*8", 0.25,
+            [[9, "m", "Am"], [0, "", "C"]], "rock", 9, 45, 85,
+            ["Half of these notes aren’t picked, so your picking hand gets a rest.", "Learn the way down and the way up separately."],
+          ],
+          [
+            "lk-spice", "Candlelight", "One unusual note turns a minor tune dramatic.",
+            "1/5.1*2 1/8.4 1/7.3 1/5.1*2 2/5.1*2 1/4.1*2 1/7.4 1/5.2 1/4.1 2/6.3 2/5.2v*2", 0.5,
+            [[9, "m", "Am"], [4, "7", "E7"]], "ball", 9, 60, 110,
+            ["The spicy note is fret 4 on the thinnest string. It only works over the E7, so enjoy it there.", "Shift your hand down one fret for the second bar."],
+          ],
+          [
+            "lk-last", "The last word", "Wait, reach, hold, then walk home. An ending for any slow blues.",
+            "r*3 3/7.3*2 2/5.1 2/8.3bv*6 1/5.1*2 2/8.4 2/5.1 3/7.3 3/5.1 3/6.2h*2 4/7.3v*4", Q3,
+            [[9, "7", "A7"]], "shuf", 9, 45, 85,
+            ["Don’t rush the first bar. The wait makes the bend bigger.", "The bend should reach the same note as fret 5 on the thinnest string. Check it."],
+          ],
+        ],
+      ],
+    ],
+    bass: [
+      [
+        "Grooves that sit",
+        "Lines you could play all night, and people would dance.",
+        [
+          [
+            "lk-b-space", "Leave a gap", "Two notes, a breath, two notes to the next chord.",
+            "4/5.1*3 4/5.1 r*2 3/5.1 3/7.3 3/8.4*3 3/8.4 r*2 3/7.3 3/5.1 4/8.4*3 4/8.4 r*2 3/5.1 3/7.3 2/5.1*3 2/5.1 r*2 3/7.3 3/5.1", 0.5,
+            [[9, "m", "Am"], [5, "", "F"], [0, "", "C"], [7, "", "G"]], "rock", 9, 70, 115,
+            ["Stop the note on purpose. Silence is half of a groove.", "The last two notes of each bar point at the next chord."],
+          ],
+          [
+            "lk-b-fifths", "Slow dance", "Root, fifth, octave, with a small walk back to the top.",
+            "4/8.1*2 3/10.3 2/10.4*3 r*2 4/3.1*2 3/5.3 2/5.4*3 r*2 4/5.1*2 3/7.3 2/7.4*3 r*2 4/1.1*2 3/3.3 2/3.4*3 3/2.2 3/3.3", 0.5,
+            [[0, "", "C"], [7, "", "G"], [9, "m", "Am"], [5, "", "F"]], "ball", 0, 60, 95,
+            ["One shape, four places.", "Let the high note sing before you move."],
+          ],
+          [
+            "lk-b-walk", "Walk with a wink", "A blues walk that skips just before each chord change.",
+            "4/5.2*3 3/4.1*3 3/7.4*3 2/4.1*2 2/5.2 3/5.2*3 2/4.1*3 2/7.4*3 1/4.1*2 1/5.2 2/7.4*3 2/5.2*3 2/4.1*3 3/7.4*3 3/7.4*3 3/6.3*3 3/5.2*3 3/4.1*3", Q3,
+            [[9, "7", "A7"], [2, "7", "D7"], [9, "7", "A7"], [4, "7", "E7"]], "shuf", 9, 65, 125,
+            ["Steady on the beat, lazy on the skip.", "Your index finger stays at fret 4 the whole time."],
+          ],
+        ],
+      ],
+      [
+        "Hooks and fills",
+        "For when it’s your turn. Then get back to the groove.",
+        [
+          [
+            "lk-b-hook", "Hammered hook", "Open strings and two hammer-ons. Heavy without being hard.",
+            "4/0.0*2 4/0.0 4/3.2 3/0.0 3/2.1h 3/0.0p 4/3.2 4/0.0*2 r*2 2/0.0 2/2.1h*3", 0.5,
+            [[4, "m", "Em"]], "rock", 4, 65, 115,
+            ["Mute the open strings with your palm in the gap.", "Dig in on the first note of each bar."],
+          ],
+          [
+            "lk-b-bounce", "Octave bounce", "Low note, high note, and a cheeky answer.",
+            "3/5.1*2 r*2 1/7.4 r 3/5.1*2 r*2 2/5.1 2/7.3 1/5.1*2 2/7.3*2 3/5.1*2 r*2 1/7.4 r 3/5.1*2 r*8", 0.25,
+            [[2, "m7", "Dm7"]], "funk", 2, 55, 95,
+            ["Keep the high notes short, like a tap on the shoulder.", "Half a bar of nothing is allowed. It’s funk."],
+          ],
+          [
+            "lk-b-fill", "Tumble home", "One bar of groove, one quick run down to the root.",
+            "4/5.1*4 4/5.1*2 r*2 4/5.1*4 3/7.3*2 3/5.1*2 1/7.3 1/5.1p 2/7.3 2/5.1p 3/7.3 3/5.1p 4/8.4 4/5.1p*5 r*4", 0.25,
+            [[9, "m", "Am"]], "rock", 9, 50, 90,
+            ["Land on the low A exactly on time. If the run makes you late, slow down.", "Pull-offs do half the work."],
+          ],
+        ],
+      ],
+    ],
+  };
+  let KL = [],
+    KG = [];
+  const licks = () => {
+    tuneFor({ ton: true });
+    const sh = pc(OP[0] - STD[NS][0]);
+    KG = lk[S.o.inst].map(([g, about]) => [g, about]);
+    KL = lk[S.o.inst].flatMap(([g, , a], gi) =>
+      a.map(([id, name, desc, txt, dur, ch, sty, k, start, goal, tips]) => ({
+        id,
+        name,
+        desc,
+        ...phrase(txt, dur),
+        start,
+        goal,
+        tips,
+        sub: `Lick: ${g.toLowerCase()}`,
+        gi,
+        lick: true,
+        mu: true,
+        ton: true,
+        sty,
+        sync: true,
+        root: pc(k + sh),
+        prog: { cb: 4, c: ch.map(([r, q, t]) => ({ r: pc(r + sh), q, t })) },
+      })),
+    );
+  };
   const LC = { guitar: 4, bass: 3 },
     TON = new Set(
       "chords power pedal pent major thirds fours three sweep broken arpmin arpmaj sevenths sweep5 tremolo b-roots b-oct b-fifth b-pent b-major b-arp b-walkln b-fours".split(
@@ -2243,6 +2505,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       ),
     );
   const drills = () => {
+    licks();
     tuneFor({});
     L = LV[S.o.inst];
     D = mk[S.o.inst]().map((a, i) => ({
@@ -2370,6 +2633,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     bbus = ac.createGain();
     bbus.gain.value = S.o.bv / 120;
     bbus.connect(out);
+    // the band spreads out and leaves the middle to the player
+    for (const [k, x] of [["ep", -0.4], ["dist", 0.4]])
+      if (ac.createStereoPanner) {
+        PAN[k] = ac.createStereoPanner();
+        PAN[k].pan.value = x;
+        PAN[k].connect(bbus);
+      }
     const bw = ac.createGain();
     bw.gain.value = 0.5;
     bbus.connect(bw).connect(cv);
@@ -2386,6 +2656,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       ]);
   // recorded guitar notes, every third fret; downloaded the first time a sound is used. If that fails, the built-in string plays
   let gbus, bbus;
+  const PAN = {};
   const VB = {};
   const KEYS = {
     clean: [34, 37, 40, 43, 46, 49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82],
@@ -2435,7 +2706,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     g.gain.setValueAtTime(vol, t);
     g.gain.setValueAtTime(vol, Math.max(t + 0.01, end - 0.04));
     g.gain.linearRampToValueAtTime(0, end + 0.03);
-    q.connect(g).connect(bbus);
+    q.connect(g).connect(PAN[v] || bbus);
     q.start(t, x.at);
     q.stop(end + 0.04);
     keep(q);
@@ -2471,7 +2742,9 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   const note = (e, t, sec) => {
     const N = e.st === "U" ? [...e.n].reverse() : e.n,
       sl = e.st === "H" || e.st === "P",
-      hum = (e.st === "U" ? 0.88 : 1) * (0.94 + Math.random() * 0.12);
+      hum = (e.st === "U" ? 0.86 : e.b % 1 < 0.01 ? 1.05 : 0.97) * (0.95 + Math.random() * 0.1),
+      // softer touches are also darker, as on a real string
+      dark = sl ? 4200 : e.st === "U" ? 6500 : 0;
     N.forEach(([s, f], i) => {
       const q = ac.createBufferSource(),
         g = ac.createGain(),
@@ -2495,10 +2768,32 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         q.playbackRate.value = pl.k;
         g.gain.setValueAtTime(v, at);
       }
+      // a slide starts at the fret it came from, a bend climbs after the pick, vibrato sets in once the note has settled
+      if (e.bd || e.vb || e.from) {
+        const r0 = q.playbackRate.value,
+          up = Math.min(0.2, sec * 0.4),
+          sd = Math.min(0.09, sec * 0.35),
+          v0 = at + Math.max(0.22, e.bd ? up + 0.12 : 0),
+          pitch = (x) => {
+            let y = 0;
+            if (e.from) y += e.from * Math.max(0, 1 - (x - at) / sd);
+            if (e.bd) y += e.bd * (0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, (x - at - 0.03) / up))));
+            if (e.vb && x > v0) y += 0.22 * Math.min(1, (x - v0) / 0.25) * Math.sin(2 * Math.PI * 5.2 * (x - v0));
+            return y;
+          };
+        q.playbackRate.setValueAtTime(r0 * 2 ** (pitch(at) / 12), at);
+        for (let x = at + 0.012; x < end + 0.03; x += 0.012) q.playbackRate.linearRampToValueAtTime(r0 * 2 ** (pitch(x) / 12), x);
+      }
       const cut = Math.min(0.05, sec * 0.25);
       g.gain.setValueAtTime(v, Math.max(at + 0.008, end - cut));
       g.gain.linearRampToValueAtTime(0, end + 0.02);
-      q.connect(g).connect(gbus);
+      if (dark) {
+        const lp = ac.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = dark;
+        lp.Q.value = 0.4;
+        q.connect(lp).connect(g).connect(gbus);
+      } else q.connect(g).connect(gbus);
       q.start(at, rec ? rec.at + (sl ? 0.03 : 0) : 0);
       q.stop(end + 0.03);
       keep(q);
@@ -2716,7 +3011,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       if (t > hz) break;
       ix++;
       if (k === "n") {
-        if (S.o.gtr) note(v, t, (v.d * 60) / seg.b);
+        if (S.o.gtr && !(S.o.turn && seg.i % 2)) note(v, t, (v.d * 60) / seg.b);
       } else if (k === "b") {
         if (backing()) bkBeat(t, 60 / seg.b, (cur.sync ? (sec[0] - 1) * 4 : seg.o) + v);
       } else if (k === "c") {
@@ -2796,13 +3091,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         });
       return;
     }
-    const nd = S.mode === "prog" ? D[d.i + 1] : null;
+    const nd = S.mode === "prog" ? D[d.i + 1] : S.mode === "lick" ? KL[KL.indexOf(d) + 1] : null;
     if (wk) {
       wk.next();
       return;
     }
     if (!was && done(d) && nd) {
-      $("nx").textContent = `Goal reached. Next drill: ${nd.name}`;
+      $("nx").textContent = `Goal reached. Next ${nd.lick ? "lick" : "drill"}: ${nd.name}`;
       $("nx").onclick = () => pick(nd);
       $("nextrow").hidden = false;
     }
@@ -2816,14 +3111,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       w = dn.length ? dn[Math.floor(Date.now() / 864e5) % dn.length] : D[0],
       a = op.find((d) => d !== w) || D[Math.min(20, D.length - 1)],
       b = op.find((d) => d !== w && d !== a && !d.mu) || D.find((d) => d !== w && d !== a),
-      c = D.filter((d) => d.mu && d !== a && d !== b && d !== w).sort(
-        (x, y) => done(x) - done(y) || x.i - y.i,
-      )[0];
+      kn = KL.filter((d) => !done(d)),
+      c = kn[0] || KL[Math.floor(Date.now() / 864e5) % KL.length];
     return [
       [w, "Warm-up"],
       [a, "Main drill"],
       [b, "Second drill"],
-      [c, "Play some music"],
+      [c, "A lick to finish"],
     ];
   };
   let PL = plan();
@@ -2901,6 +3195,16 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           )
           .join("")}</div></details>`,
     ).join("");
+    $("lks").innerHTML = KG.map(([g, t], gi) => {
+      const mine = KL.filter((d) => d.gi === gi),
+        dn = mine.filter(done).length;
+      return `<details${(cur.lick ? cur.gi : 0) === gi ? " open" : ""}><summary><b>${g}</b><small>${dn === mine.length ? "Finished" : `${dn} of ${mine.length}`}</small></summary><p>${t}</p><div class="ds">${mine
+        .map(
+          (d) =>
+            `<button type="button" data-k="${d.id}" class="${done(d) ? "ok" : ""}" aria-current="${d === cur}"><i>${done(d) ? "✓" : "♪"}</i><span>${d.name}</span><small>${best(d) ? best(d) + " of " : "goal "}${d.goal}</small><u style="--p:${Math.min(100, (best(d) / d.goal) * 100)}%"></u></button>`,
+        )
+        .join("")}</div></details>`;
+    }).join("");
     const n = D.filter(done).length;
     $("bh").textContent = `Your bar: ${n} of ${D.length} plates`;
     let o =
@@ -2936,6 +3240,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     }
     cur = d;
     if (d.i !== undefined && S.mode === "prog") S[isB() ? "curb" : "cur"] = d.id;
+    if (d.lick && S.mode === "lick") S.lk = { ...S.lk, [S.o.inst]: d.id };
+    if (S.mode === "prog") {
+      $("pback").hidden = !d.prog;
+      $("sty").hidden = !!d.lick;
+      $("bv").value = S.o.bv;
+    }
     tuneFor(d);
     bpm = tempo(d);
     const bars = Math.max(1, Math.ceil(d.len / 4));
@@ -3047,7 +3357,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     const p = on ? pos() : { x: 0, cd: false },
       px = Math.max(70, Math.min(124, 29 / cur.min)),
       x0 = Math.min(Wd * 0.2, 150),
-      y = (s) => 40 + (NS - 1 - s) * (NS > 4 ? 28 : 36) + (NS === 5 ? 14 : NS === 4 ? 16 : 0),
+      y = (s) => 44 + (NS - 1 - s) * (NS > 4 ? 27 : 35) + (NS === 5 ? 14 : NS === 4 ? 16 : 0),
       Xx = (b) => x0 + (b - p.x) * px;
     cx.fillStyle = "#0b0906";
     cx.fillRect(0, 0, Wd, Hd);
@@ -3155,6 +3465,34 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           }
           cx.globalAlpha = 1;
         }
+        if (e.bd || e.vb) {
+          const [s] = e.n[0],
+            y0 = y(s),
+            w = Math.max(16, Math.min(e.d * px - 20, 90));
+          cx.globalAlpha = p.x > b + e.d ? 0.35 : 1;
+          cx.strokeStyle = cx.fillStyle = "#d7b56d";
+          cx.lineWidth = 2.4;
+          if (e.bd) {
+            cx.beginPath();
+            cx.moveTo(x + 14, y0);
+            cx.quadraticCurveTo(x + 27, y0, x + 27, y0 - 17);
+            cx.stroke();
+            cx.beginPath();
+            cx.moveTo(x + 22, y0 - 16);
+            cx.lineTo(x + 32, y0 - 16);
+            cx.lineTo(x + 27, y0 - 24);
+            cx.fill();
+            cx.font = `700 12px ${FONT}`;
+            cx.fillText(e.bd === 2 ? "full" : "curl", x + 27, y0 - 31);
+          }
+          if (e.vb) {
+            const a0 = x + (e.bd ? 38 : 16);
+            cx.beginPath();
+            for (let i = 0; i <= w; i += 2) cx[i ? "lineTo" : "moveTo"](a0 + i, y0 - 13 + 3 * Math.sin(i * 0.75));
+            cx.stroke();
+          }
+          cx.globalAlpha = 1;
+        }
         const yy = 217;
         cx.strokeStyle = "#fff";
         cx.lineWidth = 2.4;
@@ -3178,6 +3516,14 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       }
     cx.fillStyle = "#fff";
     cx.fillRect(x0 - 1, 22, 2, 178);
+    // taking turns: say whose pass this is
+    if (on && S.o.turn && S.o.gtr && p.x >= 0) {
+      cx.textAlign = "left";
+      cx.fillStyle = p.i % 2 ? "#5ec2ab" : "#cbc6bd";
+      cx.font = `700 16px ${FONT}`;
+      cx.fillText(p.i % 2 ? "Your turn" : "Listen", 10, 14);
+      cx.textAlign = "center";
+    }
     if (on && p.x < 0) {
       cx.fillStyle = "#fff";
       cx.font = `700 54px ${FONT}`;
@@ -3302,6 +3648,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     local();
   };
   A("#rate button").forEach((b) => (b.onclick = () => rate(+b.dataset.r)));
+  $("lks").onclick = (e) => {
+    const b = e.target.closest("[data-k]");
+    if (b) {
+      pick(KL.find((d) => d.id === b.dataset.k));
+      toTop();
+    }
+  };
   $("prog").onclick = (e) => {
     const b = e.target.closest("[data-d]");
     if (b) {
@@ -3789,6 +4142,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           ["Let the open string ring all the way through.", "Turn on Distorted for this one."],
         ],
         [
+          "l-hook",
+          "Your first lick",
+          "Enough exercises. Three notes, a band behind you, and it already sounds like a song.",
+          { l: "lk-hook", g: 70, band: 1 },
+          ["The gaps are part of the tune. Let the band fill them.", "When it feels easy, change the last note and see what happens."],
+        ],
+        [
           "spider",
           "The spider",
           "Up and back down, across every string. If you only do one warm-up a day, make it this.",
@@ -3917,6 +4277,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           ["Try it with your eyes closed once you know it."],
         ],
         [
+          "l-qa",
+          "Say something",
+          "The same shape, used to talk instead of climb. One bar asks, the next one answers.",
+          { l: "lk-qa", g: 75, band: 1 },
+          ["Long, short, long, short. Let it swing.", "Play the question louder and the answer softer."],
+        ],
+        [
           "slur",
           "Notes you don’t pick",
           "Hammer a finger down, or flick one off, and the string sounds without the pick. This is what makes solos flow.",
@@ -3932,6 +4299,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           "One extra note turns the shape bluesy. Pass through it, don’t stop on it.",
           { s: { s: "blues", k: 9, p: 0, pat: "ud", n: 2 }, g: 75 },
           ["The new note is on fret 6 of the A string, and on fret 8 of the G string."],
+        ],
+        [
+          "l-bend",
+          "Bend a note",
+          "Push the string and the note climbs. It’s the most human sound a guitar makes.",
+          { l: "lk-bend", g: 70, band: 1 },
+          ["“Full” means push until it sounds like the note two frets higher. Play fret 9 first to hear the target.", "Put your index and middle finger behind the ring finger and push with all three."],
         ],
         [
           "jam1",
@@ -3997,6 +4371,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
             band: 1,
           },
           ["Rest the side of your picking hand on the strings by the bridge for a tighter, chunkier sound."],
+        ],
+        [
+          "l-low",
+          "Basement riff",
+          "A low, funky riff with a hole in the middle. Lock in with the drums.",
+          { l: "lk-low", g: 70, band: 1 },
+          ["Stop the strings dead in the gaps with the side of your picking hand.", "Tap your foot on the beat. Most of the notes fall between the taps."],
         ],
         [
           "gallop",
@@ -4155,6 +4536,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           ],
         ],
         [
+          "l-double",
+          "Sunday double stops",
+          "Two strings at a time, moving along the neck with the chords.",
+          { l: "lk-double", g: 70, band: 1 },
+          ["Press both notes before you pick.", "Only two shapes: flat across one fret, or one fret apart."],
+        ],
+        [
           "jam2",
           "Jam in a major key",
           "A brighter band. Use the major five-note shape and look for tunes, not speed.",
@@ -4211,6 +4599,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           ["Think one chord ahead the whole time."],
         ],
         [
+          "l-machine",
+          "Round and round",
+          "Speed with a point to it: three spinning notes, then one big bend.",
+          { l: "lk-machine", g: 85, band: 1 },
+          ["Lay your index finger flat across both strings and leave it there.", "The bend is the punchline."],
+        ],
+        [
           "broken",
           "Pick through chords",
           "Hold a shape and pick it one string at a time.",
@@ -4258,6 +4653,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           ["Only one string sounds at a time."],
         ],
         [
+          "l-follow",
+          "Follow the chords",
+          "Arpeggios put to work. Every bar lands on notes from the chord behind it.",
+          { l: "lk-follow", g: 80, band: 1 },
+          ["Stop on any bar and strum the chord. You’ll hear that the lick is the chord."],
+        ],
+        [
           "song",
           "Write a song",
           "Build a chord loop of your own. Start with one chord you like, then use “What could come next?” to find the rest.",
@@ -4288,7 +4690,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   const LS = PATH.flatMap(([st, A_], si) =>
       A_.map(([id, t, w, go, tips]) => ({ id, t, w, go, tips, st, si })),
     ),
-    pdone = (l) => !!S.p[l.id]?.v || (l.go.d && (S.d[l.go.d]?.b || 0) >= l.go.g) || false,
+    pdone = (l) => !!S.p[l.id]?.v || ((l.go.d || l.go.l) && (S.d[l.go.d || l.go.l]?.b || 0) >= l.go.g) || false,
     pnext = () => LS.find((l) => !pdone(l)) || LS[LS.length - 1];
   let les = null;
   const lessonDrill = (l) => {
@@ -4311,6 +4713,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       const d = chordDrill();
       return { ...d, ...base, start: Math.max(40, Math.round((g.g * 0.7) / 5) * 5), goal: g.g };
     }
+    if (g.l)
+      return {
+        ...KL.find((d) => d.id === g.l),
+        ...base,
+        start: Math.max(40, Math.round((g.g * 0.7) / 5) * 5),
+        goal: g.g,
+      };
     if (g.d) {
       const d = mk.guitar().find((a) => a[0] === g.d);
       return {
@@ -4719,7 +5128,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     $("pchord").hidden = m !== "chord";
     $("nxt").hidden = true;
     $("rel").hidden = true;
-    $("pback").hidden = m !== "scale" && m !== "chord";
+    $("pback").hidden = m !== "scale" && m !== "chord" && m !== "lick";
+    if (m === "lick") {
+      $("sty").hidden = true;
+      $("bv").value = S.o.bv;
+    }
+    $("plick").hidden = m !== "lick";
     $("pmine").hidden = m !== "mine";
     $("pprog").hidden = $("pwk").hidden = m !== "prog";
     A(".md").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m));
@@ -4728,6 +5142,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     if (m === "path") lesson(LS.find((l) => l.id === S.les && (was === "path" || !pdone(l))) || pnext());
     else if (m === "scale") scales();
     else if (m === "chord") chordsUI();
+    else if (m === "lick") pick(KL.find((d) => d.id === S.lk?.[S.o.inst]) || KL[0]);
     else if (m === "mine")
       eload(
         S.m[S.mid] && !S.m[S.mid].x && S.m[S.mid].i === S.o.inst && S.m[S.mid].ns === tun()[1].length
@@ -4761,7 +5176,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   };
   setup();
   $("sv").textContent = "Progress is saved in this browser.";
-  if (!["path", "prog", "scale", "chord", "mine"].includes(S.mode)) S.mode = "path";
+  if (!["path", "prog", "lick", "scale", "chord", "mine"].includes(S.mode)) S.mode = "path";
   mode(S.mode);
   const golesson = (l) => {
     lesson(l);
@@ -4851,6 +5266,9 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     window.__riffGym = {
       relOf,
       LS,
+      get KL() {
+        return KL;
+      },
       PATH,
       lesson,
       lessonDrill,

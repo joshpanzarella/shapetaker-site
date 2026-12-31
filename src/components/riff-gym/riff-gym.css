@@ -616,9 +616,6 @@
   .riff-gym #cbx.pre svg {
     max-width: 120px;
   }
-  .riff-gym .md[data-m="path"] {
-    grid-column: 1/-1;
-  }
   .riff-gym #cbx.ro {
     grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
   }
@@ -629,7 +626,7 @@
   .riff-gym .nav > .row:first-child {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(4, auto);
+    grid-template-columns: repeat(3, 1fr);
     gap: 6px;
   }
   .riff-gym .md {
@@ -728,10 +725,10 @@
   margin-top: 10px;
   color: var(--mut);
 }
-.riff-gym :is(#bh, #mh, #prog summary b, .hear .lab, #opts summary, #opts h4) {
+.riff-gym :is(#bh, #mh, #prog summary b, #lks summary b, .hear .lab, #opts summary, #opts h4) {
   text-transform: lowercase;
 }
-.riff-gym #prog details > p {
+.riff-gym :is(#prog, #lks) details > p {
   margin-bottom: 12px;
   color: var(--mut);
 }
@@ -741,10 +738,10 @@
   gap: 8px;
   margin-top: 10px;
 }
-.riff-gym :is(#plist, #prog) details {
+.riff-gym :is(#plist, #prog, #lks) details {
   border-bottom: 1px solid var(--ln);
 }
-.riff-gym :is(#plist, #prog) summary {
+.riff-gym :is(#plist, #prog, #lks) summary {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -753,20 +750,20 @@
   cursor: pointer;
   list-style: none;
 }
-.riff-gym :is(#plist, #prog) summary b {
+.riff-gym :is(#plist, #prog, #lks) summary b {
   font: 400 23px/1.2 var(--rg-display);
   letter-spacing: 0.02em;
 }
-.riff-gym :is(#plist, #prog) summary::-webkit-details-marker {
+.riff-gym :is(#plist, #prog, #lks) summary::-webkit-details-marker {
   display: none;
 }
-.riff-gym :is(#plist, #prog) summary small {
+.riff-gym :is(#plist, #prog, #lks) summary small {
   color: var(--mut);
   font: 400 16px var(--rg-label);
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
-.riff-gym :is(#plist, #prog) .ds {
+.riff-gym :is(#plist, #prog, #lks) .ds {
   margin: 0 0 16px;
 }
 .riff-gym .ds button {
@@ -954,7 +951,7 @@
 .riff-gym:not([data-m="path"], [data-m="prog"]) #pprogress {
   display: none;
 }
-.riff-gym:not([data-m="path"], [data-m="prog"], [data-m="mine"]) .foot {
+.riff-gym:not([data-m="path"], [data-m="prog"], [data-m="mine"], [data-m="lick"]) .foot {
   border-top: 0;
   margin-top: 0;
   padding-top: 0;
@@ -988,20 +985,20 @@
 .riff-gym #opts summary::-webkit-details-marker {
   display: none;
 }
-.riff-gym :is(#opts, #plist details, #prog details) > summary::after {
+.riff-gym :is(#opts, #plist details, #prog details, #lks details) > summary::after {
   content: "+";
   font: 400 22px/1 var(--rg-num);
   color: var(--p-brass);
 }
-.riff-gym :is(#plist, #prog) details > summary::after {
+.riff-gym :is(#plist, #prog, #lks) details > summary::after {
   width: 16px;
   text-align: center;
   color: var(--mut);
 }
-.riff-gym :is(#plist, #prog) summary small {
+.riff-gym :is(#plist, #prog, #lks) summary small {
   margin-left: auto;
 }
-.riff-gym :is(#opts, #plist details, #prog details)[open] > summary::after {
+.riff-gym :is(#opts, #plist details, #prog details, #lks details)[open] > summary::after {
   content: "−";
 }
 .riff-gym .og {
@@ -1019,4 +1016,8 @@
 }
 .riff-gym .foot :first-child {
   margin-top: 0;
+}
+/* nothing to take turns with while the notes are off */
+.riff-gym .hear:has([data-o="gtr"][aria-pressed="false"]) [data-o="turn"] {
+  display: none;
 }

@@ -13,6 +13,7 @@ export const markup = `
       <div class="row" role="group" aria-label="What to practice">
         <button type="button" class="md" data-m="path">Start here</button>
         <button type="button" class="md" data-m="prog">Drills</button>
+        <button type="button" class="md" data-m="lick">Licks</button>
         <button type="button" class="md" data-m="scale">Scales</button>
         <button type="button" class="md" data-m="chord">Chords</button>
         <button type="button" class="md" data-m="mine">My tabs</button>
@@ -115,6 +116,7 @@ export const markup = `
         <button type="button" class="tg" data-o="gtr">The notes</button>
         <button type="button" class="tg" data-o="click">Click</button>
         <button type="button" class="tg" data-o="bk">Backing band</button>
+        <button type="button" class="tg" data-o="turn">Take turns</button>
       </div>
       <div id="rate" hidden>
         <b id="rq"></b>
@@ -330,6 +332,14 @@ export const markup = `
       You can jump around, but nothing here is out of order by accident.
     </p>
     <div id="plist"></div>
+  </div>
+  <div id="plick" hidden>
+    <h2>licks</h2>
+    <p>
+      Short phrases that already sound like music. Turn on “take turns” to hear one, then play it back. Steal the
+      parts you like and change the rest.
+    </p>
+    <div id="lks"></div>
   </div>
   <div id="pprog">
     <h2>the program</h2>

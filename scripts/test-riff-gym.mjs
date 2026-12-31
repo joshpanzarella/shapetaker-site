@@ -80,7 +80,7 @@ const music = await page.evaluate(() => {
     steps: g.LS.length,
     drills: g.D.length,
     scales: Object.keys(g.SC).length,
-    instruments: Object.keys(g.TUN).length,
+    licks: g.KL.length,
   };
 });
 check("scales and chords are correct", !music.bad.length, `${music.positions} positions, ${music.shapes} shapes ${JSON.stringify(music.bad)}`);
@@ -115,6 +115,46 @@ const own = await page.evaluate(() => {
 });
 check("7x0670 is a B minor chord", own.first === "Bm(add9,11) in B minor", own.first);
 check("ideas after your own chords fit", own.ideas > 40 && !own.bad.length, `${own.ideas} ideas ${JSON.stringify(own.bad.slice(0, 4))}`);
+// licks: whole bars, notes a hand can reach, and long notes that agree with the chord behind them
+const licks = await page.evaluate(() => {
+  const g = window.__riffGym;
+  const pc = (m) => ((m % 12) + 12) % 12;
+  const bad = [];
+  let n = 0;
+  const was = g.S.o.inst;
+  for (const inst of ["guitar", "bass"]) {
+    g.S.o.inst = inst;
+    g.drills();
+    const T = g.STD[inst === "bass" ? 4 : 6];
+    for (const l of g.KL) {
+      n++;
+      if (l.len % 4 || (l.len / 4) % l.prog.c.length) bad.push([l.id, "bars", l.len]);
+      const last = l.ev.at(-1);
+      if (last.b + last.d > l.len + 1e-6) bad.push([l.id, "too long"]);
+      l.ev.forEach((e, i) => {
+        const c = l.prog.c[Math.floor(e.b / 4) % l.prog.c.length];
+        const tones = new Set(g.CQ[c.q].map((x) => pc(c.r + x)));
+        for (const x of c.q === "" ? [2, 9, 11] : [2, 9]) tones.add(pc(c.r + x));
+        const at = pc(T[e.n[0][0]] + e.n[0][1] + Math.round(e.bd));
+        // a long note may also lean on the chord, as long as it then steps onto it
+        const nx = l.ev[i + 1];
+        const to = nx && pc(T[nx.n[0][0]] + nx.n[0][1]);
+        const leans = nx && tones.has(to) && Math.min(pc(to - at), pc(at - to)) <= 2;
+        if (e.d >= 1 && !tones.has(at) && !leans) bad.push([l.id, `bar ${Math.floor(e.b / 4) + 1}`, c.t, `${e.n[0]}`]);
+        if (e.sl && !e.from) bad.push([l.id, "slide from nowhere"]);
+        const p = l.ev[i - 1];
+        if ((e.st === "H" || e.st === "P") && (!p || p.n[0][0] !== e.n[0][0] || (e.st === "H") !== e.n[0][1] > p.n[0][1])) bad.push([l.id, "slur", `${e.n[0]}`]);
+        // the hand sits where the index finger would be: it may move a fret or two between neighbors, no more
+        const hand = ([, f, k]) => f - k;
+        if (p && e.n[0][1] && p.n[0][1] && e.b - p.b < 0.4 && Math.abs(hand(e.n[0]) - hand(p.n[0])) > 2) bad.push([l.id, "jump", `${p.n[0]} to ${e.n[0]}`]);
+      });
+    }
+  }
+  g.S.o.inst = was;
+  g.drills();
+  return { n, bad };
+});
+check("licks fit the hand and the chords", licks.n === 24 && !licks.bad.length, `${licks.n} licks ${JSON.stringify(licks.bad)}`);
 const lessons = await page.evaluate(() => {
   const g = window.__riffGym;
   return g.LS.filter((l) => {
@@ -166,6 +206,9 @@ check("a pasted tab is read", (await text("#mm")).startsWith("4 notes"));
 await page.click("[data-m=prog]");
 check("drills", (await page.locator("#prog [data-d]").count()) === 29);
 
+await page.click("[data-m=lick]");
+check("licks tab", (await page.locator("#lks [data-k]").count()) === 18, await text("#dn"));
+
 // ---- living inside the site
 await page.click("#go");
 await page.waitForFunction(() => document.querySelector("#go").textContent === "Stop");
@@ -183,7 +226,7 @@ await page.evaluate(() => (document.documentElement.dataset.theme = "dark"));
 check("it follows the theme toggle", light !== (await ink()), `${light} / ${await ink()}`);
 
 const phone = await open({ viewport: { width: 360, height: 800 } });
-for (const m of ["path", "prog", "scale", "chord", "mine"]) {
+for (const m of ["path", "prog", "lick", "scale", "chord", "mine"]) {
   await phone.click(`[data-m=${m}]`);
   const w = await phone.evaluate(() => document.documentElement.scrollWidth);
   check(`fits a phone: ${m}`, w <= 360, w);

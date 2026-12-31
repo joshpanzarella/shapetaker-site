@@ -1,6 +1,6 @@
 # Riff Gym
 
-A free practice app for guitar and bass at `/projects/riff-gym`: a 53-step path from first note to first solo,
+A free practice app for guitar and bass at `/projects/riff-gym`: a 60-step path from first note to first solo,
 drills, a scale trainer, chord practice with next-chord ideas, a backing band, and drills made from your own tabs.
 It was built in a Claude chat in December 2026 and moved here so the rest of the work happens in this repo.
 **These files are now the source of truth.** Don't regenerate them from the chat version.
@@ -16,10 +16,10 @@ It was built in a Claude chat in December 2026 and moved here so the rest of the
 | `src/components/riff-gym/markup.ts` | The HTML. The engine finds parts by `id`, so keep the ids |
 | `src/components/riff-gym/riff-gym.css` | Styles, all scoped under `.riff-gym` |
 | `public/riff-gym/sounds/<voice>/<midi note>.mp3` | Recordings: clean, acoustic, dist, bass, ep |
-| `scripts/test-riff-gym.mjs` | Browser test (26 checks), in Chromium or Safari's engine |
+| `scripts/test-riff-gym.mjs` | Browser test (29 checks), in Chromium or Safari's engine |
 | `public/riff-gym/practice.webp` | The picture on `/projects`: a capture of the A blues scale playing |
 
-Useful places in `engine.js`: `PATH` (the 53 steps), `mk` (drills), `SC` (scales), `OC`/`MV` (chord shapes),
+Useful places in `engine.js`: `PATH` (the 60 steps), `lk` (licks), `phrase` (lick notation: bends, slides, vibrato, rests), `mk` (drills), `SC` (scales), `OC`/`MV` (chord shapes),
 `nextChords` (chord ideas), `voicing` (shapes that suit the chord before), `relOf` (related chords), `bkBeat` (backing band), `kit` (drums), `draw` (moving tab), `neck` (fretboard).
 The canvas and the SVG fretboard have their colors in the code, not in the CSS.
 
@@ -53,6 +53,9 @@ If Playwright has no browser yet: `npx playwright install chromium webkit`.
   Progress charts only show under "start here" and "drills".
 - Ideas after a chord must sound right after *that* chord. For a chord someone wrote, `voicing` builds a playable shape
   near the same hand position that keeps its ringing strings and stays in the key. Test case: 7x0670, Bm(add9,11).
+- Finger exercises alone get old. Music comes in between: the path mixes licks in with the drills, and the daily workout
+  ends on one. Licks are original phrases, tasteful before fast, with space in them.
+- For the playing engine the target is always more features, better sound, and easier to use.
 - Instructions stay in plain words. No sheet music, little theory.
 
 ## Next steps, in order

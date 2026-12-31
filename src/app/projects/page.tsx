@@ -20,10 +20,10 @@ const MANUAL_MD_URL = "https://github.com/joshpanzarella/apotheca/blob/main/docs
 
 // scripts/test-riff-gym.mjs checks these against the app.
 const RIFF_GYM_NUMBERS = [
-  { value: 53, label: "steps" },
+  { value: 60, label: "steps" },
   { value: 29, label: "drills" },
+  { value: 18, label: "licks" },
   { value: 6, label: "scales" },
-  { value: 2, label: "instruments" },
 ];
 
 const n = (value: number) => value.toLocaleString("en-US");
@@ -140,7 +140,7 @@ export default function ProjectsPage() {
             </p>
             <p>
               The tab scrolls, the band plays along, and every note is colored by the finger that plays it. Drills,
-              scales, chords and your own tabs. No sign-up.
+              licks, scales, chords and your own tabs. No sign-up.
             </p>
             <ul className="proj-apo__numbers" aria-label="riff gym in numbers">
               {RIFF_GYM_NUMBERS.map((item) => (
