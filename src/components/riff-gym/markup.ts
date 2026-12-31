@@ -132,7 +132,15 @@ export const markup = `
           <button type="button" data-b="1" aria-label="1 faster">+1</button>
           <button type="button" data-b="5" aria-label="5 faster">+5</button>
         </div>
-        <p id="sp"></p>
+        <div id="sp">
+          <span id="spn"></span>
+          <span id="spg">
+            <label for="goal">Goal</label>
+            <input id="goal" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Your goal in beats per minute" />
+            BPM
+            <button type="button" id="goalr" hidden></button>
+          </span>
+        </div>
       </div>
       <div class="row hear" role="group" aria-label="What you hear">
         <span class="lab">Hear</span>

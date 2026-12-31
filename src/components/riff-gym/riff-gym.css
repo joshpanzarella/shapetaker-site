@@ -211,8 +211,35 @@
   padding: 0 12px;
 }
 .riff-gym #sp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
   font-size: 15px;
   color: var(--p-mut);
+}
+.riff-gym #spg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.riff-gym :is(#spn, #spg, #goalr)[hidden] {
+  display: none;
+}
+.riff-gym #goal {
+  font: 400 20px/1 var(--rg-display);
+  width: 58px;
+  height: 44px;
+  padding: 0;
+  text-align: center;
+  color: var(--p-ink);
+  background: var(--p-well);
+  border: 1px solid var(--p-line);
+  border-radius: 0;
+}
+.riff-gym #goal:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 .riff-gym #roll {
   display: block;

@@ -406,6 +406,39 @@ await page.keyboard.press("Space");
 check("the space bar stops it", (await page.textContent("#go")) === "Start");
 await page.click("#loop");
 
+// your own goal
+const setGoal = async (v) => {
+  await page.fill("#goal", String(v));
+  await page.press("#goal", "Enter");
+};
+const lickNow = () => page.innerText('#lks [aria-current="true"] small');
+const usual = await page.inputValue("#goal");
+await setGoal(77);
+check("a lick takes your own goal", (await lickNow()).endsWith("77") && (await page.isVisible("#goalr")), await lickNow());
+await setGoal(9999);
+const top = await page.inputValue("#goal");
+await setGoal("");
+check("a goal stays within reach, and an empty one changes nothing", top === "260" && (await page.inputValue("#goal")) === "260");
+await page.click("#goalr");
+check("and goes back to the usual one", (await page.inputValue("#goal")) === usual && !(await page.isVisible("#goalr")), usual);
+await setGoal(88);
+await page.click("[data-m=path]");
+await page.locator("#plist details[open] [data-l]").last().click();
+const stepsWere = await text("#pcnt");
+await setGoal(41);
+await page.reload();
+await page.waitForFunction(() => window.__riffGym);
+check("a step keeps its own goal after a reload", (await page.inputValue("#goal")) === "41" && (await page.innerText('#plist [aria-current="true"] small')).startsWith("41"));
+await page.fill("#bpm", "42");
+await page.press("#bpm", "Space");
+await running("Stop");
+await page.waitForTimeout(11500);
+await page.click("#go");
+await page.click('#rate [data-r="2"]');
+const stepsAre = await text("#pcnt");
+await setGoal(200);
+check("reaching your own goal finishes the step, and raising it later doesn't undo that", stepsAre !== stepsWere && (await text("#pcnt")) === stepsAre, `${stepsWere} > ${stepsAre}`);
+
 // progress to a file and back
 const [file] = await Promise.all([page.waitForEvent("download"), page.click("#sx")]);
 const saved = JSON.parse(readFileSync(await file.path(), "utf8"));
@@ -419,8 +452,10 @@ await page.waitForFunction(() => document.querySelector("#sv").textContent.start
 saved.docs.push({ id: "m-zz", data: { name: "<img src=x onerror=alert(1)>", tab: "e|-1-|", i: "guitar", ns: 6, b: 9, at: 5 } }, { id: "d-__proto__", data: { b: 9 } }, null, { id: "y-soon", data: { s: 5 } });
 await load(saved);
 await page.waitForFunction(() => document.querySelector("#sv").textContent.startsWith("Loaded"));
+const goals = await page.evaluate(() => [Object.values(window.__riffGym.S.d).map((v) => v.g), Object.values(window.__riffGym.S.p).map((v) => v.g)].flat().filter(Boolean).join());
+check("your goals are in the file too", goals === "88,200", goals);
 const back = await page.evaluate(() => ({ steps: document.querySelector("#pcnt").textContent, b: window.__riffGym.S.m.zz.b, y: Object.keys(window.__riffGym.S.y), img: document.querySelectorAll(".riff-gym img").length }));
-check("progress goes to a file and comes back", back.steps === before && back.steps.startsWith("3 of") && back.b === 2 && !back.y.includes("soon") && !back.img, `${back.steps}; ${await text("#sv")}`);
+check("progress goes to a file and comes back", back.steps === before && back.steps.startsWith("4 of") && back.b === 2 && !back.y.includes("soon") && !back.img, `${back.steps}; ${await text("#sv")}`);
 await page.click("[data-m=prog]");
 check("drills", (await page.locator("#prog [data-d]").count()) === 30);
 

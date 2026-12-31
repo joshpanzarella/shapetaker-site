@@ -24,7 +24,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   const outside = (e) => e.target !== document.body && !root.contains(e.target);
   // places where the space bar belongs to the field
   const typing = ({ target: t }) =>
-    /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === "INPUT" && t.id !== "bpm" && t.type !== "range");
+    /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === "INPUT" && !/^(bpm|goal)$/.test(t.id) && t.type !== "range");
   const $ = (i) => root.querySelector("#" + i),
     A = (q, r = root) => [...r.querySelectorAll(q)],
     FC = ["#ffffff", "#e5383b", "#2f7de1", "#ffc300", "#2fa84f"],
@@ -3108,8 +3108,10 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   };
   const best = (d) => S.d[d.id]?.b || 0,
-    done = (d) => best(d) >= d.goal,
-    tempo = (d) => S.d[d.id]?.t || d.start,
+    // the visitor's own goal, if they set one. A step on the path has its own, apart from the same drill elsewhere
+    goalOf = (d) => (d.step ? S.p[d.step] : S.d[d.id])?.g || d.goal,
+    done = (d) => best(d) >= goalOf(d),
+    tempo = (d) => S.d[d.id]?.t || Math.min(d.start, goalOf(d) || d.start),
     firstOpen = () => D.filter((d) => !done(d));
   const progCur = () => D.find((d) => d.id === (isB() ? S.curb : S.cur)) || D[0];
   let cur = progCur(),
@@ -3819,8 +3821,8 @@ const x = await dec(`${v}/${m}`);
           return;
         }
         const every = Math.max(1, Math.round(32 / vw.len));
-        if (S.o.climb && loops % every === 0 && bpm < cur.goal) {
-          b = Math.min(cur.goal, bpm + 4);
+        if (S.o.climb && loops % every === 0 && bpm < goalOf(cur)) {
+          b = Math.min(goalOf(cur), bpm + 4);
           bpm = b;
           paintB();
         }
@@ -3904,7 +3906,7 @@ const x = await dec(`${v}/${m}`);
     push("d-" + d.id, o);
     $("rate").hidden = true;
     if (S.mode === "path" && les) {
-      if (les.go.g && r === 2 && now >= les.go.g) pmark(les, { v: 1 });
+      if (les.go.g && r === 2 && now >= goalOf(d)) pmark(les, { v: 1 });
       paint();
       pathUI();
       if (pdone(les))
@@ -3987,9 +3989,16 @@ const x = await dec(`${v}/${m}`);
   const paintB = () => {
     if (document.activeElement !== $("bpm")) $("bpm").value = bpm;
     const nps = bpm / 60 / cur.min;
-    $("sp").textContent =
-      `${cur.chords || S.mode === "path" ? "" : (nps < 10 ? nps.toFixed(1) : Math.round(nps)) + " notes a second. "}${cur.jam ? "Play along with the band." : `Goal ${cur.goal} BPM.`}`;
-    if (cur.jam || !cur.ev.length) $("sp").textContent = cur.jam ? "Make something up over the chords." : "";
+    $("spn").textContent = cur.jam
+      ? "Make something up over the chords."
+      : cur.chords || S.mode === "path" || !cur.ev.length
+        ? ""
+        : `${nps < 10 ? nps.toFixed(1) : Math.round(nps)} notes a second`;
+    $("spn").hidden = !$("spn").textContent;
+    $("spg").hidden = !!cur.jam || !cur.ev.length || !cur.goal;
+    if (document.activeElement !== $("goal")) $("goal").value = goalOf(cur);
+    $("goalr").hidden = goalOf(cur) === cur.goal;
+    $("goalr").textContent = `Back to ${cur.goal}`;
   };
   function streak() {
     let n = 0,
@@ -4014,7 +4023,7 @@ const x = await dec(`${v}/${m}`);
         `<details name="rg-prog"${(D.includes(cur) ? cur : progCur()).lv === l ? " open" : ""}><summary><b>Level ${l + 1}: ${n}</b><small>${((q) => (q.every(done) ? "Finished" : `${q.filter(done).length} of ${q.length}`))(D.filter((d) => d.lv === l))}</small></summary><p>${t}</p><div class="ds">${D.filter((d) => d.lv === l)
           .map(
             (d) =>
-              `<button type="button" data-d="${d.i}" class="${done(d) ? "ok" : ""}" aria-current="${d === cur}"><i>${done(d) ? "✓" : d.i + 1}</i><span>${d.name}</span><small>${best(d) ? best(d) + " of " : "goal "}${d.goal}</small><u style="--p:${Math.min(100, (best(d) / d.goal) * 100)}%"></u></button>`,
+              `<button type="button" data-d="${d.i}" class="${done(d) ? "ok" : ""}" aria-current="${d === cur}"><i>${done(d) ? "✓" : d.i + 1}</i><span>${d.name}</span><small>${best(d) ? best(d) + " of " : "goal "}${goalOf(d)}</small><u style="--p:${Math.min(100, (best(d) / goalOf(d)) * 100)}%"></u></button>`,
           )
           .join("")}</div></details>`,
     ).join("");
@@ -4024,7 +4033,7 @@ const x = await dec(`${v}/${m}`);
       return `<details name="rg-lks"${(cur.lick ? cur.gi : 0) === gi ? " open" : ""}><summary><b>${g}</b><small>${dn === mine.length ? "Finished" : `${dn} of ${mine.length}`}</small></summary><p>${t}</p><div class="ds">${mine
         .map(
           (d) =>
-            `<button type="button" data-k="${d.id}" class="${done(d) ? "ok" : ""}" aria-current="${d === cur}"><i>${done(d) ? "✓" : "♪"}</i><span>${d.name}</span><small>${best(d) ? best(d) + " of " : "goal "}${d.goal}</small><u style="--p:${Math.min(100, (best(d) / d.goal) * 100)}%"></u></button>`,
+            `<button type="button" data-k="${d.id}" class="${done(d) ? "ok" : ""}" aria-current="${d === cur}"><i>${done(d) ? "✓" : "♪"}</i><span>${d.name}</span><small>${best(d) ? best(d) + " of " : "goal "}${goalOf(d)}</small><u style="--p:${Math.min(100, (best(d) / goalOf(d)) * 100)}%"></u></button>`,
         )
         .join("")}</div></details>`;
     }).join("");
@@ -4443,12 +4452,34 @@ const x = await dec(`${v}/${m}`);
     }
   };
   A("[data-b]").forEach((b) => (b.onclick = () => setB(bpm + +b.dataset.b)));
-  {
-    const q = $("bpm"),
+  const setGoal = (x) => {
+    const v = Math.max(30, Math.min(260, Math.round(x))),
+      g = v === cur.goal ? undefined : v;
+    if (v === goalOf(cur)) return;
+    // a step that is done stays done, even with a higher goal
+    if (cur.step) pmark(les, { g, ...(pdone(les) ? { v: 1 } : {}) });
+    else {
+      S.d[cur.id] = { b: 0, h: [], ...S.d[cur.id], g };
+      push("d-" + cur.id, S.d[cur.id]);
+    }
+    $("nextrow").hidden = !wk;
+    paint();
+    if (cur.step) pathUI();
+  };
+  $("goalr").onclick = () => {
+    setGoal(cur.goal);
+    $("goal").value = goalOf(cur);
+  };
+  // the two number boxes: the tempo, and the goal
+  for (const [id, get, set] of [
+    ["bpm", () => bpm, setB],
+    ["goal", () => goalOf(cur), setGoal],
+  ]) {
+    const q = $(id),
       put = () => {
         const v = parseInt(q.value.replace(/\D/g, ""), 10);
-        if (v) setB(v);
-        q.value = bpm;
+        if (v) set(v);
+        q.value = get();
       };
     q.onfocus = () => q.select();
     q.onblur = put;
@@ -4459,12 +4490,12 @@ const x = await dec(`${v}/${m}`);
     q.onkeydown = (e) => {
       if (e.key === "Enter") q.blur();
       else if (e.key === "Escape") {
-        q.value = bpm;
+        q.value = get();
         q.blur();
       } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
         e.preventDefault();
-        setB((parseInt(q.value, 10) || bpm) + (e.key === "ArrowUp" ? 1 : -1));
-        q.value = bpm;
+        set((parseInt(q.value, 10) || get()) + (e.key === "ArrowUp" ? 1 : -1));
+        q.value = get();
       }
     };
   }
@@ -4547,7 +4578,7 @@ const x = await dec(`${v}/${m}`);
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;
       if (e.code === "Space") {
         e.preventDefault();
-        if (e.target === $("bpm")) e.target.blur();
+        if (e.target === $("bpm") || e.target === $("goal")) e.target.blur();
         if (!e.repeat) $("go").click();
       } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
         if (e.target === document.body) {
@@ -5690,13 +5721,15 @@ const x = await dec(`${v}/${m}`);
     ROUTE = { guitar: PATH, bass: PATHB },
     LSS = { guitar: steps(PATH), bass: steps(PATHB) };
   let LS = LSS[S.o.inst];
-  const pdone = (l) => !!S.p[l.id]?.v || ((l.go.d || l.go.l) && (S.d[l.go.d || l.go.l]?.b || 0) >= l.go.g) || false,
+  const stepGoal = (l) => S.p[l.id]?.g || l.go.g,
+    pdone = (l) => !!S.p[l.id]?.v || ((l.go.d || l.go.l) && (S.d[l.go.d || l.go.l]?.b || 0) >= stepGoal(l)) || false,
     pnext = () => LS.find((l) => !pdone(l)) || LS[LS.length - 1];
   let les = null;
   const lessonDrill = (l) => {
     const g = l.go,
       n = LS.indexOf(l),
       base = {
+        step: l.id,
         name: l.t,
         sub: `Step ${n + 1} of ${LS.length}: ${l.st}`,
         desc: l.w,
@@ -5868,7 +5901,7 @@ const x = await dec(`${v}/${m}`);
     $("plist").innerHTML = ROUTE[S.o.inst].map(([st, A_], si) => {
       const mine = LS.filter((x) => x.si === si),
         dn = mine.filter(pdone).length;
-      return `<details name="rg-plist"${l.si === si ? " open" : ""}><summary><b>${si + 1}. ${st}</b><small>${dn === mine.length ? "Finished" : `${dn} of ${mine.length}`}</small></summary><div class="ds">${mine.map((x) => `<button type="button" data-l="${x.id}" class="${pdone(x) ? "ok" : ""}" aria-current="${x === l}"><i>${pdone(x) ? "✓" : LS.indexOf(x) + 1}</i><span>${x.t}</span><small>${x.go.x ? "read" : x.go.t ? x.go.t + " min" : x.go.g + " BPM"}</small></button>`).join("")}</div></details>`;
+      return `<details name="rg-plist"${l.si === si ? " open" : ""}><summary><b>${si + 1}. ${st}</b><small>${dn === mine.length ? "Finished" : `${dn} of ${mine.length}`}</small></summary><div class="ds">${mine.map((x) => `<button type="button" data-l="${x.id}" class="${pdone(x) ? "ok" : ""}" aria-current="${x === l}"><i>${pdone(x) ? "✓" : LS.indexOf(x) + 1}</i><span>${x.t}</span><small>${x.go.x ? "read" : x.go.t ? x.go.t + " min" : stepGoal(x) + " BPM"}</small></button>`).join("")}</div></details>`;
     }).join("");
   }
   function lesson(l) {
@@ -6283,7 +6316,7 @@ const x = await dec(`${v}/${m}`);
           .slice(-40);
         const lastA = a?.h?.at(-1)?.[0] || 0,
           lastV = v.h?.at(-1)?.[0] || 0;
-        S.d[n] = { b: Math.max(v.b || 0, a?.b || 0), t: (lastA > lastV ? a.t : v.t) || v.t || null, h };
+        S.d[n] = { b: Math.max(v.b || 0, a?.b || 0), t: (lastA > lastV ? a.t : v.t) || v.t || null, h, ...(v.g || a?.g ? { g: v.g || a.g } : {}) };
       } else if (k.startsWith("p-")) {
         const n = k.slice(2),
           a = S.p[n] || {};
@@ -6300,7 +6333,7 @@ const x = await dec(`${v}/${m}`);
     return seen;
   };
   const sync = (seen) => {
-    for (const n in S.d) if (!seen["d-" + n] && S.d[n].h?.length) push("d-" + n, S.d[n]);
+    for (const n in S.d) if (!seen["d-" + n] && (S.d[n].h?.length || S.d[n].g)) push("d-" + n, S.d[n]);
     for (const n in S.p) if (!seen["p-" + n]) push("p-" + n, S.p[n]);
     for (const n in S.m) if (!seen["m-" + n]) push("m-" + n, S.m[n]);
     for (const n in S.y) if (!seen["y-" + n]) push("y-" + n, { s: S.y[n] });
@@ -6323,7 +6356,8 @@ const x = await dec(`${v}/${m}`);
     if (typeof id !== "string" || id.length > 200 || !v || typeof v !== "object") return null;
     const k = id[0],
       n = id.slice(2),
-      num = (x, hi) => (Number.isFinite(x) && x >= 0 && x <= hi ? x : 0);
+      num = (x, hi) => (Number.isFinite(x) && x >= 0 && x <= hi ? x : 0),
+      own = v.g >= 30 && num(v.g, 260) ? { g: Math.round(v.g) } : {};
     if (id[1] !== "-" || !n || n in {}) return null;
     if (k === "d")
       return {
@@ -6334,9 +6368,10 @@ const x = await dec(`${v}/${m}`);
           h: (Array.isArray(v.h) ? v.h : [])
             .filter((x) => Array.isArray(x) && x.length === 3 && x.every(Number.isFinite))
             .slice(-40),
+          ...own,
         },
       };
-    if (k === "p") return { id, data: { ...(v.v ? { v: 1 } : {}), ...(v.k ? { k: 1 } : {}), s: num(v.s, 1e7) } };
+    if (k === "p") return { id, data: { ...(v.v ? { v: 1 } : {}), ...(v.k ? { k: 1 } : {}), s: num(v.s, 1e7), ...own } };
     if (k === "y") return /^\d{4}-\d\d-\d\d$/.test(n) ? { id, data: { s: num(v.s, 86400) } } : null;
     if (k !== "m") return null;
     if (v.x) return { id, data: { x: 1, at: num(v.at, 1e14) } };
