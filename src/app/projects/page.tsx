@@ -4,7 +4,6 @@ import { ArrowRight, BookOpen, ExternalLink } from "lucide-react";
 import { MorphingTitle } from "@/components/MorphingTitle";
 import { FadeIn } from "@/components/FadeIn";
 import { PageHeader } from "@/components/PageHeader";
-import { PanelRow } from "@/components/PanelRow";
 import { HandheldScreen } from "@/components/HandheldScreen";
 import { ModuleTiles, type ModuleTile } from "@/components/ModuleTiles";
 import { groupedModules, moduleKind } from "@/lib/module-types";
@@ -18,9 +17,6 @@ export const metadata = {
 };
 
 const MANUAL_MD_URL = "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md";
-
-// The panels beside the page title, by slug.
-const HEADER_PANELS = ["clairaudient", "legion", "reverie", "fatebinder", "specula", "involution", "nocturne-tv"];
 
 // scripts/test-riff-gym.mjs checks these against the app.
 const RIFF_GYM_NUMBERS = [
@@ -55,7 +51,7 @@ export default function ProjectsPage() {
 
   return (
     <main className="page-shell projects-page">
-      <PageHeader art={<PanelRow slugs={HEADER_PANELS} />}>
+      <PageHeader>
         <MorphingTitle title="projects" as="h1" />
         <p>
           standalone software and vcv rack modules, everything

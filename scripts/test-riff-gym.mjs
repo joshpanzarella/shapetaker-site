@@ -26,7 +26,7 @@ const open = async (options) => {
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("response", (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
   await page.goto(`${base}/projects/riff-gym`);
-  await page.waitForFunction(() => window.__riffGym);
+  await page.waitForFunction(() => window.__riffGym, null, { timeout: 15000 });
   return page;
 };
 
@@ -84,6 +84,37 @@ const music = await page.evaluate(() => {
   };
 });
 check("scales and chords are correct", !music.bad.length, `${music.positions} positions, ${music.shapes} shapes ${JSON.stringify(music.bad)}`);
+// chords people write themselves: the right name and key, and ideas a hand can play that stay in the key
+const own = await page.evaluate(() => {
+  const g = window.__riffGym;
+  const pc = (m) => ((m % 12) + 12) % 12;
+  const T = [40, 45, 50, 55, 59, 64];
+  const read = (t) => {
+    const z = g.readShape(t);
+    return { ...g.nameShape(z.n), n: z.n, own: t };
+  };
+  const bad = [];
+  let ideas = 0;
+  const bm = read("7x0670");
+  const first = `${bm.t} in ${g.nextChords([bm]).key}`;
+  for (const t of ["7x0670", "x32030", "x02000", "x02010", "3x0230", "x79800", "xx0222", "x24400", "0x9900", "x46600", "320002", "x01210"]) {
+    const c = read(t);
+    const N = g.nextChords([c]);
+    const key = new Set((N.K.md === "maj" ? [0, 2, 4, 5, 7, 9, 11] : [0, 2, 3, 5, 7, 8, 10]).map((x) => pc(N.K.k + x)));
+    for (const o of [...N.safe, ...N.bold]) {
+      if (!o.n) continue;
+      ideas++;
+      const fr = o.n.map((x) => x[1]).filter(Boolean);
+      const w = g.nameShape(o.n);
+      if (w.t !== o.t) bad.push([t, o.t, "name", w.t]);
+      if (fr.length && Math.max(...fr) - Math.min(...fr) > 3) bad.push([t, o.t, "stretch"]);
+      if (!o.out && o.n.some(([x, f]) => !key.has(pc(T[x] + f)))) bad.push([t, o.t, "off key"]);
+    }
+  }
+  return { first, ideas, bad };
+});
+check("7x0670 is a B minor chord", own.first === "Bm(add9,11) in B minor", own.first);
+check("ideas after your own chords fit", own.ideas > 40 && !own.bad.length, `${own.ideas} ideas ${JSON.stringify(own.bad.slice(0, 4))}`);
 const lessons = await page.evaluate(() => {
   const g = window.__riffGym;
   return g.LS.filter((l) => {
@@ -125,7 +156,7 @@ await page.fill('#cbx [data-i="3"] [data-k=own]', "x32030");
 await page.press('#cbx [data-i="3"] [data-k=own]', "Enter");
 check("a typed chord gets its name", (await text("#dn")).endsWith("Cadd9"), await text("#dn"));
 check("next-chord ideas appear", (await page.locator("#ns > div").count()) === 6);
-check("a custom chord lists its related chords", (await text("#relt")) === "Chords related to Cadd9", `${await page.locator("#relg button").count()} chords`);
+check("a custom chord lists its related chords", (await text("#relt")) === "More chords that go with Cadd9", `${await page.locator("#relg button").count()} chords`);
 await page.click('#cbx [data-i="3"] [data-a=del]');
 check("a custom chord can be deleted", (await text("#dn")) === "G, D, Em");
 await page.click("[data-m=mine]");

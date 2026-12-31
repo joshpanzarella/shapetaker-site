@@ -110,27 +110,11 @@ export const markup = `
         </div>
         <p id="sp"></p>
       </div>
-      <div class="row pk" id="prow">
-        <label>
-          Play
-          <select id="rp">
-            <option value="0">Until I stop</option>
-            <option value="1">Once</option>
-            <option value="2">2 times</option>
-            <option value="4">4 times</option>
-            <option value="8">8 times</option>
-          </select>
-        </label>
-        <span class="row" id="secr">
-          <label>
-            From bar
-            <select id="s1"></select>
-          </label>
-          <label>
-            to bar
-            <select id="s2"></select>
-          </label>
-        </span>
+      <div class="row hear" role="group" aria-label="What you hear">
+        <span class="lab">Hear</span>
+        <button type="button" class="tg" data-o="gtr">The notes</button>
+        <button type="button" class="tg" data-o="click">Click</button>
+        <button type="button" class="tg" data-o="bk">Backing band</button>
       </div>
       <div id="rate" hidden>
         <b id="rq"></b>
@@ -168,8 +152,45 @@ export const markup = `
         <span id="legp" hidden>Under the tab: i is index, m is middle</span>
       </div>
       <svg id="fb" role="img"></svg>
+      <details id="opts">
+        <summary>Options</summary>
+        <div class="og" id="gprac">
+          <h4>Practice</h4>
+      <div class="row pk" id="prow">
+        <label>
+          Play
+          <select id="rp">
+            <option value="0">Until I stop</option>
+            <option value="1">Once</option>
+            <option value="2">2 times</option>
+            <option value="4">4 times</option>
+            <option value="8">8 times</option>
+          </select>
+        </label>
+        <span class="row" id="secr">
+          <label>
+            From bar
+            <select id="s1"></select>
+          </label>
+          <label>
+            to bar
+            <select id="s2"></select>
+          </label>
+        </span>
+      </div>
+          <div class="row">
+            <button type="button" class="tg" data-o="climb">Speed up as I play</button>
+          </div>
+        </div>
+        <div class="og">
+          <h4>Sound</h4>
+      <div class="row" id="vrow" role="group" aria-labelledby="vl">
+        <span id="vl">Guitar sound</span>
+        <button type="button" class="vc" data-v="clean">Clean</button>
+        <button type="button" class="vc" data-v="acoustic">Acoustic</button>
+        <button type="button" class="vc" data-v="dist">Distorted</button>
+      </div>
       <div class="row pk" id="pback" hidden>
-        <button type="button" class="tg" data-o="bk">Backing band</button>
         <label id="sty">
           Style
           <select id="bs"></select>
@@ -183,21 +204,19 @@ export const markup = `
           <input type="range" id="bv" min="0" max="100" />
         </label>
       </div>
-      <div class="row" style="margin-top: 12px">
-        <button type="button" class="tg" data-o="climb">Speed up as I play</button>
-        <button type="button" class="tg" data-o="click">Click</button>
-        <button type="button" class="tg" data-o="gap">Drop every other bar of click</button>
-        <button type="button" class="tg" data-o="gtr">Play the notes for me</button>
-        <button type="button" class="tg" data-o="drum">Drums</button>
-        <button type="button" class="tg" data-o="fing">Finger numbers on the tab</button>
-        <button type="button" class="tg" data-o="names">Note names on the neck</button>
-      </div>
-      <div class="row" id="vrow" style="margin-top: 12px" role="group" aria-labelledby="vl">
-        <span id="vl">Guitar sound</span>
-        <button type="button" class="vc" data-v="clean">Clean</button>
-        <button type="button" class="vc" data-v="acoustic">Acoustic</button>
-        <button type="button" class="vc" data-v="dist">Distorted</button>
-      </div>
+          <div class="row" id="gclick">
+            <button type="button" class="tg" data-o="drum">Drums</button>
+            <button type="button" class="tg" data-o="gap">Drop every other bar of click</button>
+          </div>
+        </div>
+        <div class="og" id="gshow">
+          <h4>On screen</h4>
+          <div class="row">
+            <button type="button" class="tg" data-o="fing">Finger numbers on the tab</button>
+            <button type="button" class="tg" data-o="names">Note names on the neck</button>
+          </div>
+        </div>
+      </details>
     </div>
     <ul class="tp" id="tips"></ul>
     <div id="pfoot" hidden>
@@ -207,6 +226,11 @@ export const markup = `
         <button type="button" id="pok"></button>
         <button type="button" id="pbk">Back</button>
       </div>
+    </div>
+    <div id="nxt" hidden>
+      <h3>what could come next?</h3>
+      <p id="nk"></p>
+      <div id="ns"></div>
     </div>
     <div id="rel" hidden>
       <div class="row">
@@ -223,11 +247,6 @@ export const markup = `
         </div>
       </div>
       <div id="relg"></div>
-    </div>
-    <div id="nxt" hidden>
-      <h3>what could come next?</h3>
-      <p id="nk"></p>
-      <div id="ns"></div>
     </div>
   </div>
 </div>
@@ -320,7 +339,7 @@ export const markup = `
     </p>
     <div id="prog"></div>
   </div>
-  <div class="pr">
+  <div class="pr" id="pprogress">
     <h2 id="bh">Your bar</h2>
     <p>Every drill you finish loads a plate.</p>
     <svg
@@ -332,6 +351,8 @@ export const markup = `
     <h2 style="margin-top: 26px" id="mh">Last 14 days</h2>
     <div class="wkb" id="wkb"></div>
     <div class="wkl" id="wkl"></div>
+  </div>
+  <div class="pr foot">
     <p id="sv"></p>
     <p class="note">
       <b>Look after your hands.</b>

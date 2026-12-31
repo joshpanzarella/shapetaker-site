@@ -1645,7 +1645,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         : [
             "Look at the next chord before you get there.",
             "Find a finger that stays put, or slides along one string, between two chords.",
-            "If one change keeps failing, use From bar and To bar to loop just those two chords.",
+            "If one change keeps failing, open Options and loop just those two bars.",
           ],
       chords: C,
       map: C[0]?.n || [],
@@ -1709,7 +1709,27 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     ["m(maj7)", [0, 3, 7, 11]],
     ["7♯9", [0, 4, 7, 10, 3]],
     ["6/9", [0, 4, 7, 9, 2]],
+    // from here on the lowest note must be the root: over another bass note these names mislead
+    ["7sus2", [0, 2, 7, 10]],
+    ["maj7sus2", [0, 2, 7, 11]],
+    ["m(add11)", [0, 3, 7, 5]],
+    ["m(add9,11)", [0, 3, 7, 2, 5]],
+    ["m7(11)", [0, 3, 7, 10, 5]],
+    ["m11", [0, 3, 7, 10, 2, 5]],
+    ["m6/9", [0, 3, 7, 9, 2]],
+    ["add11", [0, 4, 7, 5]],
+    ["add9,11", [0, 4, 7, 2, 5]],
+    ["maj13", [0, 4, 7, 11, 9]],
+    ["maj7♯11", [0, 4, 7, 11, 6]],
+    ["maj9♯11", [0, 4, 7, 11, 2, 6]],
+    ["maj9(13)", [0, 4, 7, 11, 2, 9]],
+    ["13", [0, 4, 7, 10, 9]],
+    ["9(13)", [0, 4, 7, 10, 2, 9]],
+    ["9sus4", [0, 5, 7, 10, 2]],
+    ["7♭9", [0, 4, 7, 10, 1]],
+    ["7♯5", [0, 4, 8, 10]],
   ];
+  const TPB = TP.findIndex((z) => z[0] === "7sus2");
   TP.forEach(([q, v]) => (CQ[q] = CQ[q] || v));
   const readShape = (t) => {
     const x = t.trim().toLowerCase(),
@@ -1740,6 +1760,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     for (const r of S_)
       for (const [q, iv] of TP) {
         const w = iv.map((x) => pc(r + x));
+        if (r !== b && TP.findIndex((z) => z[0] === q) >= TPB) continue;
         if (S_.some((x) => !w.includes(x))) continue;
         const miss = w.filter((x) => !S_.includes(x));
         if (miss.length > 1 || (miss.length && (miss[0] !== pc(r + 7) || iv.length < 4))) continue;
@@ -1753,21 +1774,26 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         iv: CQ[best.q],
         t: cname(best.r, best.q) + (best.r === b ? "" : "/" + CR[b]),
       };
+    // no name in the list: say what it is built on and what is added. "m?" keeps a minor chord minor for the ideas below
+    const iv = [0, ...S_.map((x) => pc(x - b)).filter(Boolean).sort((x, y) => x - y)],
+      mn = iv.includes(3) && !iv.includes(4),
+      base = mn ? [0, 3, 7] : iv.includes(4) ? [0, 4, 7] : [0, 7],
+      ADD = { 1: "♭9", 2: "9", 3: "♯9", 5: "11", 6: "♯11", 8: "♭13", 9: "13", 10: "7", 11: "maj7" };
     return {
       r: b,
-      q: "?",
-      iv: [
-        0,
-        ...S_.map((x) => pc(x - b))
-          .filter(Boolean)
-          .sort((x, y) => x - y),
-      ],
-      t: CR[b] + " (custom)",
+      q: mn ? "m?" : "?",
+      iv,
+      t: `${cname(b, mn ? "m" : base.length < 3 ? "5" : "")}(${iv.filter((x) => !base.includes(x)).map((x) => ADD[x]).join(",")})`,
     };
   };
   // ---- what could come next: guess the key, then weigh the usual moves, shared notes and a few borrowed chords
   const isMin = (q) => /^m(?!aj)|^dim/.test(q),
-    FAM = (q) => (isMin(q) ? "m" : "");
+    FAM = (q) => (isMin(q) ? "m" : ""),
+    // sus and power chords have no third, so they fit a major or a minor spot
+    bare = (iv) => !iv.includes(3) && !iv.includes(4),
+    dom = (iv) => iv.includes(4) && iv.includes(10),
+    // chords that lean on another chord: sevenths, and sus chords with a seventh
+    leans = (iv) => iv.includes(10) && !iv.includes(3);
   const DEG = {
     maj: [
       [0, ""],
@@ -1797,10 +1823,10 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         C.forEach((c, i) => {
           const T = c.iv.map((x) => pc(c.r + x)),
             hit = T.filter((x) => set.has(x)).length / T.length,
-            dg = DEG[md].some(([d, q]) => pc(k + d) === c.r && (q === FAM(c.q) || c.q === "5"));
+            dg = DEG[md].some(([d, q]) => pc(k + d) === c.r && (q === FAM(c.q) || bare(c.iv)));
           v += hit + (dg ? 0.6 : 0);
-          if (c.q === "7" && pc(k + 7) === c.r) v += 0.35;
-          if (md === "min" && pc(k + 7) === c.r && !isMin(c.q)) v += 0.35;
+          if (leans(c.iv) && pc(k + 7) === c.r) v += 0.45;
+          if (md === "min" && pc(k + 7) === c.r && c.iv.includes(4)) v += 0.35;
           if (c.r === k && (c.q === "5" || FAM(c.q) === (md === "maj" ? "" : "m")))
             v += (i === 0 ? 0.5 : 0.25) + (i === C.length - 1 ? 0.1 : 0);
         });
@@ -1828,14 +1854,104 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       10: { 0: 1, 8: 0.8, 3: 0.85, 5: 0.5, 7: 0.3 },
     },
   };
+  // ---- shapes that suit the chord before them. A chord with color (added notes, open strings ringing) followed by a
+  // plain beginner shape sounds wrong even when the chord is right, so this looks for a playable shape near the same
+  // hand position that holds on to as many ringing notes as it can, and only adds notes the key allows
+  // Only for chords someone wrote or added from the ideas: a chord picked from the menu keeps the shapes everyone learns
+  const rich = (c) => !isB() && !!c.own && (new Set(c.iv).size > 3 || !["", "m", "5"].includes(c.q));
+  const voicing = (last, r, q, K) => {
+    const T = STD[NS],
+      fam = FAM(q),
+      set = new Set((K.md === "maj" ? [0, 2, 4, 5, 7, 9, 11] : [0, 2, 3, 5, 7, 8, 10]).map((x) => pc(K.k + x))),
+      core = CQ[q],
+      // added notes that flatter each kind of chord. Left out on purpose: a 4th over a major third, a ♭9 or ♭6 over minor
+      add = (fam ? [2, 5, 10] : dom(core) ? [2, 9] : [2, 9, 11, 6]).filter((x) => set.has(pc(r + x))),
+      ok = new Set([...core, ...add].map((x) => pc(r + x))),
+      third = pc(r + core[1]),
+      L = Array(NS).fill(null);
+    last.n.forEach(([x, f]) => (L[x] = f));
+    const lf = L.filter((f) => f),
+      lp = lf.length ? Math.min(...lf) : 1,
+      cnt = last.n.length,
+      size = new Set(last.iv).size,
+      seen = new Set();
+    let best = null;
+    const weigh = (a) => {
+      const id = a.join();
+      if (seen.has(id)) return;
+      seen.add(id);
+      const on_ = a.map((f, x) => [x, f]).filter((x) => x[1] !== null);
+      if (on_.length < Math.max(4, cnt - 1)) return;
+      const m = on_.map(([x, f]) => T[x] + f),
+        P_ = new Set(m.map(pc));
+      if (P_.size < 3 || !P_.has(third) || (dom(core) && !P_.has(pc(r + 10)))) return;
+      if (m.some((v) => v < m[0])) return;
+      const fr = on_.filter((x) => x[1]),
+        lo = fr.length ? Math.min(...fr.map((x) => x[1])) : 0,
+        low = fr.filter((x) => x[1] === lo).map((x) => x[0]),
+        bar = low.length > 1 && !on_.some(([x, f]) => !f && x > low[0]),
+        fing = bar ? fr.length - low.length + 1 : fr.length;
+      if (fing > 4) return;
+      let v = -0.12 * fing - (bar ? 0.3 : 0),
+        gaps = 0;
+      for (let x = on_[0][0]; x < NS; x++) if (a[x] === null) gaps++;
+      v -= gaps * (L.slice(last.n[0][0]).includes(null) ? 0.35 : 0.7);
+      a.forEach((f, x) => {
+        if (f === null || L[x] === null) return;
+        if (f === L[x]) v += f ? 0.8 : 1;
+        else v -= Math.min(5, Math.abs(f - L[x])) * 0.07;
+      });
+      if (lo) v -= Math.abs(lo - lp) * 0.12;
+      v -= Math.abs(P_.size - size) * 0.35;
+      if (!P_.has(pc(r + core[2]))) v -= 0.3;
+      if (P_.has(pc(r + 6)) && !fam) v -= 0.5;
+      for (let i = 0; i < m.length; i++)
+        for (let j = i + 1; j < m.length; j++) {
+          const d = Math.abs(m[j] - m[i]);
+          if (d === 13 || d === 25) v -= 2.5;
+          else if (d === 1) v -= 0.9;
+          else if (d && d < 5 && Math.min(m[i], m[j]) < 45) v -= 0.5;
+        }
+      if (best && v <= best.v) return;
+      const n = on_.map(([x, f]) => [x, f, 0]),
+        w = nameShape(n);
+      if (w.r !== r || w.t.includes("/" + CR[pc(m[0])]) || !CQ[w.q] || FAM(w.q) !== fam) return;
+      best = { v, n, q: w.q, t: w.t, iv: w.iv };
+    };
+    for (let s0 = 0; s0 <= NS - 4; s0++)
+      for (let f0 = pc(r - T[s0]); f0 <= 12; f0 += 12)
+        for (let lo = f0 ? Math.max(1, f0 - 3) : 1; lo <= (f0 || 9); lo++) {
+          const a = Array(NS).fill(null);
+          a[s0] = f0;
+          const go = (x, gaps) => {
+            if (x === NS) return weigh([...a]);
+            for (let f = lo; f <= lo + 3; f++)
+              if (ok.has(pc(T[x] + f))) {
+                a[x] = f;
+                go(x + 1, gaps);
+              }
+            if (ok.has(pc(T[x]))) {
+              a[x] = 0;
+              go(x + 1, gaps);
+            }
+            a[x] = null;
+            if (gaps < 1) go(x + 1, gaps + 1);
+          };
+          go(s0 + 1, 0);
+        }
+    if (!best) return null;
+    suggest([{ n: best.n }]);
+    return best;
+  };
   const nextChords = (C) => {
     if (!C.length) return null;
     const K = keyOf(C),
       k = K.k,
       last = C[C.length - 1],
-      blues = C.every((c) => c.q === "7"),
+      blues = C.length > 1 && C.every((c) => c.q === "7"),
       pow = C.every((c) => c.q === "5"),
-      sev = !blues && C.filter((c) => /7|9/.test(c.q)).length * 2 > C.length,
+      sev = !blues && !rich(last) && C.filter((c) => /7|9/.test(c.q)).length * 2 > C.length,
+      col = !blues && !pow && rich(last),
       nmK = (K.md === "min" ? KN.min : KN.maj)[k] + (K.md === "min" ? " minor" : " major"),
       dl = pc(last.r - k),
       O = [];
@@ -1843,17 +1959,20 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       const r = pc(k + d);
       if (r === last.r && (q === last.q || FAM(q) === FAM(last.q))) return;
       if (O.some((o) => o.r === r && FAM(o.q) === FAM(q))) return;
-      const T = CQ[q].map((x) => pc(r + x)),
+      const V_ = col ? voicing(last, r, q, K) : null,
+        T = (V_ ? V_.iv : CQ[q]).map((x) => pc(r + x)),
         L_ = last.iv.map((x) => pc(last.r + x)),
-        sh = T.filter((x) => L_.includes(x)).length;
+        sh = T.filter((x) => L_.includes(x)).length,
+        held = V_ ? V_.n.filter(([x, f]) => last.n.some((z) => z[0] === x && z[1] === f)).length : 0;
       O.push({
         r,
         q,
         out: !!out,
         v: w + sh * 0.1,
         sh,
-        why: typeof why === "function" ? why(sh) : why,
-        t: cname(r, q),
+        why: typeof why === "function" ? why(sh, held) : why,
+        t: V_ ? V_.t : cname(r, q),
+        n: V_?.n,
       });
     };
     const Q7 = (d, q) =>
@@ -1870,13 +1989,15 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
               : q,
       mv = MOVE[K.md][dl] || {},
       home = cname(k, Q7(0, K.md === "min" ? "m" : ""));
-    const say = (d, sh) =>
+    const say = (d, sh, held = 0) =>
       d === 0
         ? "Comes home. A good place to end or start again."
         : d === 7 && (K.md === "maj" || blues)
           ? `Builds tension that wants to go back to ${home}.`
+          : held >= 2
+            ? `${["Two", "Three", "Four", "Five"][held - 2]} strings stay exactly where they are, so it flows out of ${last.t}.`
           : sh >= 2
-            ? `Shares ${sh === 2 ? "two" : "three"} notes with ${last.t}, so it moves gently.`
+            ? `Shares ${["two", "three", "four", "five", "six"][sh - 2]} notes with ${last.t}, so it moves gently.`
             : sh === 1
               ? `Shares one note with ${last.t}. A stronger step.`
               : `No notes in common with ${last.t}, so it feels like a clear move.`;
@@ -1886,7 +2007,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         [5, 0.95],
         [7, 0.9],
       ].forEach(([d, w]) => add(d, "7", dl === d ? 0 : w, (sh) => say(d, sh)));
-    else DEG[K.md].forEach(([d, q]) => add(d, Q7(d, q), mv[d] ?? 0.4, (sh) => say(d, sh)));
+    else DEG[K.md].forEach(([d, q]) => add(d, Q7(d, q), mv[d] ?? 0.4, (sh, held) => say(d, sh, held)));
     const A7 = pow ? "5" : "7",
       MJ = pow ? "5" : "",
       MN = pow ? "5" : "m";
@@ -1917,7 +2038,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       add(1, MJ, 0.5, "Dark and heavy, a half step above home.", 1);
     }
     O.sort((a, b) => b.v - a.v);
-    return { key: nmK, safe: O.filter((o) => !o.out).slice(0, 4), bold: O.filter((o) => o.out).slice(0, 2) };
+    return { key: nmK, K, all: O, safe: O.filter((o) => !o.out).slice(0, 4), bold: O.filter((o) => o.out).slice(0, 2) };
   };
   // ---- make your own: read ASCII tab
   const readTab = (txt, npb, sp) => {
@@ -2773,12 +2894,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     A(".vc").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === S.o.voice));
     $("prog").innerHTML = L.map(
       ([n, t], l) =>
-        `<div class="lv"><h3>Level ${l + 1}: ${n}</h3><p>${t}</p><div class="ds">${D.filter((d) => d.lv === l)
+        `<details${(D.includes(cur) ? cur : progCur()).lv === l ? " open" : ""}><summary><b>Level ${l + 1}: ${n}</b><small>${((q) => (q.every(done) ? "Finished" : `${q.filter(done).length} of ${q.length}`))(D.filter((d) => d.lv === l))}</small></summary><p>${t}</p><div class="ds">${D.filter((d) => d.lv === l)
           .map(
             (d) =>
               `<button type="button" data-d="${d.i}" class="${done(d) ? "ok" : ""}" aria-current="${d === cur}"><i>${done(d) ? "✓" : d.i + 1}</i><span>${d.name}</span><small>${best(d) ? best(d) + " of " : "goal "}${d.goal}</small><u style="--p:${Math.min(100, (best(d) / d.goal) * 100)}%"></u></button>`,
           )
-          .join("")}</div></div>`,
+          .join("")}</div></details>`,
     ).join("");
     const n = D.filter(done).length;
     $("bh").textContent = `Your bar: ${n} of ${D.length} plates`;
@@ -3175,6 +3296,11 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         });
       }),
   );
+  $("opts").open = !!S.o.opts;
+  $("opts").ontoggle = () => {
+    S.o.opts = $("opts").open;
+    local();
+  };
   A("#rate button").forEach((b) => (b.onclick = () => rate(+b.dataset.r)));
   $("prog").onclick = (e) => {
     const b = e.target.closest("[data-d]");
@@ -3386,7 +3512,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         return;
       }
       const w = nameShape(z.n);
-      sl[i] = [w.r, CQ[w.q] ? w.q : "", 0, z.s];
+      sl[i] = [w.r, CQ[w.q] ? w.q : FAM(w.q), 0, z.s];
       relI = i;
     } else if (k === "r") {
       if (+v < 0) sl.splice(i, 1);
@@ -3433,14 +3559,14 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     }
     if (b.id === "rela") {
       const sl = edit();
-      sl.push([relP.r, relP.q, 0]);
+      sl.push(relP.n ? [relP.r, FAM(relP.q), 0, frets(relP)] : [relP.r, relP.q, 0]);
       setCh({ set: "own", sl });
       return;
     }
     if (b.dataset.r === undefined) return;
     relP = relL[+b.dataset.r];
     A("#relg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-    const n = shapeOf(relP),
+    const n = relP.n || shapeOf(relP),
       c = cur.chords[relI];
     $("relp").hidden = false;
     $("relb").innerHTML = cbox({ t: relP.t, n });
@@ -3454,14 +3580,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   let NX = [];
   function nextUI(d) {
     const C = d.chords,
-      z = nextChords(C.map((c) => ({ r: c.r, q: c.q, iv: c.iv, t: c.t })));
+      z = nextChords(C);
     $("nxt").hidden = !z;
     if (!z) return;
     $("nk").textContent =
       `${C.length > 1 ? "Together, these sound like they’re in" : "Starting from this chord, the likely key is"} ${z.key}. Ideas to follow ${C[C.length - 1].t}:`;
     NX = [...z.safe, ...z.bold].map((o) => {
-      const n = isB() ? btone(o.r, o.q) : (shapes(o.r, o.q)[0] || shapes(o.r, "")[0]).n;
-      return { ...o, n };
+      return { ...o, own: !!o.n, n: o.n || shapeOf(o) };
     });
     $("ns").innerHTML = NX.map(
       (o, i) =>
@@ -3474,7 +3599,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     const o = NX[+e.target.closest("[data-x]").dataset.x];
     if (h === "2") {
       const sl = edit();
-      sl.push([o.r, o.q, 0]);
+      sl.push(o.own ? [o.r, FAM(o.q), 0, frets(o)] : [o.r, o.q, 0]);
       setCh({ set: "own", sl });
       return;
     }
@@ -4203,51 +4328,46 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     S.p[l.id] = { ...(S.p[l.id] || {}), ...v };
     push("p-" + l.id, S.p[l.id]);
   };
-  // ---- every chord related to one chord: same root, shared notes, and the keys it belongs to
+  // ---- chords related to one chord: its key, the same root in other colors, borrowed chords, and the next best key
   let relI = -1,
     relL = [],
     relP = null;
   const relOf = (c) => {
     const T = [...new Set(c.iv.map((x) => pc(c.r + x)))],
-      has = (r, q) => CQ[q].map((x) => pc(r + x)).filter((x) => T.includes(x)),
-      mkc = (r, q) => ({ r, q, t: cname(r, q), sh: has(r, q) }),
-      G = [],
-      Q = ["", "m", "7", "m7", "maj7"],
-      same = (r, q) => r === c.r && q === c.q;
+      N = nextChords([c]),
+      { k, md } = N.K,
+      mkc = (r, q) => ({ r, q, t: cname(r, q), sh: CQ[q].map((x) => pc(r + x)).filter((x) => T.includes(x)) }),
+      sh = (o) => ({ ...o, sh: [...new Set((o.n ? nameShape(o.n).iv : CQ[o.q]).map((x) => pc(o.r + x)))].filter((x) => T.includes(x)) }),
+      G = [[`Fits right in: ${N.key}`, N.all.filter((o) => !o.out).map(sh)]];
+    // the same root, without turning a minor chord major or the other way round
+    const third = bare(c.iv) ? null : isMin(c.q) ? 3 : 4;
     G.push([
-      `Other kinds of ${CR[c.r]}`,
-      CN.map((z) => z[0])
-        .filter((q) => !same(c.r, q))
+      `${CR[c.r]} in other colors`,
+      ["", "m", "7", "m7", "maj7", "sus2", "sus4", "5"]
+        .filter((q) => q !== c.q && (bare(CQ[q]) || !third || CQ[q].includes(third)))
+        .filter((q) => !dom(CQ[q]) || dom(c.iv))
+        .filter((q) => q !== "maj7" || !dom(c.iv))
         .map((q) => mkc(c.r, q)),
     ]);
-    const L_ = [];
-    for (let r = 0; r < 12; r++)
-      if (r !== c.r)
-        for (const q of Q) {
-          const o = mkc(r, q);
-          if (o.sh.length >= 2 && o.sh.length / Math.min(T.length, CQ[q].length) >= 0.66)
-            L_.push({ ...o, f: o.sh.length / CQ[q].length });
-        }
-    G.push(["Share most of its notes", L_.sort((a, b) => b.f - a.f || b.sh.length - a.sh.length)]);
-    const ks = [];
-    for (let k = 0; k < 12; k++) {
-      const set = [0, 2, 4, 5, 7, 9, 11].map((x) => pc(k + x));
-      ks.push([k, T.filter((x) => set.includes(x)).length]);
+    G.push(["Outside the key, for a surprise", N.all.filter((o) => o.out).map(sh)]);
+    // another key that holds every note of the chord, nearest first: only the chords that are new
+    const inK = (j) => T.every((x) => [0, 2, 4, 5, 7, 9, 11].includes(pc(x - j))),
+      home = md === "maj" ? k : pc(k + 3),
+      alt = [7, 5, 2, 10].map((d) => pc(home + d)).find(inK);
+    if (alt !== undefined) {
+      const had = new Set(G[0][1].map((o) => o.r + FAM(o.q)));
+      G.push([
+        `If you hear it in ${KN.maj[alt]} major or ${KN.min[pc(alt + 9)]} minor instead`,
+        DEG.maj
+          .map(([d, q]) => [pc(alt + d), q])
+          .filter(([r, q]) => r !== c.r && !had.has(r + q))
+          .map(([r, q]) => {
+            const V_ = rich(c) ? voicing(c, r, q, { k: alt, md: "maj" }) : null;
+            return sh(V_ ? { r, q, t: V_.t, n: V_.n } : { r, q, t: cname(r, q) });
+          }),
+      ]);
     }
-    const mx = Math.max(...ks.map((x) => x[1]));
-    ks.filter((x) => x[1] === mx)
-      .sort((a, b) => pc(a[0] - c.r) - pc(b[0] - c.r))
-      .slice(0, 7)
-      .forEach(([k]) =>
-        G.push([
-          `In ${KN.maj[k]} major and ${KN.min[pc(k + 9)]} minor`,
-          DEG.maj
-            .map(([d, q], i) => [pc(k + d), q, spell(KN.maj[k], d, i) + q])
-            .filter(([r, q]) => !same(r, q))
-            .map(([r, q, t]) => ({ ...mkc(r, q), t })),
-        ]),
-      );
-    return { G, full: mx === T.length };
+    return { G: G.filter((g) => g[1].length), full: inK(home) };
   };
   function relUI(go) {
     const c = S.mode === "chord" && cur.chords?.[relI];
@@ -4262,7 +4382,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     const R = relOf(c);
     relL = [];
     relP = null;
-    $("relt").textContent = `Chords related to ${c.t}`;
+    $("relt").textContent = `More chords that go with ${c.t}`;
     $("reln").textContent =
       `${c.t} is made of ${[...new Set(c.iv.map((x) => CR[pc(c.r + x)]))].join(", ")}. Tap a chord to hear it after ${c.t}.` +
       (R.full ? "" : " No single key holds all of its notes, so these are the closest keys.");
@@ -4738,6 +4858,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       readShape,
       nameShape,
       nextChords,
+      voicing,
       keyOf,
       TP,
       shapes,

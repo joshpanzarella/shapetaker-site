@@ -114,14 +114,14 @@
   gap: 12px 24px;
 }
 .riff-gym h1 {
-  font-size: clamp(3rem, 7vw, 5.5rem);
+  font-size: clamp(2.6rem, 5vw, 4rem);
   line-height: 0.9;
 }
 .riff-gym .top p {
   color: var(--mut);
 }
 .riff-gym .hd {
-  padding-block: clamp(1.75rem, 4vw, 3.25rem) 1.5rem;
+  padding-block: clamp(1.25rem, 3vw, 2.25rem) 1.25rem;
 }
 .riff-gym .top .lead {
   margin-top: 0.8rem;
@@ -497,12 +497,9 @@
 }
 .riff-gym[data-m="path"]
   :is(
-    [data-o="climb"],
-    [data-o="gap"],
-    [data-o="fing"],
-    [data-o="names"],
-    [data-o="drum"],
-    #prow,
+    #gprac,
+    #gclick,
+    #gshow,
     #lin,
     #ltu,
     #pchord .pk
@@ -731,16 +728,11 @@
   margin-top: 10px;
   color: var(--mut);
 }
-.riff-gym :is(#bh, #mh, .lv h3) {
+.riff-gym :is(#bh, #mh, #prog summary b, .hear .lab, #opts summary, #opts h4) {
   text-transform: lowercase;
 }
-.riff-gym .lv {
-  margin-top: 30px;
-}
-.riff-gym .lv h3 {
-  font-size: 26px;
-}
-.riff-gym .lv > p {
+.riff-gym #prog details > p {
+  margin-bottom: 12px;
   color: var(--mut);
 }
 .riff-gym .ds {
@@ -749,10 +741,10 @@
   gap: 8px;
   margin-top: 10px;
 }
-.riff-gym #plist details {
+.riff-gym :is(#plist, #prog) details {
   border-bottom: 1px solid var(--ln);
 }
-.riff-gym #plist summary {
+.riff-gym :is(#plist, #prog) summary {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -761,20 +753,20 @@
   cursor: pointer;
   list-style: none;
 }
-.riff-gym #plist summary b {
+.riff-gym :is(#plist, #prog) summary b {
   font: 400 23px/1.2 var(--rg-display);
   letter-spacing: 0.02em;
 }
-.riff-gym #plist summary::-webkit-details-marker {
+.riff-gym :is(#plist, #prog) summary::-webkit-details-marker {
   display: none;
 }
-.riff-gym #plist summary small {
+.riff-gym :is(#plist, #prog) summary small {
   color: var(--mut);
   font: 400 16px var(--rg-label);
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
-.riff-gym #plist .ds {
+.riff-gym :is(#plist, #prog) .ds {
   margin: 0 0 16px;
 }
 .riff-gym .ds button {
@@ -953,4 +945,78 @@
 /* the site reset removes list bullets */
 .riff-gym .tp {
   list-style: disc;
+}
+
+/* the pitch is for newcomers: once someone is in another tab, the controls matter more */
+.riff-gym:not([data-m="path"]) .top .lead {
+  display: none;
+}
+.riff-gym:not([data-m="path"], [data-m="prog"]) #pprogress {
+  display: none;
+}
+.riff-gym:not([data-m="path"], [data-m="prog"], [data-m="mine"]) .foot {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+.riff-gym .hear {
+  margin-top: 14px;
+}
+.riff-gym .hear .lab {
+  margin: 0 4px 0 0;
+}
+/* no band in this drill, no band button */
+.riff-gym .tr:has(#pback[hidden]) .hear [data-o="bk"] {
+  display: none;
+}
+.riff-gym #opts {
+  margin-top: 18px;
+  border: 1px solid var(--p-line);
+  background: var(--p-card);
+}
+.riff-gym #opts summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 16px;
+  cursor: pointer;
+  list-style: none;
+  font: 400 18px var(--rg-label);
+  letter-spacing: 0.06em;
+}
+.riff-gym #opts summary::-webkit-details-marker {
+  display: none;
+}
+.riff-gym :is(#opts, #plist details, #prog details) > summary::after {
+  content: "+";
+  font: 400 22px/1 var(--rg-num);
+  color: var(--p-brass);
+}
+.riff-gym :is(#plist, #prog) details > summary::after {
+  width: 16px;
+  text-align: center;
+  color: var(--mut);
+}
+.riff-gym :is(#plist, #prog) summary small {
+  margin-left: auto;
+}
+.riff-gym :is(#opts, #plist details, #prog details)[open] > summary::after {
+  content: "−";
+}
+.riff-gym .og {
+  padding: 14px 16px 16px;
+  border-top: 1px dotted var(--p-line);
+}
+.riff-gym .og h4 {
+  margin: 0;
+  color: var(--p-brass);
+  font: 400 17px var(--rg-label);
+  letter-spacing: 0.08em;
+}
+.riff-gym .og > .row {
+  margin-top: 10px;
+}
+.riff-gym .foot :first-child {
+  margin-top: 0;
 }

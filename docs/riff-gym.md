@@ -16,11 +16,11 @@ It was built in a Claude chat in December 2026 and moved here so the rest of the
 | `src/components/riff-gym/markup.ts` | The HTML. The engine finds parts by `id`, so keep the ids |
 | `src/components/riff-gym/riff-gym.css` | Styles, all scoped under `.riff-gym` |
 | `public/riff-gym/sounds/<voice>/<midi note>.mp3` | Recordings: clean, acoustic, dist, bass, ep |
-| `scripts/test-riff-gym.mjs` | Browser test (24 checks), in Chromium or Safari's engine |
+| `scripts/test-riff-gym.mjs` | Browser test (26 checks), in Chromium or Safari's engine |
 | `public/riff-gym/practice.webp` | The picture on `/projects`: a capture of the A blues scale playing |
 
 Useful places in `engine.js`: `PATH` (the 53 steps), `mk` (drills), `SC` (scales), `OC`/`MV` (chord shapes),
-`nextChords` (chord ideas), `relOf` (related chords), `bkBeat` (backing band), `kit` (drums), `draw` (moving tab), `neck` (fretboard).
+`nextChords` (chord ideas), `voicing` (shapes that suit the chord before), `relOf` (related chords), `bkBeat` (backing band), `kit` (drums), `draw` (moving tab), `neck` (fretboard).
 The canvas and the SVG fretboard have their colors in the code, not in the CSS.
 
 The practice panel (`.tr`) is a faceplate like the modules: dark in both themes, so the finger colors always sit on the
@@ -49,6 +49,10 @@ If Playwright has no browser yet: `npx playwright install chromium webkit`.
 - Lives under projects, with a banner on `/projects` (December 2026).
 - The app's name, tabs and section headings are lowercase like the site. Lesson, drill and scale titles keep their
   capitals, because chord names need them (Am is not am).
+- Keep it easy to navigate: Start, tempo and what you hear stay visible; everything else goes in the Options drawer.
+  Progress charts only show under "start here" and "drills".
+- Ideas after a chord must sound right after *that* chord. For a chord someone wrote, `voicing` builds a playable shape
+  near the same hand position that keeps its ringing strings and stays in the key. Test case: 7x0670, Bm(add9,11).
 - Instructions stay in plain words. No sheet music, little theory.
 
 ## Next steps, in order
