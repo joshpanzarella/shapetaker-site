@@ -4010,7 +4010,7 @@ const x = await dec(`${v}/${m}`);
     A(".vc").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === S.o.voice));
     $("prog").innerHTML = L.map(
       ([n, t], l) =>
-        `<details${(D.includes(cur) ? cur : progCur()).lv === l ? " open" : ""}><summary><b>Level ${l + 1}: ${n}</b><small>${((q) => (q.every(done) ? "Finished" : `${q.filter(done).length} of ${q.length}`))(D.filter((d) => d.lv === l))}</small></summary><p>${t}</p><div class="ds">${D.filter((d) => d.lv === l)
+        `<details name="rg-prog"${(D.includes(cur) ? cur : progCur()).lv === l ? " open" : ""}><summary><b>Level ${l + 1}: ${n}</b><small>${((q) => (q.every(done) ? "Finished" : `${q.filter(done).length} of ${q.length}`))(D.filter((d) => d.lv === l))}</small></summary><p>${t}</p><div class="ds">${D.filter((d) => d.lv === l)
           .map(
             (d) =>
               `<button type="button" data-d="${d.i}" class="${done(d) ? "ok" : ""}" aria-current="${d === cur}"><i>${done(d) ? "✓" : d.i + 1}</i><span>${d.name}</span><small>${best(d) ? best(d) + " of " : "goal "}${d.goal}</small><u style="--p:${Math.min(100, (best(d) / d.goal) * 100)}%"></u></button>`,
@@ -4020,7 +4020,7 @@ const x = await dec(`${v}/${m}`);
     $("lks").innerHTML = KG.map(([g, t], gi) => {
       const mine = KL.filter((d) => d.gi === gi),
         dn = mine.filter(done).length;
-      return `<details${(cur.lick ? cur.gi : 0) === gi ? " open" : ""}><summary><b>${g}</b><small>${dn === mine.length ? "Finished" : `${dn} of ${mine.length}`}</small></summary><p>${t}</p><div class="ds">${mine
+      return `<details name="rg-lks"${(cur.lick ? cur.gi : 0) === gi ? " open" : ""}><summary><b>${g}</b><small>${dn === mine.length ? "Finished" : `${dn} of ${mine.length}`}</small></summary><p>${t}</p><div class="ds">${mine
         .map(
           (d) =>
             `<button type="button" data-k="${d.id}" class="${done(d) ? "ok" : ""}" aria-current="${d === cur}"><i>${done(d) ? "✓" : "♪"}</i><span>${d.name}</span><small>${best(d) ? best(d) + " of " : "goal "}${d.goal}</small><u style="--p:${Math.min(100, (best(d) / d.goal) * 100)}%"></u></button>`,
@@ -4509,6 +4509,16 @@ const x = await dec(`${v}/${m}`);
         });
       }),
   );
+  // one section open at a time, and the one just opened stays under the pointer when a longer one above it closes
+  for (const id of ["plist", "prog", "lks"])
+    $(id).addEventListener("click", (e) => {
+      const s = e.target.closest("summary"),
+        d = s && s.parentElement;
+      if (!d || d.open) return;
+      const y = s.getBoundingClientRect().top;
+      $(id).querySelectorAll("details[open]").forEach((o) => (o.open = false));
+      window.scrollBy({ top: s.getBoundingClientRect().top - y, behavior: "instant" });
+    });
   $("opts").open = !!S.o.opts;
   $("opts").ontoggle = () => {
     S.o.opts = $("opts").open;
@@ -5857,7 +5867,7 @@ const x = await dec(`${v}/${m}`);
     $("plist").innerHTML = ROUTE[S.o.inst].map(([st, A_], si) => {
       const mine = LS.filter((x) => x.si === si),
         dn = mine.filter(pdone).length;
-      return `<details${l.si === si ? " open" : ""}><summary><b>${si + 1}. ${st}</b><small>${dn === mine.length ? "Finished" : `${dn} of ${mine.length}`}</small></summary><div class="ds">${mine.map((x) => `<button type="button" data-l="${x.id}" class="${pdone(x) ? "ok" : ""}" aria-current="${x === l}"><i>${pdone(x) ? "✓" : LS.indexOf(x) + 1}</i><span>${x.t}</span><small>${x.go.x ? "read" : x.go.t ? x.go.t + " min" : x.go.g + " BPM"}</small></button>`).join("")}</div></details>`;
+      return `<details name="rg-plist"${l.si === si ? " open" : ""}><summary><b>${si + 1}. ${st}</b><small>${dn === mine.length ? "Finished" : `${dn} of ${mine.length}`}</small></summary><div class="ds">${mine.map((x) => `<button type="button" data-l="${x.id}" class="${pdone(x) ? "ok" : ""}" aria-current="${x === l}"><i>${pdone(x) ? "✓" : LS.indexOf(x) + 1}</i><span>${x.t}</span><small>${x.go.x ? "read" : x.go.t ? x.go.t + " min" : x.go.g + " BPM"}</small></button>`).join("")}</div></details>`;
     }).join("");
   }
   function lesson(l) {

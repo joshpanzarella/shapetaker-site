@@ -424,6 +424,25 @@ check("progress goes to a file and comes back", back.steps === before && back.st
 await page.click("[data-m=prog]");
 check("drills", (await page.locator("#prog [data-d]").count()) === 30);
 
+// one section at a time: the heading that was clicked opens, stays in place, and the others close
+const folds = [];
+for (const [m, id] of [["path", "plist"], ["prog", "prog"], ["lick", "lks"]]) {
+  await page.click(`[data-m=${m}]`);
+  for (const i of [3, 1, 4]) {
+    const s = page.locator(`#${id} summary`).nth(i);
+    await s.scrollIntoViewIfNeeded();
+    const y = (await s.boundingBox()).y;
+    await s.click();
+    await page.waitForTimeout(150);
+    const open = await page.$$eval(`#${id} details`, (a) => a.flatMap((d, k) => (d.open ? [k] : [])));
+    const moved = Math.abs((await s.boundingBox()).y - y);
+    if (open.join() !== String(i) || moved > 2) folds.push(`${id} ${i}: open ${open}, moved ${Math.round(moved)}`);
+  }
+  await page.locator(`#${id} summary`).nth(4).click();
+  if (await page.locator(`#${id} details[open]`).count()) folds.push(`${id}: won't close`);
+}
+check("only one section is open at a time", !folds.length, folds.join("; "));
+
 await page.click("[data-m=lick]");
 check("licks tab", (await page.locator("#lks [data-k]").count()) === 39, await text("#dn"));
 
