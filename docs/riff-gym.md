@@ -1,7 +1,7 @@
 # Riff Gym
 
-A free practice app for guitar and bass at `/projects/riff-gym`: a step by step path for guitar (66 steps) and
-bass (43 steps), drills, licks from easy to jazz and tapping, a tuner, a scale trainer, chord practice with next-chord ideas, a backing band, and drills made from your own tabs.
+A free practice app for guitar and bass at `/projects/riff-gym`: a step by step path for guitar (100 steps) and
+bass (55 steps), drills, licks from easy to jazz and tapping, a tuner, a scale trainer, chord practice with next-chord ideas, a backing band, and drills made from your own tabs.
 It was built in a Claude chat in December 2026 and moved here so the rest of the work happens in this repo.
 **These files are now the source of truth.** Don't regenerate them from the chat version.
 
@@ -12,13 +12,14 @@ It was built in a Claude chat in December 2026 and moved here so the rest of the
 | `src/app/projects/riff-gym/page.tsx` | The page |
 | `src/components/riff-gym/RiffGym.tsx` | Loads the app in the browser, shuts it down on leaving the page |
 | `src/components/riff-gym/engine.js` | The app: drills, path, scales, chords, sound, drawing. Plain JavaScript |
+| `src/components/riff-gym/more.js` | More drills, licks and steps. **Add new ones here.** Drills say their level, licks their group, steps the step they follow |
 | `src/components/riff-gym/engine.d.ts` | Types for `mountRiffGym()` and the account storage hook |
 | `src/components/riff-gym/markup.ts` | The HTML. The engine finds parts by `id`, so keep the ids |
 | `src/components/riff-gym/riff-gym.css` | Styles, all scoped under `.riff-gym` |
 | `public/riff-gym/sounds/<voice>/<midi note>.mp3` | Recordings: clean, acoustic, dist, bass, ep |
 | `src/components/riff-gym/recordings.js` | Which of shapetaker's own notes exist. Written by the cutting script, don't edit by hand |
 | `scripts/cut-riff-gym.mjs` | Cuts long recordings into single notes, checks them, and installs them |
-| `scripts/test-riff-gym.mjs` | Browser test (56 checks), in Chromium or Safari's engine |
+| `scripts/test-riff-gym.mjs` | Browser test (58 checks), in Chromium or Safari's engine |
 | `public/riff-gym/practice.webp` | The picture on `/projects`: a capture of the A blues scale playing |
 
 Useful places in `engine.js`: `PATH`/`PATHB` (the steps for guitar and bass), `hear`/`tlisten` (the tuner), `lk` (licks), `phrase` (lick notation: bends, slides, vibrato, rests, `t` taps, `%3`/`%2`/`%4` change the grid), `swing` and `feel` (exercises that swing with the band), `STY` (band styles), `PR` (progressions to improvise over), `J` (exercises in parts), `readTab` (pasted tabs), `near`/`wanted` (which recorded note to use), `merge` (combining saved progress), `mk` (drills), `SC` (scales), `OC`/`MV` (chord shapes),
@@ -72,10 +73,12 @@ If Playwright has no browser yet: `npx playwright install chromium webkit`.
   capitals, because chord names need them (Am is not am).
 - Keep it easy to navigate: Start, tempo and what you hear stay visible; everything else goes in the Options drawer.
   Progress charts only show under "start here" and "drills".
+- The aim: someone who only uses this app should become a fairly decent player. So there is plenty in every section, the
+  whole neck gets used, and each level asks for more than the last.
 - Only one section of a list is open at a time (steps, drills, licks). Opening one closes the others.
 - Every goal tempo can be changed by the visitor (`goalOf`). Ours is the default. A step on the path keeps its own goal, apart
   from the same drill or lick in the other tabs, and a finished step stays finished.
-- After choosing a lesson the page scrolls to its progress line ("0 of 66 steps done"), not to the app's header.
+- After choosing a lesson the page scrolls to its progress line ("0 of 100 steps done"), not to the app's header.
 - Ideas after a chord must sound right after *that* chord. For a chord someone wrote, `voicing` builds a playable shape
   near the same hand position that keeps its ringing strings and stays in the key. Test case: 7x0670, Bm(add9,11).
 - Finger exercises alone get old. Music comes in between: the path mixes licks in with the drills, and the daily workout
@@ -93,11 +96,13 @@ If Playwright has no browser yet: `npx playwright install chromium webkit`.
 
 Done: the restyle, the banner on `/projects`, the privacy note at the bottom of the app.
 
-1. **Try it on a real iPhone**, with the silent switch on, and after locking the phone in the middle of a drill.
-2. **Email box, last.** Kit's free plan was the suggestion; check its current terms first. The disabled "get notified"
+1. **Full songs.** Original ones only. What to build: drag the tab to move through the song, tap a section to loop it, change
+   the speed without changing the pitch, a count-in, and the current and next chord shown large.
+2. **Try it on a real iPhone**, with the silent switch on, and after locking the phone in the middle of a drill.
+3. **Email box, last.** Kit's free plan was the suggestion; check its current terms first. The disabled "get notified"
    button on `/projects/patch-base` could use the same list. The checkbox for news must be separate from any account, and
    unticked. The privacy note must then say what is collected and how to get removed.
-3. **Later, accounts.** `mountRiffGym(root, { store })` already merges saved progress with the browser's. A store needs
+4. **Later, accounts.** `mountRiffGym(root, { store })` already merges saved progress with the browser's. A store needs
    only `load()` and `save(id, data)`. The site is on Cloudflare, so compare Cloudflare D1 with Supabase before choosing.
 
 ## Good to know

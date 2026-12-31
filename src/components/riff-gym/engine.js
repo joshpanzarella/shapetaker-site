@@ -6,6 +6,7 @@
 //   options.debug   exposes internals as window.__riffGym for the tests
 import { markup } from "./markup";
 import { REC } from "./recordings";
+import { moreDrills, moreLicks, moreSteps } from "./more";
 
 export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, debug = false } = {}) {
   root.innerHTML = markup;
@@ -2689,7 +2690,8 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     return d;
   };
   const phrase = (txt, grid) => {
-    let dur = grid;
+    let dur = grid,
+      min = grid;
     let b = 0,
       last = null,
       flip = false;
@@ -2700,6 +2702,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       // %3 switches to triplets, %2 to eighths, %4 to sixteenths
       if (t[0] === "%") {
         dur = 1 / t[1];
+        min = Math.min(min, dur);
         continue;
       }
       if (m[1] === "r") {
@@ -2729,7 +2732,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       last = e;
       b += len;
     }
-    return { ev, len: Math.round(b), min: grid };
+    return { ev, len: Math.round(b), min };
   };
   const Q3 = 1 / 3;
   // [group, what it is about, [id, name, about, notes, grid, chords [root, kind, label], band, key, start, goal, tips]]
@@ -2985,9 +2988,10 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   const licks = () => {
     tuneFor({ ton: true });
     const sh = pc(OP[0] - STD[NS][0]);
+    const more = moreLicks[S.o.inst];
     KG = lk[S.o.inst].map(([g, about]) => [g, about]);
     KL = lk[S.o.inst].flatMap(([g, , a], gi) =>
-      a.map(([id, name, desc, txt, dur, ch, sty, k, start, goal, tips, cb = 4]) => ({
+      [...a, ...(more[g] || more[gi] || [])].map(([id, name, desc, txt, dur, ch, sty, k, start, goal, tips, cb = 4]) => ({
         id,
         name,
         desc,
@@ -3013,11 +3017,20 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         " ",
       ),
     );
+  // everything for this instrument, by level. The ones in more.js say their level themselves
+  const allDrills = () => {
+    const own = mk[S.o.inst]().map((a, i) => Object.assign([...a], { 8: Math.min(5, Math.floor(i / LC[S.o.inst])) })),
+      more = moreDrills(J, chunk)[S.o.inst].map(([lv, ...a]) => {
+        if (!a[8]) TON.add(a[0]);
+        return Object.assign(a, { 8: lv });
+      });
+    return [0, 1, 2, 3, 4, 5].flatMap((l) => [...own, ...more].filter((a) => a[8] === l));
+  };
   const drills = () => {
     licks();
     tuneFor({});
     L = LV[S.o.inst];
-    D = mk[S.o.inst]().map((a, i) => ({
+    D = allDrills().map((a, i) => ({
       id: a[0],
       name: a[1],
       desc: a[2],
@@ -3028,7 +3041,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       mu: !!a[7],
       ton: TON.has(a[0]),
       i,
-      lv: Math.min(5, Math.floor(i / LC[S.o.inst])),
+      lv: a[8],
     }));
   };
   // ---- saved state
@@ -4044,11 +4057,13 @@ const x = await dec(`${v}/${m}`);
     D.forEach((d, i) => {
       const sd = i % 2,
         k = Math.floor(i / 2),
-        x = sd ? 656 + k * 14 : 231 - k * 14,
-        h = 166 - Math.floor(k / 2) * 20,
+        room = Math.ceil(D.length / 2),
+        gap = Math.min(14, 224 / room),
+        x = sd ? 656 + k * gap : 242 - gap * 0.8 - k * gap,
+        h = 166 - Math.floor(k / 2) * (276 / room),
         c = ["#e5383b", "#2f7de1", "#ffc300", "#2fa84f"][k % 4],
         f = i < n;
-      o += `<rect x="${x}" y="${95 - h / 2}" width="11" height="${h}" rx="4" fill="${f ? c : "none"}" stroke="${f ? c : "currentColor"}" stroke-opacity="${f ? 1 : 0.3}" stroke-width="2"/>`;
+      o += `<rect x="${x}" y="${95 - h / 2}" width="${gap * 0.8}" height="${h}" rx="4" fill="${f ? c : "none"}" stroke="${f ? c : "currentColor"}" stroke-opacity="${f ? 1 : 0.3}" stroke-width="2"/>`;
     });
     $("bar").innerHTML = o;
     const ds = [...Array(14)].map((_, i) => S.y[day(i - 13)] || 0),
@@ -4744,7 +4759,7 @@ const x = await dec(`${v}/${m}`);
       .filter((i) => i <= sl.length)
       .map((i) => {
         const x = d.chords?.[i];
-        return `<div data-i="${i}"${x ? "" : ' class="em"'}>${x ? `<button type="button" class="dx" data-a="del" aria-label="Delete ${x.t}">×</button><b>${x.t}</b>${cbox(x, i)}` : '<b style="color:#cbc6bd">Empty</b>'}${x && x.own ? `<input data-k="own" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Chord ${i + 1} frets, lowest string first" value="${x.own}"><p class="er" hidden></p><button type="button" data-a="std">Use a standard shape</button>` : `<div class="row"><select data-k="r" aria-label="Chord ${i + 1} root">${x ? "" : '<option value="-1">None</option>'}${CR.map((n, k) => `<option value="${k}"${x && x.r === k ? " selected" : ""}>${n}</option>`).join("")}</select><select data-k="q" style="margin-top:0" aria-label="Chord ${i + 1} type"${x ? "" : " disabled"}>${CN.map(([k, v]) => `<option value="${k}"${x && x.q === k ? " selected" : ""}>${v}</option>`).join("")}</select></div>${x && !isB() ? `<select class="sh" data-k="v" aria-label="Chord ${i + 1} shape">${x.L.map((z, k) => `<option value="${k}"${k === x.k ? " selected" : ""}>${z.t}</option>`).join("")}<option value="own">Write my own</option></select>` : ""}${!x && !isB() ? '<button type="button" data-a="new">Write my own</button>' : ""}`}${x ? `<button type="button" data-a="rel" aria-pressed="${i === relI}">Related chords</button>` : ""}</div>`;
+        return `<div data-i="${i}"${x ? "" : ' class="em"'}>${x ? `<button type="button" class="dx" data-a="del" aria-label="Delete ${x.t}">×</button><b>${x.t}</b>${cbox(x, i)}` : '<b style="color:#cbc6bd">Empty</b>'}${x && x.own ? `<input data-k="own" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Chord ${i + 1} frets, lowest string first" value="${x.own}"><p class="er" hidden></p><button type="button" data-a="std">Use a standard shape</button>` : `<div class="row"><select data-k="r" aria-label="Chord ${i + 1} root">${x ? "" : '<option value="-1">None</option>'}${CR.map((n, k) => `<option value="${k}"${x && x.r === k ? " selected" : ""}>${n}</option>`).join("")}</select><select data-k="q" style="margin-top:0" aria-label="Chord ${i + 1} type"${x ? "" : " disabled"}>${CN.map(([k, v]) => `<option value="${k}"${x && x.q === k ? " selected" : ""}>${v}</option>`).join("")}</select></div>${x && !isB() ? `<select class="sh" data-k="v" aria-label="Chord ${i + 1} shape">${x.L.map((z, k) => `<option value="${k}"${k === x.k ? " selected" : ""}>${z.t}</option>`).join("")}<option value="own">Write my own</option></select>` : ""}${!x && !isB() ? '<button type="button" data-a="new">Write my own</button>' : ""}`}${x ? `<button type="button" data-a="rel">Related chords</button>` : ""}</div>`;
       })
       .join("");
     if (d.chords) nextUI(d);
@@ -4807,7 +4822,7 @@ const x = await dec(`${v}/${m}`);
     const i = +e.target.closest("[data-i]").dataset.i,
       sl = edit();
     if (a === "rel") {
-      relI = relI === i ? -1 : i;
+      relI = i;
       relUI(1);
       return;
     }
@@ -5716,6 +5731,12 @@ const x = await dec(`${v}/${m}`);
     ],
   ];
   // the path follows the instrument; mode() keeps LS in step
+  // the steps in more.js go right after the one they name
+  for (const [P_, M] of [[PATH, moreSteps.guitar], [PATHB, moreSteps.bass]])
+    for (const [after, ...step] of M) {
+      const A_ = P_.find(([, a]) => a.some((x) => x[0] === after))[1];
+      A_.splice(A_.findIndex((x) => x[0] === after) + 1, 0, step);
+    }
   const steps = (P_) =>
       P_.flatMap(([st, A_], si) => A_.map(([id, t, w, go, tips]) => ({ id, t, w, go, tips, st, si }))),
     ROUTE = { guitar: PATH, bass: PATHB },
@@ -5754,7 +5775,7 @@ const x = await dec(`${v}/${m}`);
         goal: g.g,
       };
     if (g.d) {
-      const d = mk[S.o.inst]().find((a) => a[0] === g.d);
+      const d = allDrills().find((a) => a[0] === g.d);
       return {
         id: g.d,
         ...d[3],
@@ -5813,9 +5834,6 @@ const x = await dec(`${v}/${m}`);
   };
   function relUI(go) {
     const c = S.mode === "chord" && cur.chords?.[relI];
-    A("#cbx [data-a=rel]").forEach((b) =>
-      b.setAttribute("aria-pressed", +b.closest("[data-i]").dataset.i === relI),
-    );
     $("rel").hidden = !c;
     if (!c) {
       relP = null;
@@ -5840,7 +5858,7 @@ const x = await dec(`${v}/${m}`);
     $("relp").hidden = true;
     if (go)
       $("rel").scrollIntoView({
-        block: "nearest",
+        block: "start",
         behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth",
       });
   }

@@ -162,7 +162,7 @@ const licks = await page.evaluate(() => {
   g.drills();
   return { n, bad };
 });
-check("licks fit the hand and the chords", licks.n === 49 && !licks.bad.length, `${licks.n} licks ${JSON.stringify(licks.bad)}`);
+check("licks fit the hand and the chords", licks.n === 73 && !licks.bad.length, `${licks.n} licks ${JSON.stringify(licks.bad)}`);
 // exercises: whole bars, parts that start on a bar and change every few bars, slurs that go the right way
 const parts = await page.evaluate(() => {
   const g = window.__riffGym;
@@ -196,7 +196,7 @@ const parts = await page.evaluate(() => {
   g.drills();
   return { n, bad: bad.slice(0, 12) };
 });
-check("exercises change as they go", parts.n === 49 && !parts.bad.length, `${parts.n} exercises ${JSON.stringify(parts.bad)}`);
+check("exercises change as they go", parts.n === 83 && !parts.bad.length, `${parts.n} exercises ${JSON.stringify(parts.bad)}`);
 // tab reading: bends, releases, vibrato, slides, palm mutes
 const tab = await page.evaluate(() => {
   const g = window.__riffGym;
@@ -259,7 +259,7 @@ const lessons = await page.evaluate(() => {
   g.mode("path");
   return { bad, bass };
 });
-check("every step on both paths loads", !lessons.bad.length && lessons.bass === 43, `guitar ${music.steps}, bass ${lessons.bass} ${lessons.bad}`);
+check("every step on both paths loads", !lessons.bad.length && lessons.bass === 55, `guitar ${music.steps}, bass ${lessons.bass} ${lessons.bad}`);
 
 // ---- the tuner: a made-up instrument through a made-up input. The guitar is on the second channel, as on many interfaces
 const pitch = await page.evaluate(() => {
@@ -361,6 +361,22 @@ await page.press('#cbx [data-i="3"] [data-k=own]', "Enter");
 check("a typed chord gets its name", (await text("#dn")).endsWith("Cadd9"), await text("#dn"));
 check("next-chord ideas appear", (await page.locator("#ns > div").count()) === 6);
 check("a custom chord lists its related chords", (await text("#relt")) === "More chords that go with Cadd9", `${await page.locator("#relg button").count()} chords`);
+const shown = () => page.evaluate(() => {
+  const r = document.querySelector("#rel").getBoundingClientRect();
+  return !document.querySelector("#rel").hidden && r.top > 40 && r.top < innerHeight / 2;
+});
+const taps = [];
+for (let i = 0; i < 2; i++) {
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await page.click('#cbx [data-i="3"] [data-a=rel]');
+  await page.waitForTimeout(1000);
+  taps.push(await shown());
+}
+await page.click('#cbx [data-i="0"] [data-a=rel]');
+taps.push((await text("#relt")) === "More chords that go with G");
+check("every tap on related chords shows them", taps.every(Boolean) && !(await page.locator("#cbx [data-a=rel][aria-pressed]").count()), taps.join());
+const wide = await page.evaluate(() => Math.round(document.querySelector("#ns svg").getBoundingClientRect().width));
+check("the ideas for the next chord are drawn large", wide >= 140, `${wide}px`);
 await page.click('#cbx [data-i="3"] [data-a=del]');
 check("a custom chord can be deleted", (await text("#dn")) === "G, D, Em");
 await page.click("[data-m=mine]");
@@ -457,7 +473,7 @@ check("your goals are in the file too", goals === "88,200", goals);
 const back = await page.evaluate(() => ({ steps: document.querySelector("#pcnt").textContent, b: window.__riffGym.S.m.zz.b, y: Object.keys(window.__riffGym.S.y), img: document.querySelectorAll(".riff-gym img").length }));
 check("progress goes to a file and comes back", back.steps === before && back.steps.startsWith("4 of") && back.b === 2 && !back.y.includes("soon") && !back.img, `${back.steps}; ${await text("#sv")}`);
 await page.click("[data-m=prog]");
-check("drills", (await page.locator("#prog [data-d]").count()) === 30);
+check("drills", (await page.locator("#prog [data-d]").count()) === 55);
 
 // choosing a lesson, a drill or a lick puts the practice panel right below the site's header
 const landed = [];
@@ -492,7 +508,7 @@ for (const [m, id] of [["path", "plist"], ["prog", "prog"], ["lick", "lks"]]) {
 check("only one section is open at a time", !folds.length, folds.join("; "));
 
 await page.click("[data-m=lick]");
-check("licks tab", (await page.locator("#lks [data-k]").count()) === 39, await text("#dn"));
+check("licks tab", (await page.locator("#lks [data-k]").count()) === 58, await text("#dn"));
 
 // ---- living inside the site
 await page.click("#go");
