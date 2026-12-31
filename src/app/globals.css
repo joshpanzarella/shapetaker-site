@@ -5682,8 +5682,62 @@ h3 {
   border: 1px solid rgba(238, 235, 228, 0.14);
 }
 
-.projects-modules {
-  margin-top: clamp(3rem, 7vw, 5rem);
+/* The modules are one project in one box, like the other two: words on paper, then every panel in one dark tray. */
+.proj-vcv {
+  display: block;
+  margin-top: clamp(1.25rem, 3vw, 2rem);
+}
+
+.proj-vcv .proj-apo__body {
+  padding-bottom: 0;
+}
+
+.proj-vcv .module-filter {
+  margin: 0;
+  padding: 1.1rem clamp(1.25rem, 3.5vw, 2.75rem) clamp(1.25rem, 3vw, 2rem);
+}
+
+.proj-vcv .module-tiles__grid {
+  gap: clamp(1.4rem, 2.6vw, 2.2rem) clamp(0.9rem, 1.8vw, 1.5rem);
+  padding: clamp(1.25rem, 3.5vw, 2.75rem);
+  background: #131009;
+}
+
+.proj-vcv .module-tile__link {
+  overflow: visible;
+  border: 0;
+  clip-path: none;
+  background: none;
+  box-shadow: none;
+  color: #eeebe4;
+}
+
+.proj-vcv .module-tile__link:focus-visible {
+  outline-offset: 6px;
+}
+
+.proj-vcv .module-tile__panel {
+  padding: 0;
+  background: none;
+}
+
+.proj-vcv .module-tile__text {
+  justify-items: center;
+  padding: 0.7rem 0 0;
+  text-align: center;
+}
+
+.proj-vcv .module-tile__kind,
+.proj-vcv .module-tile__hp {
+  color: rgba(238, 235, 228, 0.7);
+}
+
+.proj-vcv .module-tile__link:hover .module-tile__name,
+.proj-vcv .module-tile__link:focus-visible .module-tile__name {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
 .module-filter {

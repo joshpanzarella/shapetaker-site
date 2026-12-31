@@ -21,7 +21,7 @@ const MANUAL_MD_URL = "https://github.com/joshpanzarella/apotheca/blob/main/docs
 // scripts/test-riff-gym.mjs checks these against the app.
 const RIFF_GYM_NUMBERS = [
   { value: 107, label: "steps" },
-  { value: 55, label: "drills" },
+  { value: 64, label: "drills" },
   { value: 58, label: "licks" },
   { value: 6, label: "songs" },
 ];
@@ -160,15 +160,17 @@ export default function ProjectsPage() {
         </section>
       </FadeIn>
 
-      <section className="projects-modules" aria-labelledby="projects-modules-title">
-        <FadeIn direction="up">
-          <div className="section-heading">
-            <h2 id="projects-modules-title">vcv rack modules.</h2>
-            <p className="section-heading__lead">
-              {tiles.length} of them so far. Pick a type to narrow it down, or click a panel to open its manual.
-            </p>
+      <section className="proj-apo proj-vcv" aria-labelledby="projects-modules-title">
+        <div className="proj-apo__body">
+          <div className="spec-row" aria-label="project status">
+            <span>{tiles.length} so far</span>
           </div>
-        </FadeIn>
+          <h2 className="proj-apo__title" id="projects-modules-title">vcv rack modules</h2>
+          <p className="proj-apo__lead">
+            oscillators, instruments, filters, effects and sequencers for a rack that lives in your computer.
+          </p>
+          <p>Pick a type to narrow it down, or click a panel to open its manual.</p>
+        </div>
         <ModuleTiles tiles={tiles} types={types} />
       </section>
     </main>
