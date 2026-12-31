@@ -13,13 +13,22 @@ import facts from "@/data/apotheca-facts.json";
 
 export const metadata = {
   title: "projects | shapetaker",
-  description: "Apotheca, a music workstation for a game handheld, and every Shapetaker module for VCV Rack.",
+  description:
+    "Apotheca, a music workstation for a game handheld, Riff Gym, a free guitar and bass practice app, and every Shapetaker module for VCV Rack.",
 };
 
 const MANUAL_MD_URL = "https://github.com/joshpanzarella/apotheca/blob/main/docs/manual.md";
 
 // The panels beside the page title, by slug.
 const HEADER_PANELS = ["clairaudient", "legion", "reverie", "fatebinder", "specula", "involution", "nocturne-tv"];
+
+// scripts/test-riff-gym.mjs checks these against the app.
+const RIFF_GYM_NUMBERS = [
+  { value: 53, label: "steps" },
+  { value: 29, label: "drills" },
+  { value: 6, label: "scales" },
+  { value: 2, label: "instruments" },
+];
 
 const n = (value: number) => value.toLocaleString("en-US");
 
@@ -106,6 +115,49 @@ export default function ProjectsPage() {
               <Link className="inline-link" href={MANUAL_MD_URL}>
                 <ExternalLink size={15} aria-hidden="true" />
                 the full manual
+              </Link>
+            </div>
+          </div>
+        </section>
+      </FadeIn>
+
+      <FadeIn direction="up">
+        <section className="proj-apo proj-riff" aria-labelledby="proj-riff-title">
+          <div className="proj-apo__art">
+            <Image
+              className="proj-riff__screen"
+              src="/riff-gym/practice.webp"
+              alt="Riff Gym playing the A blues scale: a moving tab above a fretboard, each note colored by the finger that plays it"
+              width={1454}
+              height={910}
+              sizes="(max-width: 960px) calc(100vw - 4rem), 45vw"
+            />
+          </div>
+          <div className="proj-apo__body">
+            <div className="spec-row" aria-label="project status">
+              <span>new</span>
+              <span>free, plays in your browser</span>
+            </div>
+            <h2 className="proj-apo__title" id="proj-riff-title">riff gym</h2>
+            <p className="proj-apo__lead">
+              a practice gym for guitar and bass. one path, from first note to first solo.
+            </p>
+            <p>
+              The tab scrolls, the band plays along, and every note is colored by the finger that plays it. Drills,
+              scales, chords and your own tabs. No sign-up.
+            </p>
+            <ul className="proj-apo__numbers" aria-label="riff gym in numbers">
+              {RIFF_GYM_NUMBERS.map((item) => (
+                <li key={item.label} data-n={item.label}>
+                  <span className="proj-apo__value">{item.value}</span>
+                  <span className="proj-apo__label">{item.label}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="proj-apo__actions">
+              <Link className="button button--primary" href="/projects/riff-gym">
+                start practicing
+                <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
           </div>

@@ -1,0 +1,956 @@
+/* Riff Gym. Everything is scoped to .riff-gym so it cannot touch the rest of the site.
+   The page uses the site's own tokens (globals.css) and follows the theme. The practice panel (.tr) is a faceplate,
+   like the modules: dark in both themes, so the finger colors always sit on the same background.
+   Finger colors --f1..--f4 are part of how the app teaches: keep them when restyling. */
+.riff-gym {
+  --rg-text: var(--font-text);
+  --rg-label: var(--font-label);
+  --rg-display: var(--font-display);
+  --rg-num: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --mut: var(--ink-soft);
+  --ln: var(--line-strong);
+  --sf: var(--surface-card);
+  --focus: var(--focus-purple);
+  --f1: #e5383b;
+  --f2: #2f7de1;
+  --f3: #ffc300;
+  --f4: #2fa84f;
+  /* the faceplate */
+  --p-bg: #131009;
+  --p-well: #0b0906;
+  --p-key: #29241b;
+  --p-card: #1d1912;
+  --p-line: rgba(238, 235, 228, 0.2);
+  --p-ink: #eeebe4;
+  --p-mut: #cbc6bd;
+  --p-teal: #5ec2ab;
+  --p-brass: #d7b56d;
+  --p-dark: #14110c;
+}
+.riff-gym * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.riff-gym {
+  margin: 0;
+  color: var(--ink);
+  font: 17px/1.55 var(--rg-text);
+  overflow-x: clip;
+}
+.riff-gym svg,
+.riff-gym #roll {
+  font-family: var(--rg-num);
+}
+.riff-gym h1,
+.riff-gym h2,
+.riff-gym h3 {
+  font-family: var(--rg-display);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  margin: 0;
+}
+.riff-gym p {
+  margin: 0;
+  max-width: 66ch;
+}
+.riff-gym .w {
+  width: min(100%, 1280px);
+  margin: auto;
+  padding-inline: clamp(1rem, 4vw, 3.5rem);
+}
+.riff-gym .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.riff-gym button {
+  font: 400 17px var(--rg-label);
+  letter-spacing: 0.06em;
+  min-height: 44px;
+  border: 1px solid var(--ln);
+  border-radius: 0;
+  padding: 0 15px;
+  cursor: pointer;
+  background: var(--sf);
+  color: var(--ink);
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.riff-gym button:hover {
+  border-color: var(--mut);
+}
+.riff-gym button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.riff-gym :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.riff-gym [hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .riff-gym *,
+  .riff-gym *::before,
+  .riff-gym *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.riff-gym .tr {
+  --focus: var(--p-brass);
+  color-scheme: dark;
+  background:
+    linear-gradient(180deg, #080807 0 7px, #2a2620 7px 9px, transparent 9px calc(100% - 9px), #2a2620 calc(100% - 9px) calc(100% - 7px), #080807 calc(100% - 7px)),
+    var(--p-bg);
+  color: var(--p-ink);
+  padding-block: 30px 36px;
+}
+.riff-gym .top {
+  justify-content: space-between;
+  align-items: end;
+  gap: 12px 24px;
+}
+.riff-gym h1 {
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  line-height: 0.9;
+}
+.riff-gym .top p {
+  color: var(--mut);
+}
+.riff-gym .hd {
+  padding-block: clamp(1.75rem, 4vw, 3.25rem) 1.5rem;
+}
+.riff-gym .top .lead {
+  margin-top: 0.8rem;
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+}
+.riff-gym #stat {
+  font: 400 17px var(--rg-label);
+  letter-spacing: 0.08em;
+}
+/* the site's pills, as on /projects */
+.riff-gym .hd button {
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--mut);
+}
+.riff-gym .hd button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.riff-gym :is(.md, .tg, .vc) {
+  text-transform: lowercase;
+}
+.riff-gym .tr button {
+  background: var(--p-key);
+  border-color: var(--p-line);
+  color: var(--p-ink);
+}
+.riff-gym .tr button[aria-pressed="true"] {
+  background: var(--p-ink);
+  border-color: var(--p-ink);
+  color: var(--p-dark);
+}
+.riff-gym #dn {
+  font-size: clamp(34px, 5.4vw, 60px);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.riff-gym #dl {
+  margin-top: 10px;
+  color: var(--p-brass);
+  font: 400 17px var(--rg-label);
+  letter-spacing: 0.08em;
+}
+.riff-gym #dd {
+  margin-top: 10px;
+}
+.riff-gym .ct {
+  margin-top: 14px;
+  gap: 10px;
+}
+.riff-gym #go {
+  background: var(--p-ink);
+  border-color: var(--p-ink);
+  color: var(--p-dark);
+  font-size: 21px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  min-height: 56px;
+  min-width: 136px;
+}
+.riff-gym .bp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.riff-gym #bpm {
+  font: 400 42px/1 var(--rg-display);
+  width: 104px;
+  height: 56px;
+  padding: 0;
+  text-align: center;
+  color: var(--p-ink);
+  background: var(--p-well);
+  border: 1px solid var(--p-line);
+  border-radius: 0;
+}
+.riff-gym #bpm:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.riff-gym .bp span {
+  font-size: 14px;
+  color: var(--p-mut);
+}
+.riff-gym .bp button {
+  padding: 0 12px;
+}
+.riff-gym #sp {
+  font-size: 15px;
+  color: var(--p-mut);
+}
+.riff-gym #roll {
+  display: block;
+  width: 100%;
+  height: 248px;
+  margin-top: 14px;
+  background: var(--p-well);
+  outline: 1px solid var(--p-line);
+}
+.riff-gym #fb {
+  display: block;
+  width: 100%;
+  max-height: 190px;
+  margin-top: 10px;
+}
+.riff-gym .fg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+  font: 400 17px var(--rg-label);
+  letter-spacing: 0.06em;
+}
+.riff-gym .fg i {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  margin-right: 6px;
+  font: 700 14px/1 var(--rg-num);
+  letter-spacing: 0;
+  color: #fff;
+}
+.riff-gym #rate {
+  background: var(--p-card);
+  border: 1px solid var(--p-brass);
+  padding: 14px 16px 16px;
+  margin-top: 14px;
+}
+.riff-gym #rate b {
+  font: 400 24px/1.2 var(--rg-display);
+}
+.riff-gym #rate .row {
+  margin-top: 10px;
+}
+.riff-gym #rate button {
+  flex: 1 1 130px;
+  min-height: 52px;
+}
+.riff-gym #rate button[data-r="2"] {
+  background: var(--p-teal);
+  border-color: var(--p-teal);
+  color: var(--p-dark);
+}
+.riff-gym #rate button[data-r="0"] {
+  border-color: #c4766c;
+}
+.riff-gym #cbx {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.riff-gym #cbx > div {
+  position: relative;
+  background: var(--p-card);
+  padding: 10px;
+  border: 2px solid var(--p-line);
+  text-align: center;
+}
+.riff-gym #cbx > div.on {
+  border-color: var(--p-brass);
+}
+.riff-gym #cbx b {
+  font: 400 24px/1.3 var(--rg-display);
+  display: block;
+  overflow-wrap: anywhere;
+}
+.riff-gym #cbx input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--p-line);
+  border-radius: 0;
+  background: var(--p-well);
+  color: var(--p-ink);
+  font:
+    600 16px ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  text-align: center;
+  padding: 0 6px;
+}
+.riff-gym #cbx .er {
+  font-size: 14px;
+  color: var(--p-brass);
+  margin-top: 6px;
+}
+.riff-gym #cbx > div > button {
+  width: 100%;
+  margin-top: 6px;
+  padding: 0 8px;
+}
+.riff-gym #cbx .dx {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: 400 24px var(--rg-num);
+  color: var(--p-mut);
+}
+.riff-gym #cbx .dx:hover {
+  color: var(--p-ink);
+}
+.riff-gym #rel {
+  margin-top: 22px;
+  background: var(--p-card);
+  border: 1px solid var(--p-line);
+  padding: 16px;
+}
+.riff-gym #rel h3 {
+  font-size: 28px;
+}
+.riff-gym #rel > .row {
+  justify-content: space-between;
+}
+.riff-gym #reln {
+  color: var(--p-mut);
+  margin-top: 4px;
+}
+.riff-gym #relg h4 {
+  margin: 16px 0 6px;
+  font: 400 17px var(--rg-label);
+  letter-spacing: 0.06em;
+  color: var(--p-mut);
+}
+.riff-gym #relg button {
+  min-width: 56px;
+}
+.riff-gym #relp {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin-top: 12px;
+  background: var(--p-well);
+  padding: 12px;
+}
+.riff-gym #relb svg {
+  display: block;
+  width: 100%;
+}
+.riff-gym #reli {
+  font: 400 26px/1.2 var(--rg-display);
+}
+.riff-gym #rela {
+  margin-top: 8px;
+}
+.riff-gym #nxt {
+  margin-top: 26px;
+}
+.riff-gym #nxt h3 {
+  font-size: 28px;
+}
+.riff-gym #nk {
+  color: var(--p-mut);
+}
+.riff-gym #ns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.riff-gym #ns > div {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 2px 12px;
+  background: var(--p-card);
+  border: 1px solid var(--p-line);
+  padding: 12px;
+}
+.riff-gym #ns svg {
+  grid-row: 1/4;
+  width: 78px;
+}
+.riff-gym #ns b {
+  font: 400 24px/1.2 var(--rg-display);
+}
+.riff-gym #ns b small {
+  font: 400 15px var(--rg-label);
+  letter-spacing: 0.08em;
+  color: var(--p-brass);
+  margin-left: 8px;
+}
+.riff-gym #ns p {
+  font-size: 15px;
+  color: var(--p-mut);
+  line-height: 1.35;
+}
+.riff-gym #ns .row {
+  margin-top: 6px;
+}
+.riff-gym #cbx svg {
+  display: block;
+  width: 100%;
+  max-width: 150px;
+  margin: 2px auto 6px;
+}
+.riff-gym #cbx .row {
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.riff-gym #cbx select {
+  width: 100%;
+  padding: 0 6px;
+}
+.riff-gym #cbx select + select,
+.riff-gym #cbx .sh {
+  margin-top: 6px;
+}
+.riff-gym .pb {
+  height: 6px;
+  background: var(--p-key);
+  overflow: hidden;
+}
+.riff-gym .pb i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--p-teal);
+}
+.riff-gym #pcnt {
+  font: 400 16px var(--rg-label);
+  letter-spacing: 0.08em;
+  color: var(--p-mut);
+  margin-block: 8px 20px;
+}
+.riff-gym #dd.bigt {
+  font-size: 18px;
+}
+.riff-gym #ptune {
+  margin-top: 14px;
+}
+.riff-gym #ptune button {
+  min-width: 76px;
+  min-height: 60px;
+  font: 400 22px var(--rg-display);
+  line-height: 1.1;
+}
+.riff-gym #ptune small {
+  display: block;
+  font: 400 15px var(--rg-label);
+}
+.riff-gym #pfoot {
+  margin-top: 22px;
+  border-top: 1px dotted var(--p-line);
+  padding-top: 16px;
+}
+.riff-gym #pst {
+  font-size: 18px;
+}
+.riff-gym #pfoot .row {
+  margin-top: 10px;
+}
+.riff-gym #pfoot button {
+  min-height: 52px;
+}
+.riff-gym .tr .big {
+  background: var(--p-teal);
+  border-color: var(--p-teal);
+  color: var(--p-dark);
+  font-size: 19px;
+  min-height: 52px;
+}
+.riff-gym #cbx.ro {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 190px));
+}
+.riff-gym[data-m="path"]
+  :is(
+    [data-o="climb"],
+    [data-o="gap"],
+    [data-o="fing"],
+    [data-o="names"],
+    [data-o="drum"],
+    #prow,
+    #lin,
+    #ltu,
+    #pchord .pk
+  ) {
+  display: none;
+}
+.riff-gym .nav {
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin-top: clamp(1.25rem, 3vw, 2rem);
+}
+.riff-gym .md {
+  font-size: 18px;
+  padding: 0 18px;
+}
+.riff-gym .set label,
+.riff-gym .pk label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 400 17px var(--rg-label);
+  letter-spacing: 0.06em;
+  color: var(--mut);
+}
+.riff-gym :is(.tr .pk label, .lab, #vl) {
+  color: var(--p-mut);
+}
+/* 16px or more, or an iPhone zooms the page when a field is tapped */
+.riff-gym select {
+  font: 400 17px var(--rg-label);
+  letter-spacing: 0.04em;
+  min-height: 44px;
+  border: 1px solid var(--ln);
+  border-radius: 0;
+  padding: 0 10px;
+  background: var(--sf);
+  color: var(--ink);
+  max-width: 100%;
+}
+.riff-gym .tr select {
+  border-color: var(--p-line);
+  background: var(--p-key);
+  color: var(--p-ink);
+}
+.riff-gym option {
+  color: var(--ink);
+  background: var(--paper-deep);
+}
+.riff-gym .tr option {
+  color: var(--p-ink);
+  background: var(--p-bg);
+}
+.riff-gym .pk {
+  margin-top: 12px;
+  gap: 10px 14px;
+}
+.riff-gym .lab {
+  margin-top: 14px;
+}
+.riff-gym :is(.lab, #vl) {
+  font: 400 17px var(--rg-label);
+  letter-spacing: 0.06em;
+}
+.riff-gym #pos {
+  margin-top: 6px;
+  gap: 6px;
+}
+.riff-gym #pos button {
+  padding: 0 12px;
+}
+.riff-gym #bv {
+  width: 130px;
+  min-height: 44px;
+  accent-color: var(--p-teal);
+}
+.riff-gym #dt {
+  margin-top: 6px;
+  color: var(--p-brass);
+}
+.riff-gym .tp {
+  margin: 14px 0 0;
+  padding-left: 20px;
+}
+.riff-gym .tp li {
+  margin-block: 3px;
+  max-width: 66ch;
+}
+@media (max-width: 700px) {
+  .riff-gym #cbx {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .riff-gym #cbx > div {
+    padding: 8px;
+  }
+  .riff-gym #cbx .row {
+    flex-wrap: wrap;
+  }
+  .riff-gym #cbx.pre {
+    grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  }
+  .riff-gym #cbx.pre > div {
+    padding: 6px 2px;
+  }
+  .riff-gym #cbx.pre select,
+  .riff-gym #cbx.pre .row,
+  .riff-gym #cbx.pre .em,
+  .riff-gym #cbx.pre button {
+    display: none;
+  }
+  .riff-gym #cbx:not(.pre) > div {
+    padding-top: 14px;
+  }
+  .riff-gym #cbx.pre svg {
+    max-width: 120px;
+  }
+  .riff-gym .md[data-m="path"] {
+    grid-column: 1/-1;
+  }
+  .riff-gym #cbx.ro {
+    grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  }
+  .riff-gym #ptune {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .riff-gym .nav > .row:first-child {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 6px;
+  }
+  .riff-gym .md {
+    padding: 0 4px;
+    font-size: 17px;
+    white-space: nowrap;
+  }
+  .riff-gym .nav > .set {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 5fr 7fr auto;
+    gap: 8px;
+    align-items: end;
+  }
+  .riff-gym .pk {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+    align-items: end;
+  }
+  .riff-gym #secr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .riff-gym .set label,
+  .riff-gym .pk label {
+    display: grid;
+    gap: 3px;
+    font-size: 16px;
+  }
+  .riff-gym .tr .set select,
+  .riff-gym .tr .pk select,
+  .riff-gym .pk > button,
+  .riff-gym #bv {
+    width: 100%;
+  }
+  .riff-gym .set button {
+    padding: 0 10px;
+  }
+  .riff-gym #pos button {
+    padding: 0 9px;
+  }
+}
+.riff-gym .wk {
+  background-color: var(--surface-card);
+  background-image: var(--surface-texture);
+  background-size: 256px 256px;
+  border-bottom: 1px solid var(--ln);
+  padding-block: 24px 28px;
+}
+.riff-gym .wk h2 {
+  font-size: 32px;
+}
+.riff-gym .wk .row {
+  justify-content: space-between;
+  gap: 14px;
+}
+.riff-gym .wk button {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  min-height: 52px;
+}
+.riff-gym .steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.riff-gym .steps div {
+  background: var(--surface-muted);
+  border: 1px solid var(--ln);
+  padding: 9px 12px;
+  font: 400 18px/1.3 var(--rg-label);
+  letter-spacing: 0.04em;
+}
+.riff-gym .steps div.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.riff-gym .steps small {
+  display: block;
+  font: 400 15px var(--rg-text);
+  letter-spacing: 0;
+}
+.riff-gym .rg-main {
+  padding-block: clamp(2rem, 5vw, 3.5rem) 48px;
+}
+.riff-gym .rg-main h2 {
+  font-size: clamp(2.1rem, 4vw, 3.2rem);
+}
+.riff-gym .rg-main h2 + p {
+  margin-top: 10px;
+  color: var(--mut);
+}
+.riff-gym :is(#bh, #mh, .lv h3) {
+  text-transform: lowercase;
+}
+.riff-gym .lv {
+  margin-top: 30px;
+}
+.riff-gym .lv h3 {
+  font-size: 26px;
+}
+.riff-gym .lv > p {
+  color: var(--mut);
+}
+.riff-gym .ds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.riff-gym #plist details {
+  border-bottom: 1px solid var(--ln);
+}
+.riff-gym #plist summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  cursor: pointer;
+  list-style: none;
+}
+.riff-gym #plist summary b {
+  font: 400 23px/1.2 var(--rg-display);
+  letter-spacing: 0.02em;
+}
+.riff-gym #plist summary::-webkit-details-marker {
+  display: none;
+}
+.riff-gym #plist summary small {
+  color: var(--mut);
+  font: 400 16px var(--rg-label);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.riff-gym #plist .ds {
+  margin: 0 0 16px;
+}
+.riff-gym .ds button {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: center;
+  text-align: left;
+  padding: 11px 14px;
+  font-size: 18px;
+  letter-spacing: 0.03em;
+  min-height: 66px;
+}
+.riff-gym .ds button[aria-current="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.riff-gym .ds i {
+  grid-row: 1/3;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--mut);
+  font: 600 14px/1 var(--rg-num);
+  letter-spacing: 0;
+}
+.riff-gym .ds .ok i {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--paper-deep);
+}
+.riff-gym .ds small {
+  font-size: 16px;
+  color: var(--mut);
+}
+.riff-gym .ds u {
+  grid-column: 2/4;
+  height: 4px;
+  background: var(--line);
+  text-decoration: none;
+  overflow: hidden;
+}
+.riff-gym .ds u::before {
+  content: "";
+  display: block;
+  height: 100%;
+  width: var(--p);
+  background: var(--teal);
+}
+.riff-gym .my .ds {
+  margin-bottom: 18px;
+}
+.riff-gym .ed {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.riff-gym .ed > * {
+  min-width: 0;
+}
+.riff-gym .ed label {
+  font: 400 17px var(--rg-label);
+  letter-spacing: 0.06em;
+}
+.riff-gym .ed .row label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.riff-gym #mn {
+  display: block;
+  width: min(100%, 420px);
+  margin-top: 4px;
+  font: 400 18px var(--rg-text);
+  min-height: 46px;
+  border: 1px solid var(--ln);
+  border-radius: 0;
+  background: var(--sf);
+  color: var(--ink);
+  padding: 0 12px;
+}
+.riff-gym #mt {
+  width: 100%;
+  font:
+    16px/1.35 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  border: 1px solid var(--ln);
+  border-radius: 0;
+  background: var(--sf);
+  color: var(--ink);
+  padding: 12px;
+  resize: vertical;
+  overflow-x: auto;
+}
+.riff-gym #mm {
+  font-weight: 600;
+}
+.riff-gym .nk {
+  overflow-x: auto;
+}
+.riff-gym #ed {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.riff-gym #ed rect.h:hover {
+  fill: var(--p-brass);
+  fill-opacity: 0.35;
+}
+.riff-gym .my .pri {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.riff-gym .hint {
+  color: var(--mut);
+  font-size: 15px;
+}
+.riff-gym .pr {
+  border-top: 1px dotted var(--ln);
+  margin-top: 40px;
+  padding-top: 32px;
+}
+.riff-gym #bar {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 12px;
+}
+.riff-gym .note {
+  margin-top: 12px;
+}
+.riff-gym .note.small {
+  font-size: 15px;
+  color: var(--mut);
+}
+.riff-gym .note a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.riff-gym .wkb {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 4px;
+  align-items: end;
+  height: 110px;
+  margin-top: 14px;
+  border-bottom: 2px solid var(--ln);
+}
+.riff-gym .wkb div {
+  background: var(--teal);
+  min-height: 2px;
+}
+.riff-gym .wkl {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 4px;
+  font: 400 15px var(--rg-label);
+  color: var(--mut);
+  text-align: center;
+}
+.riff-gym #sv {
+  color: var(--mut);
+  font-size: 15px;
+  margin-top: 16px;
+}
+.riff-gym {
+  scroll-margin-top: 70px;
+}
+/* the site reset removes list bullets */
+.riff-gym .tp {
+  list-style: disc;
+}

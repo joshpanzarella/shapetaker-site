@@ -1,0 +1,4818 @@
+/* eslint-disable */
+// Riff Gym's engine: drills, scales, chords, sound and drawing. Framework-free on purpose.
+// mountRiffGym(root, options) fills root, runs the app, and returns { destroy }.
+//   options.sounds  folder that holds the recordings (see docs/riff-gym.md)
+//   options.store   optional account storage: { load(): Promise<[{ id, data }]>, save(id, data): Promise }
+//   options.debug   exposes internals as window.__riffGym for the tests
+import { markup } from "./markup";
+
+export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, debug = false } = {}) {
+  root.innerHTML = markup;
+  let dead = false,
+    raf = 0;
+  const life = new AbortController(),
+    signal = life.signal,
+    FONT = getComputedStyle(root.querySelector("#roll")).fontFamily;
+  const toTop = () =>
+    root.scrollIntoView({
+      block: "start",
+      behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth",
+    });
+  // the space bar plays and stops, but the site's own links and buttons keep their keys
+  const outside = (e) => e.target !== document.body && !root.contains(e.target);
+  const $ = (i) => root.querySelector("#" + i),
+    A = (q, r = root) => [...r.querySelectorAll(q)],
+    FC = ["#ffffff", "#e5383b", "#2f7de1", "#ffc300", "#2fa84f"],
+    INK = ["#14110c", "#fff", "#fff", "#14110c", "#fff"];
+  let OP = [40, 45, 50, 55, 59, 64],
+    NS = 6,
+    D = [],
+    L = [],
+    vw = { ev: [], len: 4 };
+  // ---- drill notation: string/fret.finger, joined with + for chords; suffix h p s d u = hammer, pull, slide, down, up; *n = longer
+  const P = (txt, dur, ring) => {
+    let b = 0;
+    const ev = [];
+    for (const t of txt.trim().split(/\s+/)) {
+      const m = t.match(/^(.*?)([hpsdu]?)(?:\*(\d+))?$/),
+        len = dur * (+m[3] || 1),
+        k = Math.round(b / dur),
+        x = m[2],
+        n = m[1].split("+").map((q) => {
+          const a = q.match(/(\d)\/(\d+)\.(\d)/);
+          return [NS - a[1], +a[2], +a[3]];
+        });
+      ev.push({
+        b,
+        d: len,
+        n,
+        st:
+          x === "h"
+            ? "H"
+            : x === "p"
+              ? "P"
+              : x === "d"
+                ? "D"
+                : x === "u"
+                  ? "U"
+                  : dur >= 1 || k % 2 === 0
+                    ? "D"
+                    : "U",
+        sl: x === "s",
+        ring,
+      });
+      b += len;
+    }
+    return { ev, len: Math.round(b), min: dur };
+  };
+  const T = (s, f, g) => `${s}/${f}.${g}`,
+    W = (ss, fr, fi) => ss.map((s) => fr.map((f, i) => T(s, f, fi[i])).join(" ")).join(" "),
+    X = (t, n) => Array(n).fill(t).join(" "),
+    UP = [6, 5, 4, 3, 2, 1],
+    DN = [1, 2, 3, 4, 5, 6];
+  const Em = "6/0.0+5/2.2+4/2.3+3/0.0+2/0.0+1/0.0",
+    As2 = "5/0.0+4/2.2+3/2.3+2/0.0+1/0.0",
+    pw = (f) => `6/${f}.1+5/${f + 2}.3+4/${f + 2}.4`,
+    eight = (c) => `${c}s ${X(c + "d", 7)}`;
+  const pent = [
+      [6, 5, 1],
+      [6, 8, 4],
+      [5, 5, 1],
+      [5, 7, 3],
+      [4, 5, 1],
+      [4, 7, 3],
+      [3, 5, 1],
+      [3, 7, 3],
+      [2, 5, 1],
+      [2, 8, 4],
+      [1, 5, 1],
+      [1, 8, 4],
+    ].map((a) => T(...a)),
+    rev = (a) => [...a].reverse();
+  const maj = [
+    [6, 5, 2],
+    [6, 7, 4],
+    [5, 4, 1],
+    [5, 5, 2],
+    [5, 7, 4],
+    [4, 4, 1],
+    [4, 6, 3],
+    [4, 7, 4],
+    [3, 4, 1],
+    [3, 6, 3],
+    [3, 7, 4],
+    [2, 5, 2],
+    [2, 7, 4],
+    [1, 4, 1],
+    [1, 5, 2],
+  ].map((a) => T(...a));
+  const n3 = [
+    [6, [3, 5, 7], [1, 2, 4]],
+    [5, [3, 5, 7], [1, 2, 4]],
+    [4, [4, 5, 7], [1, 2, 4]],
+    [3, [4, 5, 7], [1, 2, 4]],
+    [2, [5, 7, 8], [1, 3, 4]],
+    [1, [5, 7, 8], [1, 3, 4]],
+  ].flatMap(([s, f, g]) => f.map((x, i) => T(s, x, g[i])));
+  const four4 = (i) => pent.slice(i, i + 4),
+    seq = [0, 1, 2, 3, 4, 5, 6, 7].flatMap(four4),
+    seqd = [8, 7, 6, 5, 4, 3, 2, 1].flatMap((i) => rev(four4(i)));
+  const ped = (a) => a.map((f) => `5/0.0 4/${f}.${{ 4: 1, 5: 2, 7: 4 }[f]}`).join(" ");
+  const th = [
+    "3/2.2+2/1.1",
+    "3/4.2+2/3.1",
+    "3/5.1+2/5.1",
+    "3/7.1+2/7.1",
+    "3/9.2+2/8.1",
+    "3/11.2+2/10.1",
+    "3/12.1+2/12.1",
+  ];
+  const gal = (n) => X(`${n}*2 ${n} ${n}`, 4),
+    br = ([a, b, c, d]) => [a, b, c, d, c, b, c, b].join(" "),
+    updn = (a) => [...a, ...rev(a).slice(1, -1)].join(" ") + ` ${a[0]}*2`;
+  const Am2 = ["6/5.1", "6/8.4", "5/7.3", "4/7.3", "3/5.1", "2/5.1", "1/5.1", "1/8.4"],
+    AM2 = ["6/5.2", "5/4.1", "5/7.3", "4/7.4", "3/6.3", "2/5.2", "1/5.1", "1/9.4"];
+  const trm =
+    "1/5.1 1/7.3 1/8.4 1/7.3 2/8.4 1/5.1 1/7.3 1/5.1 2/6.2 2/8.4 1/5.1 2/8.4 2/5.1 2/6.2 2/8.4 2/5.1"
+      .split(" ")
+      .map((n) => X(n, 4))
+      .join(" ");
+  const LV = {
+    guitar: [
+      ["First steps", "One note per beat. Get used to where everything is."],
+      ["Down and up", "Two notes per beat, picking down then up."],
+      ["Finger independence", "Teach each finger to move on its own."],
+      ["Scales and slurs", "Real shapes, and notes you don’t have to pick."],
+      ["Speed", "Four notes per beat, in short bursts first."],
+      ["Advanced", "Arpeggios, sweeps, tremolo and wide picking."],
+    ],
+    bass: [
+      ["First steps", "One note per beat. Get used to where everything is."],
+      ["Steady eighths", "Two notes per beat, swapping index and middle finger."],
+      ["Moving around", "Bigger shapes and trickier finger orders."],
+      ["Scales and slurs", "Real shapes, and notes you don’t have to pluck."],
+      ["Speed", "Four notes per beat, in short bursts first."],
+      ["Advanced", "Building lines, and fast scales."],
+    ],
+  };
+  const mk = {
+    guitar: () => [
+      [
+        "open",
+        "Open strings",
+        "Pick each open string four times, low to high, then back again. No fretting hand at all.",
+        P([...UP, ...DN].map((s) => X(T(s, 0, 0), 4)).join(" "), 1),
+        60,
+        110,
+        [
+          "Rest your picking hand near the bridge and move from the wrist, not the elbow.",
+          "Hold the pick firmly enough that it doesn’t turn, and no more.",
+        ],
+      ],
+      [
+        "walk1",
+        "One finger per fret",
+        "Frets 5 to 8 on one string, one finger each, then back down.",
+        P(W([3], [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W([3], [8, 7, 6, 5], [4, 3, 2, 1]), 1),
+        60,
+        110,
+        [
+          "Press right behind the fret, not in the middle of the gap.",
+          "Leave each finger down as you add the next one.",
+        ],
+      ],
+      [
+        "walk6",
+        "Four fingers, six strings",
+        "The same four frets on every string: up from the low E, then back down in reverse.",
+        P(W(UP, [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W(DN, [8, 7, 6, 5], [4, 3, 2, 1]), 1),
+        60,
+        110,
+        [
+          "Keep your thumb behind the neck, roughly opposite your middle finger.",
+          "Watch the pinky. It will try to fly away between notes.",
+          "Coming down, the pinky leads. Set all four fingers first, then lift them one at a time.",
+        ],
+      ],
+      [
+        "chords",
+        "Two easy chords",
+        "Em for two bars, then Asus2 for two bars. One strum per beat.",
+        P(X(Em, 8) + " " + X(As2, 8), 1),
+        60,
+        120,
+        [
+          "It’s the same two-finger shape. Move both fingers over by one string.",
+          "Skip the low E string on Asus2.",
+        ],
+        1,
+      ],
+      [
+        "du1",
+        "Down-up on open strings",
+        "Eighth notes: down on the beat, up in between. Low to high, then back.",
+        P([...UP, ...DN].map((s) => X(T(s, 0, 0), 8)).join(" "), 0.5),
+        60,
+        110,
+        [
+          "Keep the pick moving the same small distance both ways.",
+          "Up strokes should be as loud as down strokes.",
+        ],
+      ],
+      [
+        "du2",
+        "Down-up walk",
+        "Frets 5 to 8 and back, now with down-up picking.",
+        P(
+          [3, 2]
+            .map((s) => W([s], [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W([s], [8, 7, 6, 5], [4, 3, 2, 1]))
+            .join(" "),
+          0.5,
+        ),
+        60,
+        110,
+        ["Pick and finger should land at the same instant. If notes sound clipped, slow down."],
+      ],
+      [
+        "spider",
+        "The spider",
+        "Up all six strings, then back down in reverse.",
+        P(W(UP, [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W(DN, [8, 7, 6, 5], [4, 3, 2, 1]), 0.5),
+        60,
+        110,
+        [
+          "String changes are where it falls apart. Look one string ahead.",
+          "Going down, set all four fingers before you start the string.",
+        ],
+      ],
+      [
+        "power",
+        "Power chord slides",
+        "A5, C5, G5, D5. One bar each, all down strokes.",
+        P([5, 8, 3, 10].map((f) => eight(pw(f))).join(" "), 0.5),
+        60,
+        120,
+        [
+          "Keep the shape locked and slide it. Ease off the pressure, but don’t let go of the strings.",
+          "Let your index finger rest on the thinner strings to keep them quiet.",
+        ],
+        1,
+      ],
+      [
+        "swap",
+        "Swapped fingers",
+        "Frets 5, 7, 6, 8 up every string, then 8, 6, 7, 5 back down.",
+        P(W(UP, [5, 7, 6, 8], [1, 3, 2, 4]) + " " + W(DN, [8, 6, 7, 5], [4, 2, 3, 1]), 0.5),
+        60,
+        100,
+        [
+          "Say the finger numbers out loud: one, three, two, four. Coming down it’s four, two, three, one.",
+          "Slow is fine here. This one is about control.",
+        ],
+      ],
+      [
+        "weak",
+        "Weak pairs",
+        "Trade two fingers at a time: ring and pinky first.",
+        P(
+          X("3/7.3 3/8.4", 4) +
+            " " +
+            X("3/6.2 3/8.4", 4) +
+            " " +
+            X("3/5.1 3/7.3", 4) +
+            " " +
+            X("3/5.1 3/8.4", 4),
+          0.5,
+        ),
+        60,
+        100,
+        [
+          "Keep the lower finger planted while the higher one taps.",
+          "Your forearm will warm up quickly. Shake it out between sets.",
+        ],
+      ],
+      [
+        "hop",
+        "String hopping",
+        "Two strings, back and forth, then one skipped string.",
+        P(
+          X("4/7.3 3/5.1", 4) +
+            " " +
+            X("3/7.3 2/5.1", 4) +
+            " " +
+            X("2/8.4 1/5.1", 4) +
+            " " +
+            X("4/7.3 2/5.1", 4),
+          0.5,
+        ),
+        60,
+        100,
+        [
+          "Mute the string you skip with the side of a finger.",
+          "Let the wrist do the jump; the fingers holding the pick stay still.",
+        ],
+      ],
+      [
+        "pedal",
+        "Pedal riff",
+        "An open A between every note, while your fingers walk on the D string.",
+        P(
+          [
+            [7, 5, 4, 5],
+            [7, 5, 4, 5],
+            [4, 5, 7, 5],
+            [4, 7, 5, 4],
+          ]
+            .map(ped)
+            .join(" "),
+          0.5,
+        ),
+        60,
+        120,
+        [
+          "Arch your fingers so the open A keeps ringing.",
+          "The open notes should be steady and a little quieter than the melody.",
+        ],
+        1,
+      ],
+      [
+        "pent",
+        "Minor pentatonic",
+        "The most-used shape in rock, up and down.",
+        P([...pent, ...rev(pent)].join(" "), 0.5),
+        60,
+        110,
+        [
+          "Index covers fret 5, ring covers 7, pinky covers 8.",
+          "Roll your fingertip between strings when two notes share a fret.",
+        ],
+      ],
+      [
+        "slur",
+        "Hammer-ons and pull-offs",
+        "Pick once, hammer the next note, pull off the last. Across four strings and back.",
+        P([1, 2, 3, 4, 3, 2].map((s) => X(`${s}/5.1d ${s}/7.3h ${s}/5.1p`, 4)).join(" "), 1 / 3),
+        60,
+        100,
+        [
+          "For the pull-off, flick the string slightly sideways as you let go.",
+          "All three notes should be equally loud.",
+        ],
+      ],
+      [
+        "major",
+        "A major scale",
+        "Two octaves with all four fingers.",
+        P([...maj, ...rev(maj).slice(1, -1)].join(" ") + " " + maj[0] + "*4", 0.5),
+        60,
+        110,
+        ["Your index finger owns fret 4 for the whole scale."],
+      ],
+      [
+        "thirds",
+        "Thirds up the neck",
+        "Two notes at a time, climbing a G major scale and coming back.",
+        P([...th, ...rev(th).slice(1, -1)].join(" ") + " " + th[0] + "*4", 1),
+        60,
+        130,
+        [
+          "There are only two shapes: both notes on one fret, or one fret apart.",
+          "Look at the fret you’re moving to, not the one you’re on.",
+        ],
+        1,
+      ],
+      [
+        "burst",
+        "Bursts",
+        "Four fast notes, then rest on one. Repeat.",
+        P(
+          [3, 2, 1, 4]
+            .map(
+              (s) =>
+                `${W([s], [5, 6, 7, 8], [1, 2, 3, 4])} ${T(s, 5, 1)}*4 ${W([s], [8, 7, 6, 5], [4, 3, 2, 1])} ${T(s, 8, 4)}*4`,
+            )
+            .join(" "),
+          0.25,
+        ),
+        50,
+        90,
+        [
+          "Think of the four notes as one motion.",
+          "Relax completely on the long note. That’s the whole point.",
+        ],
+      ],
+      [
+        "spider16",
+        "Spider at double speed",
+        "The spider again, four notes per beat.",
+        P(W(UP, [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W(DN, [8, 7, 6, 5], [4, 3, 2, 1]), 0.25),
+        45,
+        85,
+        [
+          "Make every movement smaller. Speed comes from less travel.",
+          "Drop 10 BPM the moment your shoulders creep up.",
+        ],
+      ],
+      [
+        "fours",
+        "Pentatonic in fours",
+        "Climb the pentatonic four notes at a time.",
+        P([...seq, ...seqd].join(" "), 0.25),
+        45,
+        85,
+        [
+          "Accent the first note of each four.",
+          "Learn it with no click first. The pattern is the hard part.",
+        ],
+      ],
+      [
+        "gallop",
+        "The gallop",
+        "One long, two short, on the low E string. The classic metal rhythm.",
+        P(["6/0.0", "6/3.1", "6/5.3", "6/3.1"].map(gal).join(" "), 0.25),
+        60,
+        120,
+        [
+          "Down, down, up. Say it out loud before you speed up.",
+          "Rest the side of your picking hand on the strings by the bridge for a chunky sound.",
+        ],
+        1,
+      ],
+      [
+        "diag",
+        "Diagonal spider",
+        "A new string on every single note.",
+        P(
+          [
+            [4, 3, 2, 1],
+            [5, 4, 3, 2],
+            [6, 5, 4, 3],
+          ]
+            .map(
+              (s) =>
+                s.map((x, i) => T(x, 5 + i, i + 1)).join(" ") +
+                " " +
+                s
+                  .map((x, i) => T(x, 8 - i, 4 - i))
+                  .reverse()
+                  .reverse()
+                  .join(" "),
+            )
+            .join(" "),
+          0.5,
+        ),
+        50,
+        110,
+        ["Move finger and pick across together.", "Get each shape clean on its own before linking them."],
+      ],
+      [
+        "three",
+        "Three notes per string",
+        "G major in triplets, all the way up and back.",
+        P([...n3, ...rev(n3)].join(" "), 1 / 3),
+        55,
+        110,
+        [
+          "Three notes a string flips your picking each time you change. Trust the down-up.",
+          "Stretch from the thumb: let it slide lower behind the neck.",
+        ],
+      ],
+      [
+        "sweep",
+        "Three-string sweep",
+        "One smooth push of the pick through a minor chord.",
+        P(
+          [5, 10]
+            .map((f) => X(`3/${f}.1d 2/${f}.1d 1/${f}.1d 1/${f + 3}.4h 1/${f}.1p 2/${f}.1u`, 2))
+            .join(" "),
+          1 / 3,
+        ),
+        45,
+        100,
+        [
+          "Let the pick fall through the strings; don’t pick three separate times.",
+          "Roll your index finger so only one string sounds at a time.",
+        ],
+      ],
+      [
+        "broken",
+        "Arpeggio: broken chords",
+        "Am, F, C, G. Hold each shape and pick it one string at a time.",
+        P(
+          [
+            ["4/7.3", "3/5.1", "2/5.1", "1/5.1"],
+            ["4/7.3", "3/5.1", "2/6.2", "1/5.1"],
+            ["4/5.1", "3/5.1", "2/5.1", "1/8.4"],
+            ["4/5.3", "3/4.2", "2/3.1", "1/3.1"],
+          ]
+            .map(br)
+            .join(" "),
+          0.5,
+          1,
+        ),
+        60,
+        130,
+        ["Put the whole shape down before you pick the first string.", "Let the notes ring into each other."],
+        1,
+      ],
+      [
+        "arpmin",
+        "Arpeggio: A minor, two octaves",
+        "Just the notes of the chord, up and back across all six strings.",
+        P(updn(Am2), 0.5),
+        60,
+        130,
+        [
+          "This time, lift each finger as you leave it so the notes don’t blur together.",
+          "Where one finger plays two strings in a row, roll it across. Don’t lift and replace it.",
+        ],
+      ],
+      [
+        "arpmaj",
+        "Arpeggio: A major, two octaves",
+        "The brighter version, with a stretch at the top.",
+        P(updn(AM2), 0.5),
+        60,
+        120,
+        [
+          "Your hand sits one fret lower than in the minor shape.",
+          "The last note is a reach from fret 5 to fret 9. If it hurts, slide up to it instead.",
+        ],
+      ],
+      [
+        "sevenths",
+        "Arpeggio: up Am7, down Dm7",
+        "Climb one chord and come down the other, four notes per beat.",
+        P(
+          "6/5.1 6/8.4 5/7.3 4/5.1 4/7.3 3/5.1 2/5.1 2/8.4 1/8.4 1/5.1 2/6.2 3/7.3 3/5.1 4/7.3 5/8.4 5/5.1",
+          0.25,
+        ),
+        45,
+        85,
+        [
+          "Everything sits between frets 5 and 8, so your hand never moves.",
+          "Learn each half on its own before you join them.",
+        ],
+      ],
+      [
+        "sweep5",
+        "Arpeggio: five-string sweep",
+        "A minor up at the 12th fret, in one motion down and one back up.",
+        P(
+          "5/12.1d 5/15.4h 4/14.3d 3/14.3d 2/13.2d 1/12.1d 1/17.4h 1/12.1p 2/13.2u 3/14.3u 4/14.3u 5/15.4u",
+          1 / 3,
+        ),
+        40,
+        90,
+        [
+          "Get the three-string sweep comfortable first.",
+          "Only one string should sound at a time. If it sounds like a strummed chord, slow down and lift sooner.",
+        ],
+      ],
+      [
+        "tremolo",
+        "Tremolo melody",
+        "A simple tune with four fast picks on every note.",
+        P(trm, 0.25),
+        45,
+        100,
+        [
+          "Tiny pick strokes, loose wrist.",
+          "If it tenses up, play the melody plain for a round, then add the tremolo back.",
+        ],
+        1,
+      ],
+    ],
+    bass: () => [
+      [
+        "b-open",
+        "Open strings",
+        "Pluck each open string four times, low to high, then back again. No fretting hand at all.",
+        P([4, 3, 2, 1, 1, 2, 3, 4].map((s) => X(T(s, 0, 0), 4)).join(" "), 1),
+        60,
+        110,
+        [
+          "Swap index and middle finger on every note. That habit is half of bass playing.",
+          "Let the finger come to rest on the next string down.",
+        ],
+      ],
+      [
+        "b-walk",
+        "One finger per fret",
+        "Frets 5 to 8 on one string, one finger each, then back down.",
+        P(W([2], [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W([2], [8, 7, 6, 5], [4, 3, 2, 1]), 1),
+        60,
+        110,
+        [
+          "Press right behind the fret. On bass, a sloppy finger buzzes straight away.",
+          "Leave each finger down as you add the next one.",
+        ],
+      ],
+      [
+        "b-four",
+        "Four fingers, four strings",
+        "The same four frets on every string, up and back down.",
+        P(W([4, 3, 2, 1], [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W([1, 2, 3, 4], [8, 7, 6, 5], [4, 3, 2, 1]), 1),
+        60,
+        110,
+        [
+          "Keep your thumb behind the neck, roughly opposite your middle finger.",
+          "If the stretch hurts, move up to frets 7 to 10 first.",
+        ],
+      ],
+      [
+        "b-roots",
+        "Holding down the roots",
+        "A, D, E, A. Eight steady notes each, like the verse of a rock song.",
+        P(["4/5.1", "3/5.1", "3/7.3", "4/5.1"].map((n) => X(n, 8)).join(" "), 0.5),
+        70,
+        140,
+        [
+          "Every note should be the same length and the same volume.",
+          "Turn the drums on and sit right on top of the kick.",
+        ],
+        1,
+      ],
+      [
+        "b-alt",
+        "Alternating fingers",
+        "Eighth notes on open strings, up and back.",
+        P([4, 3, 2, 1, 1, 2, 3, 4].map((s) => X(T(s, 0, 0), 8)).join(" "), 0.5),
+        60,
+        120,
+        [
+          "Don’t use the same finger twice in a row, even when you change string.",
+          "Rest your thumb on a pickup or the lowest string.",
+        ],
+      ],
+      [
+        "b-spider",
+        "The spider",
+        "Up all four strings, then back down in reverse.",
+        P(
+          W([4, 3, 2, 1], [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W([1, 2, 3, 4], [8, 7, 6, 5], [4, 3, 2, 1]),
+          0.5,
+        ),
+        60,
+        110,
+        ["String changes are where it falls apart. Look one string ahead."],
+      ],
+      [
+        "b-oct",
+        "Octaves",
+        "Low, high, low, high. G, A, C and D.",
+        P([3, 5, 8, 10].map((f) => X(`4/${f}.1 2/${f + 2}.4`, 4)).join(" "), 0.5),
+        60,
+        120,
+        [
+          "Two strings up, two frets up. The shape is the same everywhere.",
+          "Rest your index finger lightly across the string in between to keep it quiet.",
+        ],
+        1,
+      ],
+      [
+        "b-swap",
+        "Swapped fingers",
+        "Frets 5, 7, 6, 8 up every string, then 8, 6, 7, 5 back down.",
+        P(
+          W([4, 3, 2, 1], [5, 7, 6, 8], [1, 3, 2, 4]) + " " + W([1, 2, 3, 4], [8, 6, 7, 5], [4, 2, 3, 1]),
+          0.5,
+        ),
+        60,
+        100,
+        ["Say the finger numbers out loud: one, three, two, four."],
+      ],
+      [
+        "b-fifth",
+        "Root, fifth, octave",
+        "The three notes behind a thousand bass lines. A, C, D, A.",
+        P(
+          [
+            ["4/5.1", "3/7.3", "2/7.4", "3/7.3"],
+            ["4/8.1", "3/10.3", "2/10.4", "3/10.3"],
+            ["3/5.1", "2/7.3", "1/7.4", "2/7.3"],
+            ["4/5.1", "3/7.3", "2/7.4", "3/7.3"],
+          ]
+            .map((a) => X(a.join(" "), 2))
+            .join(" "),
+          0.5,
+        ),
+        60,
+        130,
+        [
+          "Keep the shape and move your whole hand.",
+          "It works over major and minor chords, so it’s safe anywhere.",
+        ],
+        1,
+      ],
+      [
+        "b-pent",
+        "Minor pentatonic",
+        "The most-used shape in rock and blues, up and down.",
+        P(updn(["4/5.1", "4/8.4", "3/5.1", "3/7.3", "2/5.1", "2/7.3", "1/5.1", "1/7.3"]), 0.5),
+        60,
+        120,
+        ["Index covers fret 5, ring covers 7, pinky covers 8."],
+      ],
+      [
+        "b-major",
+        "A major scale",
+        "One octave, using all four fingers.",
+        P(updn(["4/5.2", "4/7.4", "3/4.1", "3/5.2", "3/7.4", "2/4.1", "2/6.3", "2/7.4"]), 0.5),
+        60,
+        110,
+        ["Your index finger owns fret 4 for the whole scale."],
+      ],
+      [
+        "b-slur",
+        "Hammer-ons and pull-offs",
+        "Pluck once, hammer the next note, pull off the last.",
+        P([4, 3, 2, 1, 2, 3].map((s) => X(`${s}/5.1d ${s}/7.3h ${s}/5.1p`, 4)).join(" "), 1 / 3),
+        60,
+        100,
+        ["Bass strings are heavy. Hammer from the knuckle.", "All three notes should be equally loud."],
+      ],
+      [
+        "b-burst",
+        "Bursts",
+        "Four fast notes, then rest on one. Repeat.",
+        P(
+          [2, 3, 1, 4]
+            .map(
+              (s) =>
+                `${W([s], [5, 6, 7, 8], [1, 2, 3, 4])} ${T(s, 5, 1)}*4 ${W([s], [8, 7, 6, 5], [4, 3, 2, 1])} ${T(s, 8, 4)}*4`,
+            )
+            .join(" "),
+          0.25,
+        ),
+        45,
+        85,
+        ["Relax completely on the long note. That’s the whole point."],
+      ],
+      [
+        "b-gallop",
+        "The gallop",
+        "One long, two short, on the lowest E.",
+        P(["4/0.0", "4/3.1", "4/5.3", "4/3.1"].map(gal).join(" "), 0.25),
+        60,
+        120,
+        [
+          "Try index, middle, index, then start the next one on middle.",
+          "Play lightly. Speed comes from less force.",
+        ],
+        1,
+      ],
+      [
+        "b-spider16",
+        "Spider at double speed",
+        "The spider again, four notes per beat.",
+        P(
+          W([4, 3, 2, 1], [5, 6, 7, 8], [1, 2, 3, 4]) + " " + W([1, 2, 3, 4], [8, 7, 6, 5], [4, 3, 2, 1]),
+          0.25,
+        ),
+        40,
+        80,
+        ["Make every movement smaller.", "Drop 10 BPM the moment your forearm gets tight."],
+      ],
+      [
+        "b-arp",
+        "Arpeggio: Am, F, C, G",
+        "The notes inside each chord, one bar each.",
+        P(
+          [
+            ["4/5.1", "4/8.4", "3/7.3", "2/7.4"],
+            ["3/8.2", "2/7.1", "2/10.4", "1/10.4"],
+            ["4/8.2", "3/7.1", "3/10.4", "2/10.4"],
+            ["4/3.2", "3/2.1", "3/5.4", "2/5.4"],
+          ]
+            .map(br)
+            .join(" "),
+          0.5,
+        ),
+        60,
+        120,
+        [
+          "Say the chord name as you land on each root.",
+          "These are the notes to reach for when you write your own lines.",
+        ],
+        1,
+      ],
+      [
+        "b-walkln",
+        "Walking blues line",
+        "Quarter notes over A7 and D7, always stepping towards the next chord.",
+        P(
+          "4/5.2 3/4.1 3/7.4 2/4.1 2/5.2 2/4.1 3/7.4 3/6.3 3/5.2 2/4.1 2/7.4 1/4.1 1/5.2 1/4.1 2/7.4 2/6.3",
+          1,
+        ),
+        70,
+        160,
+        ["Lean into beats 2 and 4.", "The last note of each bar leads into the next one."],
+        1,
+      ],
+      [
+        "b-fours",
+        "Pentatonic in fours",
+        "Climb the pentatonic four notes at a time.",
+        P(
+          ((a) =>
+            [0, 1, 2, 3, 4]
+              .flatMap((i) => a.slice(i, i + 4))
+              .concat([4, 3, 2].flatMap((i) => rev(a.slice(i, i + 4))))
+              .join(" "))(["4/5.1", "4/8.4", "3/5.1", "3/7.3", "2/5.1", "2/7.3", "1/5.1", "1/7.3"]),
+          0.25,
+        ),
+        40,
+        80,
+        [
+          "Accent the first note of each four.",
+          "Learn it with no click first. The pattern is the hard part.",
+        ],
+      ],
+    ],
+  };
+  // ---- instrument and tuning. Strings are listed lowest first, as MIDI notes
+  const TUN = {
+    guitar: {
+      std: ["Standard", [40, 45, 50, 55, 59, 64]],
+      eb: ["Half step down", [39, 44, 49, 54, 58, 63]],
+      ds: ["Whole step down", [38, 43, 48, 53, 57, 62]],
+      dd: ["Drop D", [38, 45, 50, 55, 59, 64]],
+      dc: ["Drop C", [36, 43, 48, 53, 57, 62]],
+      dad: ["DADGAD", [38, 45, 50, 55, 57, 62]],
+      og: ["Open G", [38, 43, 50, 55, 59, 62]],
+    },
+    bass: {
+      std: ["Standard", [28, 33, 38, 43]],
+      eb: ["Half step down", [27, 32, 37, 42]],
+      ds: ["Whole step down", [26, 31, 36, 41]],
+      dd: ["Drop D", [26, 33, 38, 43]],
+      five: ["5-string", [23, 28, 33, 38, 43]],
+    },
+  };
+  const STD = { 6: TUN.guitar.std[1], 4: TUN.bass.std[1], 5: TUN.bass.five[1] },
+    NN = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"],
+    pc = (m) => ((m % 12) + 12) % 12,
+    isB = () => S.o.inst === "bass",
+    tk = () => (isB() ? "tb" : "tg"),
+    tun = () => TUN[S.o.inst][S.o[tk()]] || TUN[S.o.inst].std,
+    uni = (t) => t.every((x, i) => x - STD[t.length][i] === t[0] - STD[t.length][0]);
+  const names = () => {
+    const a = OP.map((m) => NN[pc(m)]);
+    if (a.length === 6 && a[5] === a[0]) a[5] = a[5].toLowerCase();
+    return a;
+  };
+  const tuneFor = (d) => {
+    const t = tun()[1];
+    NS = t.length;
+    OP = d.ton && !uni(t) ? STD[NS] : t;
+  };
+  // ---- scales: [semitones above the root, letter steps above the root]
+  const SC = {
+    major: [
+      "Major",
+      [
+        [0, 0],
+        [2, 1],
+        [4, 2],
+        [5, 3],
+        [7, 4],
+        [9, 5],
+        [11, 6],
+      ],
+      "maj",
+      "The bright, familiar do-re-mi sound behind most pop and country.",
+    ],
+    minor: [
+      "Natural minor",
+      [
+        [0, 0],
+        [2, 1],
+        [3, 2],
+        [5, 3],
+        [7, 4],
+        [8, 5],
+        [10, 6],
+      ],
+      "min",
+      "Darker than major. The home of most rock and metal.",
+    ],
+    harm: [
+      "Harmonic minor",
+      [
+        [0, 0],
+        [2, 1],
+        [3, 2],
+        [5, 3],
+        [7, 4],
+        [8, 5],
+        [11, 6],
+      ],
+      "harm",
+      "Natural minor with the last note raised. That one wide gap gives it its dramatic sound.",
+    ],
+    majp: [
+      "Major pentatonic",
+      [
+        [0, 0],
+        [2, 1],
+        [4, 2],
+        [7, 4],
+        [9, 5],
+      ],
+      "maj",
+      "Major with the two trickiest notes removed, so nearly everything you play sounds sweet.",
+    ],
+    minp: [
+      "Minor pentatonic",
+      [
+        [0, 0],
+        [3, 2],
+        [5, 3],
+        [7, 4],
+        [10, 6],
+      ],
+      "min",
+      "The first scale most rock players learn, and the one they use the most.",
+    ],
+    blues: [
+      "Blues",
+      [
+        [0, 0],
+        [3, 2],
+        [5, 3],
+        [6, "b"],
+        [7, 4],
+        [10, 6],
+      ],
+      "blues",
+      "Minor pentatonic plus one tense note in the middle. Pass through that note, don’t stop on it.",
+    ],
+  };
+  const KN = {
+      maj: ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"],
+      min: ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "G♯", "A", "B♭", "B"],
+      harm: ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"],
+    },
+    key = (sc, k) => (KN[SC[sc][2]] || KN.min)[k];
+  const LT = "CDEFGAB",
+    LP = [0, 2, 4, 5, 7, 9, 11],
+    spell = (root, semi, deg) => {
+      const rl = LT.indexOf(root[0]),
+        rp = LP[rl] + (root[1] === "♯" ? 1 : root[1] === "♭" ? -1 : 0),
+        one = (g) => {
+          const l = (rl + g) % 7,
+            a = pc(rp + semi - LP[l] + 6) - 6;
+          return [LT[l] + (a > 0 ? "♯".repeat(a) : "♭".repeat(-a)), Math.abs(a)];
+        };
+      if (deg === "b") {
+        const x = one(4),
+          y = one(3);
+        return (y[1] < x[1] ? y : x)[0];
+      }
+      return one(deg)[0];
+    };
+  // walk up the scale from one fret on the lowest string, keeping the hand in place and changing string as soon as the next one can reach
+  const walk = (f0, lo, set) => {
+    const n = [];
+    let s = 0,
+      p = OP[0] + f0,
+      cost = 0;
+    for (let guard = 0; guard < 80; guard++) {
+      n.push([s, p - OP[s]]);
+      let q = p + 1;
+      while (!set.has(pc(q))) q++;
+      const fc = q - OP[s],
+        fn = s < NS - 1 ? q - OP[s + 1] : -99;
+      if (fn >= lo && fn <= lo + 4) s++;
+      else if (fc <= lo + 4) cost += fc === lo + 4 && lo > 0 ? 1 : 0;
+      else if (fn >= 0 && fn === lo - 1) {
+        s++;
+        cost += 1.5;
+      } else if (s === NS - 1) break;
+      else if (fn > lo + 4) {
+        s++;
+        cost += 6;
+      } else cost += 4;
+      p = q;
+    }
+    return { n, cost, lo };
+  };
+  const fingers = (n, lo) => {
+    const by = {};
+    n.forEach(([s, f], i) => (by[s] = by[s] || []).push([f, i]));
+    const o = [];
+    for (const s in by) {
+      const L = by[s],
+        b = Math.min(lo, ...L.map((x) => x[0]).filter((x) => x > 0)),
+        mx = Math.max(...L.map((x) => x[0])) - b;
+      let last = 0;
+      L.forEach(([f, i], k) => {
+        let g;
+        if (f === 0) g = 0;
+        else if (lo === 0) {
+          const t = L[L.length - 1][0];
+          g = t <= 4 ? f : Math.min(4 - (L.length - 1 - k), Math.max(last + 1, f - Math.max(1, t - 3) + 1));
+        } else if (mx <= 3) g = f - b + 1;
+        else g = k === L.length - 1 ? 4 : Math.min(3, Math.max(last + 1, [1, 1, 2, 3, 3][f - b] || 3));
+        last = Math.max(last, g);
+        o[i] = Math.max(0, Math.min(4, g));
+      });
+    }
+    return o;
+  };
+  const places = (sc, k) => {
+    const T = SC[sc][1],
+      set = new Set(T.map((x) => pc(k + x[0]))),
+      skip = sc === "blues" ? pc(k + 6) : -1,
+      out = [];
+    for (let f = 0; f < 12; f++) {
+      const p = pc(OP[0] + f);
+      if (!set.has(p) || p === skip) continue;
+      const w = [f, f - 1]
+          .filter((l) => l >= 0)
+          .map((l) => walk(f, l, set))
+          .sort((a, b) => a.cost - b.cost)[0],
+        fr = w.n.map((x) => x[1]);
+      out.push({ off: pc(p - k), n: w.n, g: fingers(w.n, w.lo), a: Math.min(...fr), b: Math.max(...fr) });
+    }
+    return out;
+  };
+  const PAT = {
+      ud: "Up and down",
+      three: "Groups of three",
+      four: "Groups of four",
+      third: "In thirds",
+      jam: "Improvise, no drill",
+    },
+    NPB = { 1: "1 note a beat", 2: "2 notes a beat", 3: "3 notes a beat", 4: "4 notes a beat" };
+  const scaleDrill = () => {
+    const c = S.sc,
+      [nm, T, , why] = SC[c.s],
+      root = key(c.s, c.k);
+    tuneFor({});
+    const pl = places(c.s, c.k),
+      P0 = pl.find((p) => p.off === c.p) || pl.find((p) => p.off === 0) || pl[0],
+      N = P0.n.length,
+      isR = (i) => pc(OP[P0.n[i][0]] + P0.n[i][1]) === c.k,
+      r0 = [...Array(N).keys()].find(isR) || 0,
+      R = (a) => [...Array(a).keys()];
+    let I;
+    if (c.pat === "three")
+      I = [
+        ...R(N - 2).flatMap((i) => [i, i + 1, i + 2]),
+        ...R(N - 2).flatMap((i) => [N - 1 - i, N - 2 - i, N - 3 - i]),
+      ];
+    else if (c.pat === "four")
+      I = [
+        ...R(N - 3).flatMap((i) => [i, i + 1, i + 2, i + 3]),
+        ...R(N - 3).flatMap((i) => [N - 1 - i, N - 2 - i, N - 3 - i, N - 4 - i]),
+      ];
+    else if (c.pat === "third")
+      I = [...R(N - 2).flatMap((i) => [i, i + 2]), ...R(N - 2).flatMap((i) => [N - 1 - i, N - 3 - i])];
+    else I = [...R(N).slice(r0), ...R(N - 1).reverse(), ...R(r0 + 1).slice(1)];
+    if (c.pat !== "ud" && I[I.length - 1] !== r0) I.push(r0);
+    const d = 1 / c.n,
+      jam = c.pat === "jam",
+      len = jam ? prog().c.length * 4 : Math.ceil((I.length * d - 1e-6) / 4) * 4,
+      nt = (i) => [P0.n[i][0], P0.n[i][1], P0.g[i]],
+      ev = jam
+        ? []
+        : I.map((x, k) => ({
+            b: k * d,
+            d: k === I.length - 1 ? len - k * d : d,
+            n: [nt(x)],
+            st: k % 2 ? "U" : "D",
+          }));
+    return {
+      id: jam ? "jam" : `sc-${isB() ? "b-" : ""}${c.s}-${c.pat}-${c.n}`,
+      name: `${root} ${nm.toLowerCase()}`,
+      sub: `Scale trainer, frets ${P0.a} to ${P0.b}`,
+      desc: "Notes: " + T.map(([a, g]) => spell(root, a, g)).join(", ") + ".",
+      ev,
+      len,
+      min: jam ? 0.5 : d,
+      start: jam ? 90 : 60,
+      goal: { 1: 160, 2: 130, 3: 110, 4: 90 }[c.n],
+      tips: [
+        why,
+        jam
+          ? "Start with three or four notes and leave gaps. Land on a ringed note when the chords come home."
+          : "The ringed notes on the neck are the root. Listen for the scale coming home to them.",
+        "The same shape works in every key. Change the key and only the frets move.",
+      ],
+      map: P0.n.map((_, i) => nt(i)),
+      root: c.k,
+      scale: true,
+      jam,
+      sync: jam,
+      prog: { cb: 4, c: prog().c },
+      pl,
+      P0,
+    };
+  };
+  // ---- backing: chords as [semitones, letter steps, quality], one per bar
+  const PR = {
+    maj: {
+      pop: [
+        "Pop",
+        [
+          [0, 0, ""],
+          [7, 4, ""],
+          [9, 5, "m"],
+          [5, 3, ""],
+        ],
+      ],
+      three: [
+        "Three chords",
+        [
+          [0, 0, ""],
+          [5, 3, ""],
+          [7, 4, ""],
+          [5, 3, ""],
+        ],
+      ],
+      fifties: [
+        "Fifties ballad",
+        [
+          [0, 0, ""],
+          [9, 5, "m"],
+          [5, 3, ""],
+          [7, 4, ""],
+        ],
+      ],
+    },
+    min: {
+      rock: [
+        "Minor rock",
+        [
+          [0, 0, "m"],
+          [8, 5, ""],
+          [3, 2, ""],
+          [10, 6, ""],
+        ],
+      ],
+      drive: [
+        "Two-chord vamp",
+        [
+          [0, 0, "m"],
+          [0, 0, "m"],
+          [10, 6, ""],
+          [10, 6, ""],
+        ],
+      ],
+      sad: [
+        "Slow minor",
+        [
+          [0, 0, "m"],
+          [5, 3, "m"],
+          [0, 0, "m"],
+          [7, 4, "m"],
+        ],
+      ],
+    },
+    harm: {
+      tang: [
+        "Minor with a big five",
+        [
+          [0, 0, "m"],
+          [5, 3, "m"],
+          [7, 4, "7"],
+          [0, 0, "m"],
+        ],
+      ],
+      film: [
+        "Cinematic",
+        [
+          [0, 0, "m"],
+          [8, 5, ""],
+          [5, 3, "m"],
+          [7, 4, "7"],
+        ],
+      ],
+    },
+    blues: {
+      twelve: [
+        "12-bar blues",
+        [0, 0, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7].map((x) => [x, { 0: 0, 5: 3, 7: 4 }[x], "7"]),
+      ],
+      minor: [
+        "Minor blues",
+        [
+          [0, 0, "m"],
+          [0, 0, "m"],
+          [0, 0, "m"],
+          [0, 0, "m"],
+          [5, 3, "m"],
+          [5, 3, "m"],
+          [0, 0, "m"],
+          [0, 0, "m"],
+          [8, 5, "7"],
+          [7, 4, "7"],
+          [0, 0, "m"],
+          [7, 4, "7"],
+        ],
+      ],
+    },
+  };
+  const STY = { rock: "Rock", shuf: "Blues shuffle", ball: "Slow ballad", funk: "Funk" },
+    DST = { maj: "rock", min: "rock", harm: "ball", blues: "shuf" };
+  const prSet = () => {
+    const f = SC[S.sc.s][2];
+    return S.sc.s === "minp"
+      ? { ...PR.min, twelve: PR.blues.twelve }
+      : S.sc.s === "blues"
+        ? { ...PR.blues, rock: PR.min.rock }
+        : PR[f];
+  };
+  const prog = () => {
+      const A = prSet(),
+        k = A[S.sc.pr] ? S.sc.pr : Object.keys(A)[0],
+        r = key(S.sc.s, S.sc.k);
+      return { k, c: A[k][1].map(([a, g, q]) => ({ r: pc(S.sc.k + a), q, t: spell(r, a, g) + q })) };
+    },
+    style = () =>
+      cur.chords
+        ? STY[S.ch.sty]
+          ? S.ch.sty
+          : slots().every((x) => x[1] === "7")
+            ? "shuf"
+            : "rock"
+        : STY[S.sc.sty]
+          ? S.sc.sty
+          : DST[SC[S.sc.s][2]],
+    backing = () => !!(cur.prog && S.o.bk && !cur.nobk),
+    RP = () => (S.mode === "path" ? 0 : S.o.rep);
+  const inR = (p, lo) => lo + pc(p - lo);
+  const bkBeat = (t, s, g) => {
+    const { c: p, cb } = cur.prog,
+      q = g % 4,
+      at = Math.floor(g / cb),
+      LB = p.length * cb,
+      c = p[at % p.length],
+      nx = p[(at + 1) % p.length],
+      st = style(),
+      last = LB > 8 && g % LB >= LB - 4,
+      turn = cb === 2,
+      D_ = (k, f, v) => hit(t + f * s, k, v),
+      lo = S.o.inst === "bass" ? null : inR(c.r, 28),
+      B_ = (f, x, d, v = 1) => {
+        if (lo !== null) bnote("bass", lo + x, t + f * s, d * s, 0.62 * v);
+      },
+      ch = c.iv || CQ[c.q],
+      ti = ch[1] ?? 7,
+      K_ = (f, d, v = 1) =>
+        ch.forEach((x, i) => bnote("ep", inR(c.r + x, 54), t + f * s + i * 0.004, d * s, 0.26 * v)),
+      G_ = (f, d, v = 1) =>
+        [0, 7, 12].forEach((x, i) => bnote("dist", inR(c.r, 40) + x, t + f * s + i * 0.006, d * s, 0.15 * v));
+    if (g % Math.max(8, LB) === 0) D_("c", 0, 0.5);
+    if (st === "rock") {
+      D_("h", 0, 0.8);
+      D_("h", 0.5, 0.5);
+      if (q === 0) D_("k", 0, 1);
+      if (q === 2) {
+        D_("k", 0, 0.9);
+        D_("k", 0.5, 0.8);
+      }
+      if (q % 2) D_("s", 0, 0.9);
+      if (last && q === 3) {
+        D_("s", 0.5, 0.5);
+        D_("s", 0.75, 0.75);
+      }
+      B_(0, 0, 0.45);
+      B_(0.5, 0, 0.42, 0.85);
+      if (turn) {
+        if (q % 2 === 0) G_(0, 1.7);
+      } else {
+        if (q === 0) G_(0, 1.4);
+        if (q === 1) G_(0.5, 2.4);
+      }
+    } else if (st === "shuf") {
+      D_("r", 0, 0.8);
+      D_("r", 2 / 3, 0.5);
+      if (q % 2 === 0) D_("k", 0, 0.9);
+      else D_("s", 0, 0.8);
+      const w = (turn ? [0, 7, 0, 7] : [0, ti, 7, ch[3] === 10 || ti === 3 ? 10 : 9])[q];
+      B_(0, w, 0.6);
+      if (q === 3) B_(2 / 3, inR(nx.r, 28) - 1 - inR(c.r, 28), 0.25, 0.7);
+      if (q === 0) K_(0, 0.45);
+      if (q === 1) K_(2 / 3, 0.4, 0.9);
+      if (last && q === 3) D_("s", 2 / 3, 0.6);
+    } else if (st === "ball") {
+      D_("h", 0, 0.5);
+      D_("h", 0.5, 0.32);
+      if (q === 0) D_("k", 0, 0.85);
+      if (q === 2) {
+        D_("k", 0, 0.6);
+      }
+      if (q === 1) D_("k", 0.5, 0.5);
+      if (q % 2) D_("s", 0, 0.62);
+      if (q === 0) {
+        B_(0, 0, 1.4);
+        K_(0, turn ? 1.9 : 3.7);
+      }
+      if (q === 1) B_(0.5, 0, 0.45, 0.7);
+      if (q === 2) {
+        B_(0, turn ? 0 : 7, 1.8, 0.85);
+        K_(0, 1.8, turn ? 1 : 0.6);
+      }
+    } else {
+      [0, 0.25, 0.5, 0.75].forEach((f, i) => D_("h", f, i === 0 ? 0.75 : i === 2 ? 0.55 : 0.3));
+      if (q === 0) {
+        D_("k", 0, 1);
+        B_(0, 0, 0.4);
+        B_(0.75, 12, 0.2, 0.8);
+        K_(0.5, 0.2);
+      }
+      if (q === 1) {
+        D_("s", 0, 0.9);
+        D_("k", 0.5, 0.7);
+        B_(0.5, 0, 0.35);
+        D_("s", 0.75, 0.18);
+        K_(0.75, 0.2, 0.8);
+      }
+      if (q === 2) {
+        D_("k", 0.5, 0.9);
+        B_(0.5, 10, 0.2, 0.8);
+        B_(0.75, 12, 0.2, 0.85);
+        D_("s", 0.25, 0.16);
+      }
+      if (q === 3) {
+        D_("s", 0, 0.95);
+        B_(0, 0, 0.3, 0.7);
+        B_(0.5, 7, 0.3, 0.8);
+        K_(0.5, 0.25);
+      }
+    }
+  };
+  // ---- chords: shapes listed lowest string first, x = not played
+  const CQ = {
+      "": [0, 4, 7],
+      m: [0, 3, 7],
+      7: [0, 4, 7, 10],
+      m7: [0, 3, 7, 10],
+      maj7: [0, 4, 7, 11],
+      sus2: [0, 2, 7],
+      sus4: [0, 5, 7],
+      5: [0, 7],
+    },
+    CN = [
+      ["", "major"],
+      ["m", "minor"],
+      ["7", "7"],
+      ["m7", "minor 7"],
+      ["maj7", "major 7"],
+      ["sus2", "sus2"],
+      ["sus4", "sus4"],
+      ["5", "power chord"],
+    ];
+  const OC = {
+    0: "x32010/x32010",
+    2: "xx0232/xx0132",
+    4: "022100/023100",
+    7: "320003/210003",
+    9: "x02220/x01230",
+    "9m": "x02210/x02310",
+    "2m": "xx0231/xx0231",
+    "4m": "022000/023000",
+    47: "020100/020100",
+    97: "x02020/x02030",
+    27: "xx0212/xx0213",
+    77: "320001/320001",
+    "07": "x32310/x32410",
+    117: "x21202/x21304",
+    "4m7": "020000/020000",
+    "9m7": "x02010/x02010",
+    "2m7": "xx0211/xx0211",
+    "0maj7": "x32000/x32000",
+    "7maj7": "320002/320001",
+    "9maj7": "x02120/x02130",
+    "2maj7": "xx0222/xx0111",
+    "5maj7": "xx3210/xx3210",
+    "4maj7": "021100/031200",
+    "9sus2": "x02200/x01200",
+    "2sus2": "xx0230/xx0130",
+    "4sus4": "022200/023400",
+    "9sus4": "x02230/x01240",
+    "2sus4": "xx0233/xx0134",
+  };
+  const MV = {
+    E: {
+      "": "022100/134211",
+      m: "022000/134111",
+      7: "020100/131211",
+      m7: "020000/131111",
+      maj7: "0x110x/1x342x",
+      sus4: "022200/123411",
+      5: "022xxx/134xxx",
+    },
+    A: {
+      "": "x02220/x12341",
+      m: "x02210/x13421",
+      7: "x02020/x13141",
+      m7: "x02010/x13121",
+      maj7: "x02120/x13241",
+      sus2: "x02200/x13411",
+      sus4: "x02230/x12341",
+      5: "x022xx/x134xx",
+    },
+  };
+  const CR = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"],
+    cname = (r, q) => (r === 8 && /^m(?!aj)|^dim/.test(q) ? "G♯" : CR[r]) + q;
+  const shapes = (r, q) => {
+    const o = [],
+      u = (s, b) => {
+        const [f, g] = s.split("/");
+        return [...f].map((x, i) => (x === "x" ? null : [i, +x + b, +g[i]])).filter(Boolean);
+      };
+    if (OC[r + q]) o.push({ t: "Open", n: u(OC[r + q], 0), a: 0 });
+    for (const [k, lo] of [
+      ["E", 4],
+      ["A", 9],
+    ]) {
+      if (!MV[k][q]) continue;
+      const f = pc(r - lo) || 12;
+      o.push({ t: `Fret ${f}, root on ${k}`, n: u(MV[k][q], f), a: f });
+    }
+    return o.sort((a, b) => a.a - b.a);
+  };
+  // on bass the same chord becomes its notes, one at a time: root, third, fifth, octave
+  const btone = (r, q) => {
+    const k = NS - 4,
+      t = CQ[q][1],
+      mn = t === 3;
+    let f = pc(r - 4) || 12;
+    if (t !== 3 && t < 5 && f + t - 5 < 0) f += 12;
+    const o = [[k, f, mn || t === 5 ? 1 : 2]];
+    if (t < 7) o.push(mn ? [k, f + 3, 4] : [k + 1, f + t - 5, f + t - 5 ? 1 : 0]);
+    const v5 = CQ[q].includes(7) ? 7 : CQ[q].includes(6) ? 6 : CQ[q].includes(8) ? 8 : 7;
+    o.push([k + 1, f + v5 - 5, v5 === 6 ? 2 : mn ? 3 : 4], [k + 2, f + 2, 4]);
+    return o;
+  };
+  const CS = {
+    first: [
+      "First two chords",
+      [
+        [4, "m"],
+        [9, "m"],
+      ],
+    ],
+    folk: [
+      "Three easy ones",
+      [
+        [2, ""],
+        [9, ""],
+        [4, ""],
+      ],
+    ],
+    camp: [
+      "The campfire four",
+      [
+        [7, ""],
+        [2, ""],
+        [4, "m"],
+        [0, ""],
+      ],
+    ],
+    pop: [
+      "Pop, with an F",
+      [
+        [0, ""],
+        [7, ""],
+        [9, "m"],
+        [5, ""],
+      ],
+    ],
+    sev: [
+      "Blues sevenths",
+      [
+        [9, "7"],
+        [2, "7"],
+        [9, "7"],
+        [4, "7"],
+      ],
+    ],
+    pow: [
+      "Power chords",
+      [
+        [9, "5"],
+        [0, "5"],
+        [7, "5"],
+        [2, "5"],
+      ],
+    ],
+    sus: [
+      "Suspended",
+      [
+        [2, "sus2"],
+        [2, ""],
+        [2, "sus4"],
+        [2, ""],
+      ],
+    ],
+    barre: [
+      "All barre chords",
+      [
+        [11, "m", 0],
+        [7, "", 1],
+        [2, "", 1],
+        [6, "m", 0],
+      ],
+    ],
+    soul: [
+      "Smooth sevenths",
+      [
+        [2, "m7"],
+        [7, "7"],
+        [0, "maj7"],
+        [9, "m7"],
+      ],
+    ],
+  };
+  const SP = {
+      one: "One strum a bar",
+      four: "Four down strums",
+      eight: "Down-up eighths",
+      folk: "Down, down-up, up-down-up",
+      pick: "Pick one string at a time",
+    },
+    BP = {
+      one: "Root, once a bar",
+      four: "Root on every beat",
+      eight: "Root in eighths",
+      folk: "Root and fifth",
+      pick: "Chord notes",
+    };
+  const slots = () => {
+    const s = S.ch.set === "own" ? S.ch.sl : (CS[S.ch.set] || CS.first)[1];
+    return s.filter((x) => x && x[0] >= 0).slice(0, 8);
+  };
+  const chordDrill = () => {
+    const d0 = { ton: true };
+    tuneFor(d0);
+    const sl = slots(),
+      cb = S.ch.cb,
+      sh = pc(OP[0] - STD[NS][0]),
+      b_ = isB(),
+      C = sl.map(([r, q, i, own]) => {
+        if (own && !b_) {
+          const z = readShape(own);
+          if (!z.err) return { ...nameShape(z.n), n: z.n, L: [], k: 0, own };
+        }
+        if (!CQ[q]) q = "";
+        const L_ = b_ ? [{ t: "", n: btone(r, q) }] : shapes(r, q),
+          k = Math.min(i || 0, L_.length - 1);
+        return { r, q, iv: CQ[q], t: cname(r, q), n: L_[k].n, L: L_, k };
+      });
+    if (!C.length)
+      return {
+        ...d0,
+        id: "ch-none",
+        name: "No chords yet",
+        sub: "Chord practice",
+        desc: "Choose a chord below, or write your own.",
+        ev: [],
+        len: 4,
+        min: 1,
+        start: 60,
+        goal: 0,
+        tips: [],
+      };
+    const reps = (C.length * cb) % 4 ? 2 : 1,
+      ev = [],
+      len = C.length * cb * reps,
+      pat = S.ch.pat,
+      all = [...Array(reps)].flatMap(() => C);
+    all.forEach((c, j) => {
+      const b0 = j * cb,
+        n = c.n,
+        m = n.length,
+        A_ = (b, d, ns, st) => {
+          if (b < cb - 1e-6) ev.push({ b: b0 + b, d: Math.min(d, cb - b), n: ns, st, ch: j % C.length });
+        },
+        up = n.slice(-4);
+      for (let q = 0; q < cb; q += 4) {
+        if (b_) {
+          const R = [n[0]],
+            F = [n[m - 2]];
+          if (pat === "one") A_(q, 4, R, "D");
+          else if (pat === "four") [0, 1, 2, 3].forEach((x) => A_(q + x, 1, R, x % 2 ? "U" : "D"));
+          else if (pat === "eight") for (let x = 0; x < 8; x++) A_(q + x / 2, 0.5, R, x % 2 ? "U" : "D");
+          else if (pat === "folk")
+            [0, 1, 2, 3].forEach((x) => A_(q + x, 1, x % 2 ? F : R, x % 2 ? "U" : "D"));
+          else for (let x = 0; x < 4; x++) A_(q + x, 1, [n[[0, 1, m - 2, m - 1][x]]], x % 2 ? "U" : "D");
+        } else if (pat === "one") A_(q, 4, n, "D");
+        else if (pat === "four") [0, 1, 2, 3].forEach((x) => A_(q + x, 1, n, "D"));
+        else if (pat === "eight")
+          for (let x = 0; x < 8; x++) A_(q + x / 2, 0.5, x % 2 ? up : n, x % 2 ? "U" : "D");
+        else if (pat === "folk")
+          [
+            [0, 1, "D"],
+            [1, 0.5, "D"],
+            [1.5, 1, "U"],
+            [2.5, 0.5, "U"],
+            [3, 0.5, "D"],
+            [3.5, 0.5, "U"],
+          ].forEach(([x, d, s]) => A_(q + x, d, s === "U" ? up : n, s));
+        else
+          [0, m - 3, m - 2, m - 1, m - 2, m - 3, m - 2, m - 1].forEach((x, i) =>
+            A_(q + i / 2, 0.5, [n[Math.max(0, x)]], i % 2 ? "U" : "D"),
+          );
+      }
+    });
+    if (!b_ && pat === "pick") ev.forEach((e) => (e.ring = 1));
+    const std = OP[0] === STD[NS][0];
+    return {
+      ...d0,
+      id: `ch-${b_ ? "b-" : ""}${sl.map((x) => (x[3] ? "s" + x[3].replace(/ /g, "_") : x[0] + x[1])).join(".")}-${pat}-${cb}`,
+      name: C.map((c) => c.t).join(", "),
+      sub: "Chord practice",
+      desc:
+        (b_
+          ? "On bass, a chord is a set of notes to choose from. Learn where they sit around the root."
+          : "Change on the beat, even if a few strings buzz. Clean comes after on time.") +
+        (std ? "" : " Chords are named by their shape, as in standard tuning."),
+      ev,
+      len,
+      min: pat === "one" || pat === "four" || (b_ && pat !== "eight") ? 1 : 0.5,
+      start: 60,
+      goal: cb === 2 ? 100 : cb === 8 ? 140 : 120,
+      tips: b_
+        ? [
+            "Aim for the root right as the chord changes.",
+            "The third is the note that makes a chord sound major or minor.",
+          ]
+        : [
+            "Look at the next chord before you get there.",
+            "Find a finger that stays put, or slides along one string, between two chords.",
+            "If one change keeps failing, use From bar and To bar to loop just those two chords.",
+          ],
+      chords: C,
+      map: C[0]?.n || [],
+      root: C[0] ? pc(C[0].r + sh) : 0,
+      prog: { cb, c: C.map((c) => ({ r: pc(c.r + sh), q: c.q, iv: c.iv, t: c.t })) },
+      sync: true,
+    };
+  };
+  const cbox = (c, i) => {
+    const n = c.n,
+      fr = n.map((x) => x[1]).filter((f) => f > 0),
+      hi = Math.max(...fr, 1),
+      lo = hi <= 4 ? 1 : Math.min(...fr),
+      R = Math.max(4, hi - lo + 1),
+      W_ = NS - 1,
+      X_ = (s) => 24 + (S.o.left ? W_ - s : s) * (100 / W_),
+      Y = (f) => 30 + f * 22;
+    let o = `<svg viewBox="0 0 150 ${40 + R * 22}" role="img" aria-label="${c.t} chord shape">`;
+    for (let s = 0; s < NS; s++) o += `<path d="M${X_(s)} 30V${Y(R)}" stroke="#d9d4c8" stroke-width="1.6"/>`;
+    for (let f = 0; f <= R; f++)
+      o += `<path d="M24 ${Y(f)}H124" stroke="#d9d4c8" stroke-width="${f === 0 && lo === 1 ? 6 : 1.6}"/>`;
+    if (lo > 1)
+      o += `<text x="${S.o.left ? 129 : 18}" y="${Y(0.5) + 5}" fill="#fff" font-size="14" font-weight="700" text-anchor="${S.o.left ? "start" : "end"}">${lo}</text>`;
+    const on_ = new Set(n.map((x) => x[0]));
+    for (let s = 0; s < NS; s++)
+      if (!on_.has(s) && !isB())
+        o += `<text x="${X_(s)}" y="20" fill="#cbc6bd" font-size="14" text-anchor="middle">×</text>`;
+    const G1 = n.filter((x) => x[2] === 1 && x[1] > 0),
+      b1 = G1.filter((x) => x[1] === G1[0]?.[1]);
+    if (b1.length > 1 && !isB())
+      o += `<path d="M${X_(b1[0][0])} ${Y(b1[0][1] - lo + 0.5)}H${X_(b1[b1.length - 1][0])}" stroke="${FC[1]}" stroke-width="16" stroke-linecap="round"/>`;
+    n.forEach(([s, f, g]) => {
+      o += f
+        ? `<circle cx="${X_(s)}" cy="${Y(f - lo + 0.5)}" r="9.5" fill="${FC[g]}"/><text x="${X_(s)}" y="${Y(f - lo + 0.5) + 5}" fill="${INK[g]}" font-size="13" font-weight="700" text-anchor="middle">${g}</text>`
+        : `<circle cx="${X_(s)}" cy="15" r="5" fill="none" stroke="#fff" stroke-width="2"/>`;
+    });
+    return o + "</svg>";
+  };
+  // ---- write your own chord: read a shape such as x32010 or "x 10 12 12 11 10", then work out its name
+  const TP = [
+    ["", [0, 4, 7]],
+    ["m", [0, 3, 7]],
+    ["5", [0, 7]],
+    ["7", [0, 4, 7, 10]],
+    ["m7", [0, 3, 7, 10]],
+    ["maj7", [0, 4, 7, 11]],
+    ["sus4", [0, 5, 7]],
+    ["sus2", [0, 2, 7]],
+    ["6", [0, 4, 7, 9]],
+    ["m6", [0, 3, 7, 9]],
+    ["add9", [0, 4, 7, 2]],
+    ["m(add9)", [0, 3, 7, 2]],
+    ["9", [0, 4, 7, 10, 2]],
+    ["m9", [0, 3, 7, 10, 2]],
+    ["maj9", [0, 4, 7, 11, 2]],
+    ["7sus4", [0, 5, 7, 10]],
+    ["dim", [0, 3, 6]],
+    ["dim7", [0, 3, 6, 9]],
+    ["m7♭5", [0, 3, 6, 10]],
+    ["aug", [0, 4, 8]],
+    ["m(maj7)", [0, 3, 7, 11]],
+    ["7♯9", [0, 4, 7, 10, 3]],
+    ["6/9", [0, 4, 7, 9, 2]],
+  ];
+  TP.forEach(([q, v]) => (CQ[q] = CQ[q] || v));
+  const readShape = (t) => {
+    const x = t.trim().toLowerCase(),
+      a = /[\s,\-]/.test(x) ? x.split(/[\s,\-]+/).filter(Boolean) : x.split("");
+    if (!x) return { err: `Type ${NS} numbers, lowest string first. Use x for a string you don’t play.` };
+    if (a.some((v) => !/^(x|\d{1,2})$/.test(v))) return { err: "Use only fret numbers and x, like x32010." };
+    if (a.length !== NS)
+      return {
+        err: `That’s ${a.length} string${a.length === 1 ? "" : "s"}. It needs ${NS}. Put spaces between numbers for frets above 9.`,
+      };
+    const n = a.map((v, i) => (v === "x" ? null : [i, +v, 0])).filter(Boolean);
+    if (n.length < 2) return { err: "Play at least two strings." };
+    if (n.some((v) => v[1] > 22)) return { err: "That’s higher than fret 22." };
+    const fr = n.filter((v) => v[1]).map((v) => v[1]),
+      e = [{ b: 0, d: 1, n }];
+    suggest(e);
+    return {
+      n,
+      wide: fr.length && Math.max(...fr) - Math.min(...fr) > 4,
+      s: a.join(a.some((v) => v.length > 1) ? " " : ""),
+    };
+  };
+  const nameShape = (n) => {
+    const m = n.map(([s, f]) => STD[NS][s] + f),
+      b = pc(Math.min(...m)),
+      S_ = [...new Set(m.map(pc))];
+    let best = null;
+    for (const r of S_)
+      for (const [q, iv] of TP) {
+        const w = iv.map((x) => pc(r + x));
+        if (S_.some((x) => !w.includes(x))) continue;
+        const miss = w.filter((x) => !S_.includes(x));
+        if (miss.length > 1 || (miss.length && (miss[0] !== pc(r + 7) || iv.length < 4))) continue;
+        const v = 10 - (r === b ? 0 : 3) - miss.length * 4 - TP.findIndex((z) => z[0] === q) * 0.05;
+        if (!best || v > best.v) best = { v, r, q };
+      }
+    if (best)
+      return {
+        r: best.r,
+        q: best.q,
+        iv: CQ[best.q],
+        t: cname(best.r, best.q) + (best.r === b ? "" : "/" + CR[b]),
+      };
+    return {
+      r: b,
+      q: "?",
+      iv: [
+        0,
+        ...S_.map((x) => pc(x - b))
+          .filter(Boolean)
+          .sort((x, y) => x - y),
+      ],
+      t: CR[b] + " (custom)",
+    };
+  };
+  // ---- what could come next: guess the key, then weigh the usual moves, shared notes and a few borrowed chords
+  const isMin = (q) => /^m(?!aj)|^dim/.test(q),
+    FAM = (q) => (isMin(q) ? "m" : "");
+  const DEG = {
+    maj: [
+      [0, ""],
+      [2, "m"],
+      [4, "m"],
+      [5, ""],
+      [7, ""],
+      [9, "m"],
+    ],
+    min: [
+      [0, "m"],
+      [3, ""],
+      [5, "m"],
+      [7, "m"],
+      [8, ""],
+      [10, ""],
+    ],
+  };
+  const keyOf = (C) => {
+    let b = null;
+    for (let k = 0; k < 12; k++)
+      for (const md of ["maj", "min"]) {
+        const set = new Set(
+          (md === "maj" ? [0, 2, 4, 5, 7, 9, 11] : [0, 2, 3, 5, 7, 8, 10]).map((x) => pc(k + x)),
+        );
+        let v = 0;
+        C.forEach((c, i) => {
+          const T = c.iv.map((x) => pc(c.r + x)),
+            hit = T.filter((x) => set.has(x)).length / T.length,
+            dg = DEG[md].some(([d, q]) => pc(k + d) === c.r && (q === FAM(c.q) || c.q === "5"));
+          v += hit + (dg ? 0.6 : 0);
+          if (c.q === "7" && pc(k + 7) === c.r) v += 0.35;
+          if (md === "min" && pc(k + 7) === c.r && !isMin(c.q)) v += 0.35;
+          if (c.r === k && (c.q === "5" || FAM(c.q) === (md === "maj" ? "" : "m")))
+            v += (i === 0 ? 0.5 : 0.25) + (i === C.length - 1 ? 0.1 : 0);
+        });
+        v /= C.length;
+        if (C.length > 1 && C.every((c) => c.q === "7") && k === C[0].r && md === "maj") v += 9;
+        if (!b || v > b.v + 1e-9) b = { v, k, md };
+      }
+    return b;
+  };
+  const MOVE = {
+    maj: {
+      0: { 5: 1, 7: 0.95, 9: 0.9, 2: 0.55, 4: 0.45 },
+      2: { 7: 1, 5: 0.55, 0: 0.45, 9: 0.4, 4: 0.3 },
+      4: { 9: 1, 5: 0.85, 2: 0.4, 7: 0.3, 0: 0.25 },
+      5: { 0: 0.95, 7: 1, 2: 0.6, 9: 0.5, 4: 0.25 },
+      7: { 0: 1, 9: 0.8, 5: 0.65, 2: 0.3, 4: 0.35 },
+      9: { 5: 1, 2: 0.75, 7: 0.75, 4: 0.45, 0: 0.5 },
+    },
+    min: {
+      0: { 8: 1, 10: 0.9, 5: 0.9, 3: 0.7, 7: 0.7 },
+      3: { 10: 1, 8: 0.85, 0: 0.6, 5: 0.55, 7: 0.35 },
+      5: { 0: 1, 7: 0.85, 10: 0.7, 8: 0.5, 3: 0.45 },
+      7: { 0: 1, 8: 0.7, 5: 0.6, 3: 0.3, 10: 0.35 },
+      8: { 10: 1, 3: 0.85, 0: 0.7, 5: 0.6, 7: 0.5 },
+      10: { 0: 1, 8: 0.8, 3: 0.85, 5: 0.5, 7: 0.3 },
+    },
+  };
+  const nextChords = (C) => {
+    if (!C.length) return null;
+    const K = keyOf(C),
+      k = K.k,
+      last = C[C.length - 1],
+      blues = C.every((c) => c.q === "7"),
+      pow = C.every((c) => c.q === "5"),
+      sev = !blues && C.filter((c) => /7|9/.test(c.q)).length * 2 > C.length,
+      nmK = (K.md === "min" ? KN.min : KN.maj)[k] + (K.md === "min" ? " minor" : " major"),
+      dl = pc(last.r - k),
+      O = [];
+    const add = (d, q, w, why, out) => {
+      const r = pc(k + d);
+      if (r === last.r && (q === last.q || FAM(q) === FAM(last.q))) return;
+      if (O.some((o) => o.r === r && FAM(o.q) === FAM(q))) return;
+      const T = CQ[q].map((x) => pc(r + x)),
+        L_ = last.iv.map((x) => pc(last.r + x)),
+        sh = T.filter((x) => L_.includes(x)).length;
+      O.push({
+        r,
+        q,
+        out: !!out,
+        v: w + sh * 0.1,
+        sh,
+        why: typeof why === "function" ? why(sh) : why,
+        t: cname(r, q),
+      });
+    };
+    const Q7 = (d, q) =>
+        blues
+          ? "7"
+          : pow
+            ? "5"
+            : sev
+              ? q === "m"
+                ? "m7"
+                : d === (K.md === "maj" ? 7 : 10)
+                  ? "7"
+                  : "maj7"
+              : q,
+      mv = MOVE[K.md][dl] || {},
+      home = cname(k, Q7(0, K.md === "min" ? "m" : ""));
+    const say = (d, sh) =>
+      d === 0
+        ? "Comes home. A good place to end or start again."
+        : d === 7 && (K.md === "maj" || blues)
+          ? `Builds tension that wants to go back to ${home}.`
+          : sh >= 2
+            ? `Shares ${sh === 2 ? "two" : "three"} notes with ${last.t}, so it moves gently.`
+            : sh === 1
+              ? `Shares one note with ${last.t}. A stronger step.`
+              : `No notes in common with ${last.t}, so it feels like a clear move.`;
+    if (blues)
+      [
+        [0, 1],
+        [5, 0.95],
+        [7, 0.9],
+      ].forEach(([d, w]) => add(d, "7", dl === d ? 0 : w, (sh) => say(d, sh)));
+    else DEG[K.md].forEach(([d, q]) => add(d, Q7(d, q), mv[d] ?? 0.4, (sh) => say(d, sh)));
+    const A7 = pow ? "5" : "7",
+      MJ = pow ? "5" : "",
+      MN = pow ? "5" : "m";
+    if (K.md === "maj") {
+      add(10, MJ, 0.6, "A rock move, borrowed from outside the key.", 1);
+      if (!pow && !blues) {
+        add(5, "m", dl === 5 ? 0.95 : 0.6, "The sad version of the usual chord. Bittersweet.", 1);
+        add(4, A7, dl === 0 || dl === 4 ? 0.75 : 0.5, `Pulls hard towards ${cname(pc(k + 9), "m")}.`, 1);
+        add(
+          2,
+          A7,
+          dl === 9 || dl === 2 ? 0.7 : 0.45,
+          `Bright, and pulls towards ${cname(pc(k + 7), "")}.`,
+          1,
+        );
+      }
+      add(8, MJ, 0.55, "Big and cinematic. Outside the key on purpose.", 1);
+      if (blues) add(8, "7", 0.6, `Slides down nicely to ${cname(pc(k + 7), "7")}.`, 1);
+    } else {
+      add(
+        7,
+        A7,
+        dl === 5 || dl === 8 ? 0.95 : 0.75,
+        `Much stronger pull back to ${home} than the usual minor chord.`,
+        1,
+      );
+      if (!pow) add(5, "", 0.65, "Lifts the mood without leaving the key’s home note.", 1);
+      add(1, MJ, 0.5, "Dark and heavy, a half step above home.", 1);
+    }
+    O.sort((a, b) => b.v - a.v);
+    return { key: nmK, safe: O.filter((o) => !o.out).slice(0, 4), bold: O.filter((o) => o.out).slice(0, 2) };
+  };
+  // ---- make your own: read ASCII tab
+  const readTab = (txt, npb, sp) => {
+    const nm = isB() ? "bass" : "guitar",
+      W0 = txt
+        .split(/\r?\n/)
+        .map((l) => l.replace(/\t/g, " ").trimEnd())
+        .map((l) => l.replace(/^\s*[A-Ga-g][#b♯♭]?\s*(?=[|:\-\d])/, "").replace(/^\s*(?=[|\-])/, ""))
+        .filter(
+          (l) =>
+            /[-|]/.test(l) && (l.match(/[-|\dhprsx~b/\\]/g) || []).length >= l.length * 0.7 && l.length > 2,
+        );
+    if (!W0.length) return { err: "Type or paste some tab, or tap the neck to add notes." };
+    if (W0.length % NS)
+      return {
+        err: `Found ${W0.length} tab line${W0.length === 1 ? "" : "s"}. Your ${nm} needs ${NS} lines, one for each string.`,
+      };
+    const G = Array(NS).fill("");
+    for (let i = 0; i < W0.length; i += NS) {
+      const blk = W0.slice(i, i + NS).map((l) => {
+          const e = l.lastIndexOf("|");
+          const z = l.slice(e + 1);
+          return e > 0 && (!/\d/.test(z) || /^\s*\(?\s*(x\s*\d+|\d+\s*(x|times))\s*\)?\s*$/i.test(z))
+            ? l.slice(0, e + 1)
+            : l;
+        }),
+        w = Math.max(...blk.map((l) => l.length));
+      blk.forEach((l, k) => {
+        G[k] += (l.startsWith("|") && G[k].endsWith("|") ? l.slice(1) : l).padEnd(
+          l.startsWith("|") && G[k].endsWith("|") ? w - 1 : w,
+          "-",
+        );
+      });
+    }
+    const w = Math.max(...G.map((l) => l.length)),
+      cols = [],
+      bars = [],
+      bad = 0,
+      TK = G.map((l) => {
+        const o = {};
+        for (const m of l.matchAll(/\d+/g))
+          for (let i = 0; i < m[0].length;) {
+            const v = +m[0].slice(i, i + 2),
+              L2 = i + 1 < m[0].length && v >= 10 && v <= 24 ? 2 : 1;
+            o[m.index + i] = [+m[0].slice(i, i + L2), L2];
+            i += L2;
+          }
+        return o;
+      });
+    for (let c = 0; c < w; c++) {
+      if (G.every((l) => l[c] === "|" || l[c] === undefined)) {
+        bars.push(c);
+        continue;
+      }
+      const n = [];
+      let two = false,
+        rest = false;
+      G.forEach((l, k) => {
+        if (l[c] === "r") rest = true;
+        const q = TK[k][c];
+        if (!q) return;
+        if (q[1] === 2) two = true;
+        n.push({ s: NS - 1 - k, f: q[0], t: l[c - 1] || "" });
+      });
+      if (!n.length) {
+        if (rest) cols.push({ c, n: [], two: false });
+        continue;
+      }
+      const pr = cols[cols.length - 1];
+      if (pr && pr.c === c - 1 && pr.two && pr.n.length && n.every((q) => !pr.n.some((z) => z.s === q.s))) {
+        pr.n.push(...n);
+        continue;
+      }
+      cols.push({ c, n, two });
+    }
+    if (!cols.some((c) => c.n.length))
+      return { err: "No notes yet. Put fret numbers on the lines, or tap the neck." };
+    const d = 1 / npb,
+      at = [];
+    let len;
+    if (sp) {
+      const inner = bars.filter((b) => b > 0),
+        st = [bars[0] === 0 ? 0 : -1, ...inner];
+      if (st[st.length - 1] >= w - 1) st.pop();
+      const cut = st.map((b, i) => [b, st[i + 1] ?? w]),
+        off = Math.max(
+          1,
+          Math.min(
+            ...cols.map((c) => {
+              const q = cut.find(([a, z]) => c.c > a && c.c < z) || cut[0];
+              return c.c - q[0];
+            }),
+          ),
+        );
+      if (inner.length) {
+        cols.forEach((c, i) => {
+          const bi = Math.max(
+              0,
+              cut.findIndex(([a, z]) => c.c > a && c.c < z),
+            ),
+            [a, z] = cut[bi],
+            k = Math.round(((c.c - a - off) / Math.max(1, z - a - 1)) * 4 * npb);
+          at[i] = Math.max(i ? at[i - 1] + 1 : 0, bi * 4 * npb + k);
+        });
+        len = cut.length * 4;
+      } else {
+        const g = Math.max(
+          1,
+          Math.min(
+            ...cols
+              .slice(1)
+              .map((c, i) => c.c - cols[i].c)
+              .filter((x) => x > 1),
+            99,
+          ),
+        );
+        cols.forEach(
+          (c, i) =>
+            (at[i] = i ? at[i - 1] + Math.max(1, Math.round((c.c - cols[i - 1].c) / (g === 99 ? 1 : g))) : 0),
+        );
+      }
+    } else cols.forEach((c, i) => (at[i] = i));
+    const end = (at[at.length - 1] + 1) * d;
+    len = Math.max(len || 0, Math.ceil((end - 1e-6) / 4) * 4);
+    const ev = [];
+    cols.forEach((c, i) => {
+      if (!c.n.length) return;
+      const b = at[i] * d,
+        nx = i < cols.length - 1 ? at[i + 1] * d : len,
+        t = c.n[0].t;
+      ev.push({
+        b,
+        d: Math.min(nx - b, 4),
+        n: c.n.sort((x, y) => x.s - y.s).map((q) => [q.s, q.f, 0]),
+        st: t === "h" ? "H" : t === "p" ? "P" : at[i] % 2 ? "U" : "D",
+        sl: t === "/" || t === "\\" || t === "s",
+      });
+    });
+    if (ev.length > 800) return { err: "That’s more than 800 notes. Try one section at a time." };
+    suggest(ev);
+    return { ev, len, min: d, bad };
+  };
+  // pick a hand position for every note so the hand moves as little as possible
+  const suggest = (ev) => {
+    const E_ = ev.map((e) => e.n.map((n) => n[1]).filter((f) => f > 0)),
+      HI = 22,
+      cost = (fs, p) => fs.reduce((a, f) => a + (f < p ? (p - f) * 2 : f > p + 3 ? (f - p - 3) * 1.2 : 0), 0);
+    let C = [],
+      bk = [];
+    E_.forEach((fs, i) => {
+      const row = [],
+        from = [];
+      for (let p = 1; p <= HI; p++) {
+        let m = 1e9,
+          w = p;
+        if (!i) m = 0;
+        else
+          for (let q = 1; q <= HI; q++) {
+            const v = C[i - 1][q] + (q === p ? 0 : 0.8 + Math.abs(p - q) * 0.5);
+            if (v < m - 1e-9 || (Math.abs(v - m) < 1e-9 && q === p)) {
+              m = v;
+              w = q;
+            }
+          }
+        row[p] = m + cost(fs, p);
+        from[p] = w;
+      }
+      C.push(row);
+      bk.push(from);
+    });
+    if (!C.length) return;
+    let p = 1;
+    for (let q = 1; q <= HI; q++) if (C[C.length - 1][q] < C[C.length - 1][p]) p = q;
+    for (let i = ev.length - 1; i >= 0; i--) {
+      const n = ev[i].n,
+        fr = n.filter((x) => x[1] > 0);
+      if (fr.length < 2) fr.forEach((x) => (x[2] = Math.max(1, Math.min(4, x[1] - p + 1))));
+      else {
+        const L = Math.min(...fr.map((x) => x[1])),
+          low = fr.filter((x) => x[1] === L),
+          barre = fr.length > 4 || (low.length === fr.length && fr.length > 2);
+        let g = 0;
+        [...fr]
+          .sort((a, b) => a[1] - b[1] || a[0] - b[0])
+          .forEach((x) => {
+            if (barre && x[1] === L) {
+              x[2] = 1;
+              g = 1;
+              return;
+            }
+            g = Math.min(4, Math.max(g + 1, x[1] - L + 1));
+            x[2] = g;
+          });
+      }
+      p = bk[i][p];
+    }
+  };
+  const LC = { guitar: 4, bass: 3 },
+    TON = new Set(
+      "chords power pedal pent major thirds fours three sweep broken arpmin arpmaj sevenths sweep5 tremolo b-roots b-oct b-fifth b-pent b-major b-arp b-walkln b-fours".split(
+        " ",
+      ),
+    );
+  const drills = () => {
+    tuneFor({});
+    L = LV[S.o.inst];
+    D = mk[S.o.inst]().map((a, i) => ({
+      id: a[0],
+      name: a[1],
+      desc: a[2],
+      ...a[3],
+      start: a[4],
+      goal: a[5],
+      tips: a[6],
+      mu: !!a[7],
+      ton: TON.has(a[0]),
+      i,
+      lv: Math.min(5, Math.floor(i / LC[S.o.inst])),
+    }));
+  };
+  // ---- saved state
+  let S = {
+    d: {},
+    y: {},
+    o: {
+      climb: false,
+      click: true,
+      gap: false,
+      gtr: true,
+      drum: false,
+      fing: false,
+      voice: "clean",
+      names: false,
+      left: false,
+      inst: "guitar",
+      tg: "std",
+      tb: "std",
+      bk: true,
+      bv: 60,
+      rep: 0,
+    },
+    cur: "open",
+    curb: "b-open",
+    mode: "path",
+    p: {},
+    les: "",
+    sc: { s: "minp", k: 9, p: 0, pat: "ud", n: 2, pr: "", sty: "" },
+    m: {},
+    mid: "",
+    ch: { set: "first", sl: [], pat: "four", cb: 4, sty: "" },
+  };
+  try {
+    const q = JSON.parse(localStorage.getItem("riff-gym") || "{}");
+    S = {
+      ...S,
+      ...q,
+      o: { ...S.o, ...q.o },
+      sc: { ...S.sc, ...q.sc },
+      ch: { ...S.ch, ...q.ch },
+      m: q.m || {},
+      p: q.p || {},
+    };
+  } catch (e) {}
+  if (!TUN[S.o.inst]) S.o.inst = "guitar";
+  if (!SC[S.sc.s]) S.sc.s = "minp";
+  drills();
+  let cloud = null,
+    chain = Promise.resolve();
+  const local = () => {
+    try {
+      localStorage.setItem("riff-gym", JSON.stringify(S));
+    } catch (e) {}
+  };
+  const push = (k, v) => {
+    local();
+    if (cloud) {
+      const c = JSON.parse(JSON.stringify(v));
+      chain = chain
+        .then(() => cloud.doc(k).set(c))
+        .catch(() => {
+          $("sv").textContent = "Progress is saved in this browser. It couldn’t be saved to your account.";
+        });
+    }
+  };
+  const day = (o = 0) => {
+    const d = new Date();
+    d.setDate(d.getDate() + o);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  const best = (d) => S.d[d.id]?.b || 0,
+    done = (d) => best(d) >= d.goal,
+    tempo = (d) => S.d[d.id]?.t || d.start,
+    firstOpen = () => D.filter((d) => !done(d));
+  const progCur = () => D.find((d) => d.id === (isB() ? S.curb : S.cur)) || D[0];
+  let cur = progCur(),
+    bpm = tempo(cur);
+  // ---- sound
+  let ac = null,
+    out,
+    kb = {},
+    nz;
+  const audio = () => {
+    if (ac) return;
+    // an iPhone's silent switch mutes web audio unless the page says it is a player
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch {}
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    out = ac.createDynamicsCompressor();
+    out.connect(ac.destination);
+    nz = ac.createBuffer(1, ac.sampleRate * 0.3, ac.sampleRate);
+    const a = nz.getChannelData(0);
+    for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
+    const n = Math.floor(ac.sampleRate * 0.7),
+      ir = ac.createBuffer(2, n, ac.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const y = ir.getChannelData(c);
+      let l = 0;
+      for (let i = 0; i < n; i++) {
+        l += 0.35 * ((Math.random() * 2 - 1) * (1 - i / n) ** 3 - l);
+        y[i] = l;
+      }
+    }
+    const cv = ac.createConvolver(),
+      wet = ac.createGain();
+    cv.buffer = ir;
+    wet.gain.value = 0.22;
+    gbus = ac.createGain();
+    bbus = ac.createGain();
+    bbus.gain.value = S.o.bv / 120;
+    bbus.connect(out);
+    const bw = ac.createGain();
+    bw.gain.value = 0.5;
+    bbus.connect(bw).connect(cv);
+    gbus.connect(out);
+    gbus.connect(cv).connect(wet).connect(out);
+    kit();
+    ready();
+  };
+  const vn = () => (isB() ? "bass" : S.o.voice),
+    ready = () =>
+      Promise.all([
+        load(vn()),
+        ...(cur.prog && S.o.bk ? [load("ep"), load("dist"), ...(isB() ? [] : [load("bass")])] : []),
+      ]);
+  // recorded guitar notes, every third fret; downloaded the first time a sound is used. If that fails, the built-in string plays
+  let gbus, bbus;
+  const VB = {};
+  const KEYS = {
+    clean: [34, 37, 40, 43, 46, 49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82],
+    acoustic: [34, 37, 40, 43, 46, 49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82],
+    dist: [34, 37, 40, 43, 46, 49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82],
+    bass: [28, 31, 34, 37, 40, 43, 46, 49, 52, 55, 58, 61, 64, 67],
+    ep: [50, 54, 58, 62, 66, 70],
+  };
+  // returns once the sound is ready to play; a failed download is tried again the next time it's asked for
+  const load = (v) => {
+    if (VB[v]) return VB[v].p;
+    const o = (VB[v] = { n: {} });
+    return (o.p = Promise.all(
+      KEYS[v].map(async (m) => {
+        try {
+          const r = await fetch(`${sounds}/${v}/${m}.mp3`);
+          if (!r.ok) return;
+          const b = await ac.decodeAudioData(await r.arrayBuffer()),
+            y = b.getChannelData(0);
+          let mx = 0;
+          for (let i = 0; i < y.length; i++) mx = Math.max(mx, Math.abs(y[i]));
+          let i = 0;
+          while (i < y.length && Math.abs(y[i]) < mx * 0.05) i++;
+          o.n[m] = { b, at: Math.max(0, i / b.sampleRate - 0.002) };
+        } catch {}
+      }),
+    ).then(() => {
+      if (!Object.keys(o.n).length) delete VB[v];
+    }));
+  };
+  const vget = (v, m) => {
+      const o = VB[v]?.n;
+      if (!o) return null;
+      let c = null;
+      for (const k in o) if (c === null || Math.abs(k - m) < Math.abs(c - m)) c = +k;
+      return c === null ? null : { ...o[c], k: 2 ** ((m - c) / 12) };
+    },
+    voice = (m) => vget(vn(), m);
+  const bnote = (v, m, t, sec, vol) => {
+    const x = vget(v, m);
+    if (!x) return;
+    const q = ac.createBufferSource(),
+      g = ac.createGain(),
+      end = t + Math.min(2.3, sec);
+    q.buffer = x.b;
+    q.playbackRate.value = x.k;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.setValueAtTime(vol, Math.max(t + 0.01, end - 0.04));
+    g.gain.linearRampToValueAtTime(0, end + 0.03);
+    q.connect(g).connect(bbus);
+    q.start(t, x.at);
+    q.stop(end + 0.04);
+    keep(q);
+  };
+  const pluck = (m) => {
+    if (kb[m]) return kb[m];
+    const r = ac.sampleRate,
+      f = 440 * 2 ** ((m - 69) / 12),
+      M = Math.round(r / f - 0.5),
+      len = Math.floor(r * 2.2),
+      b = ac.createBuffer(1, len, r),
+      y = b.getChannelData(0),
+      g = 0.5 * Math.min(0.9995, 0.9955 + 0.00006 * (m - 40) + (m > 64 ? 0.001 : 0));
+    let lp = 0,
+      mx = 0;
+    for (let i = 0; i <= M; i++) {
+      lp += 0.55 * (Math.random() * 2 - 1 - lp);
+      y[i] = lp;
+    }
+    for (let i = M + 1; i < len; i++) y[i] = g * (y[i - M] + y[i - M - 1]);
+    for (const v of y) mx = Math.max(mx, Math.abs(v));
+    for (let i = 0; i < len; i++) y[i] /= mx || 1;
+    // a two-point average delays by half a sample, so the loop is M + .5 samples; playback rate takes up the rest exactly
+    return (kb[m] = { b, k: (f * (M + 0.5)) / r });
+  };
+  let live = [];
+  const keep = (s) => {
+    live.push(s);
+    s.onended = () => {
+      live = live.filter((q) => q !== s);
+    };
+  };
+  const note = (e, t, sec) => {
+    const N = e.st === "U" ? [...e.n].reverse() : e.n,
+      sl = e.st === "H" || e.st === "P",
+      hum = (e.st === "U" ? 0.88 : 1) * (0.94 + Math.random() * 0.12);
+    N.forEach(([s, f], i) => {
+      const q = ac.createBufferSource(),
+        g = ac.createGain(),
+        at = t + i * (N.length > 3 ? 0.011 : N.length > 2 ? 0.007 : 0),
+        end = at + Math.min(2.2, e.ring ? sec * 2.5 : sec),
+        rec = voice(OP[s] + f);
+      let v =
+        ((sl ? 0.62 : 1) * hum * (rec ? (S.o.voice === "dist" ? 0.42 : 0.6) : 0.5)) / Math.sqrt(N.length);
+      // hammer-ons and pull-offs start just after the pick attack, so they sound fretted, not picked
+      if (isB()) v *= 1.25;
+      if (rec) {
+        q.buffer = rec.b;
+        q.playbackRate.value = rec.k;
+        if (sl) {
+          g.gain.setValueAtTime(0, at);
+          g.gain.linearRampToValueAtTime(v, at + 0.007);
+        } else g.gain.setValueAtTime(v, at);
+      } else {
+        const pl = pluck(OP[s] + f);
+        q.buffer = pl.b;
+        q.playbackRate.value = pl.k;
+        g.gain.setValueAtTime(v, at);
+      }
+      const cut = Math.min(0.05, sec * 0.25);
+      g.gain.setValueAtTime(v, Math.max(at + 0.008, end - cut));
+      g.gain.linearRampToValueAtTime(0, end + 0.02);
+      q.connect(g).connect(gbus);
+      q.start(at, rec ? rec.at + (sl ? 0.03 : 0) : 0);
+      q.stop(end + 0.03);
+      keep(q);
+    });
+  };
+  const tick = (t, hi, v = 0.4) => {
+    const o = ac.createOscillator(),
+      g = ac.createGain();
+    o.type = "square";
+    o.frequency.value = hi ? 1760 : 1175;
+    g.gain.setValueAtTime(v * 0.35, t);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + 0.045);
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(t + 0.05);
+    keep(o);
+  };
+  // a drum kit built from scratch: tuned thumps for kick and snare, clashing squares and noise for the metal
+  let KB = null;
+  const kit = () => {
+    const R = ac.sampleRate,
+      mkb = (sec, f) => {
+        const b = ac.createBuffer(1, Math.floor(R * sec), R),
+          y = b.getChannelData(0);
+        f(y);
+        let m = 0;
+        for (const v of y) m = Math.max(m, Math.abs(v));
+        for (let i = 0; i < y.length; i++) y[i] *= 0.95 / (m || 1);
+        return b;
+      },
+      rn = () => Math.random() * 2 - 1,
+      hp = (y, c) => {
+        const a = 1 / (1 + (2 * Math.PI * c) / R);
+        let px = 0,
+          o = 0;
+        for (let i = 0; i < y.length; i++) {
+          const x = y[i];
+          o = a * (o + x - px);
+          px = x;
+          y[i] = o;
+        }
+      },
+      metal = (y, dec, cut, ping) => {
+        const F = [2.05, 3.07, 4.19, 5.43, 6.79, 8.21].map((x) => x * 207);
+        for (let i = 0; i < y.length; i++) {
+          const t = i / R;
+          let v = 0;
+          for (const f of F) v += Math.sin(2 * Math.PI * f * t) > 0 ? 1 : -1;
+          y[i] = ((v / 6) * 0.7 + rn() * 0.8) * Math.exp(-t / dec);
+        }
+        hp(y, cut);
+        hp(y, cut);
+        if (ping)
+          for (let i = 0; i < y.length; i++) {
+            const t = i / R;
+            y[i] =
+              y[i] * 0.5 +
+              0.35 * Math.sin(2 * Math.PI * 2960 * t) * Math.exp(-t / 0.12) +
+              0.2 * Math.sin(2 * Math.PI * 4310 * t) * Math.exp(-t / 0.2);
+          }
+      };
+    KB = {
+      k: mkb(0.42, (y) => {
+        let p = 0;
+        for (let i = 0; i < y.length; i++) {
+          const t = i / R;
+          p += (2 * Math.PI * (49 + 118 * Math.exp(-t / 0.022))) / R;
+          y[i] =
+            Math.tanh(1.8 * Math.sin(p) * Math.exp(-t / 0.13)) +
+            (t < 0.006 ? rn() * 0.35 * (1 - t / 0.006) : 0);
+        }
+      }),
+      s: mkb(0.32, (y) => {
+        const n = new Float32Array(y.length);
+        for (let i = 0; i < y.length; i++) n[i] = rn() * Math.exp(-i / R / 0.075);
+        hp(n, 1400);
+        for (let i = 0; i < y.length; i++) {
+          const t = i / R;
+          y[i] =
+            0.75 * Math.sin(2 * Math.PI * (188 + 60 * Math.exp(-t / 0.01)) * t) * Math.exp(-t / 0.06) +
+            0.35 * Math.sin(2 * Math.PI * 332 * t) * Math.exp(-t / 0.04) +
+            n[i];
+        }
+      }),
+      h: mkb(0.09, (y) => metal(y, 0.022, 6500)),
+      r: mkb(0.9, (y) => metal(y, 0.22, 5200, 1)),
+      c: mkb(1.6, (y) => metal(y, 0.42, 3300)),
+    };
+  };
+  const hit = (t, k, v) => {
+    const q = ac.createBufferSource(),
+      g = ac.createGain();
+    q.buffer = KB[k];
+    g.gain.value = { k: 0.85, s: 0.5, h: 0.2, r: 0.16, c: 0.3 }[k] * (v ?? 0.85);
+    q.connect(g).connect(v === undefined ? out : bbus);
+    q.start(t);
+    keep(q);
+  };
+  // ---- transport: one pass of the drill at a time, so tempo can change between passes
+  let sec = [1, 1],
+    fin = 0,
+    on = false,
+    seg = null,
+    nextSeg = null,
+    sched = 0,
+    loops = 0,
+    startT = 0,
+    timer = 0,
+    topB = 0,
+    acc = 0;
+  const evAll = () => {
+    const E = [];
+    vw.ev.forEach((e) => E.push([e.b, "n", e]));
+    for (let b = 0; b < vw.len; b++) {
+      E.push([b, "b", b]);
+      E.push([b, "c", b]);
+      E.push([b, "d", b % 4 === 0 || b % 4 === 2 ? "k" : "s"]);
+      E.push([b, "d", "h"]);
+      E.push([b + 0.5, "d", "h"]);
+    }
+    return E.sort((a, b) => a[0] - b[0]);
+  };
+  let E = [],
+    ix = 0;
+  // Start waits for the recordings, but never more than a few seconds
+  let pending = 0;
+  // keeps a phone's screen on while a drill plays. The browser drops the lock itself when the page is hidden
+  let lock = null;
+  const awake = async () => {
+    if (lock || !navigator.wakeLock || document.hidden) return;
+    try {
+      const l = await navigator.wakeLock.request("screen");
+      if (!on || dead || lock) return void l.release();
+      lock = l;
+      l.addEventListener("release", () => lock === l && (lock = null));
+    } catch {}
+  };
+  const asleep = () => {
+    lock?.release().catch(() => {});
+    lock = null;
+  };
+  // back from another app or a phone call: the sound may have been cut off. Pick it up again, or stop cleanly
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.hidden || !on) return;
+      awake();
+      if (ac.state === "running") return;
+      ac.resume().catch(() => {});
+      setTimeout(() => !dead && on && ac.state !== "running" && stop(), 600);
+    },
+    { signal },
+  );
+  async function start() {
+    audio();
+    ac.resume();
+    const me = ++pending;
+    $("go").textContent = "Loading…";
+    await Promise.race([ready(), new Promise((r) => setTimeout(r, 4000))]);
+    if (dead || me !== pending) return;
+    if (on) stop();
+    run();
+  }
+  function run() {
+    pending = 0;
+    on = true;
+    loops = 0;
+    topB = bpm;
+    E = evAll();
+    ix = 0;
+    const t = ac.currentTime + 0.12,
+      s = 60 / bpm;
+    for (let i = 0; i < 4; i++) tick(t + i * s, i === 0, 0.5);
+    fin = 0;
+    ready();
+    seg = { t: t + 4 * s, b: bpm, i: 0, o: 0 };
+    startT = t + 4 * s;
+    $("rate").hidden = true;
+    $("nextrow").hidden = true;
+    $("go").textContent = "Stop";
+    clearInterval(timer);
+    timer = setInterval(pump, 25);
+    awake();
+    pump();
+  }
+  function pump() {
+    if (!on) return;
+    if (fin) {
+      if (ac.currentTime >= fin) stop();
+      return;
+    }
+    const hz = ac.currentTime + 0.15;
+    for (let guard = 0; guard < 4000; guard++) {
+      if (ix >= E.length) {
+        const t = seg.t + (vw.len * 60) / seg.b;
+        let b = bpm;
+        loops++;
+        if (RP() && !wk && loops >= RP()) {
+          fin = t;
+          return;
+        }
+        const every = Math.max(1, Math.round(32 / vw.len));
+        if (S.o.climb && loops % every === 0 && bpm < cur.goal) {
+          b = Math.min(cur.goal, bpm + 4);
+          bpm = b;
+          paintB();
+        }
+        segs.push(seg);
+        seg = { t, b, i: seg.i + 1, o: seg.o + vw.len };
+        topB = Math.max(topB, b);
+        ix = 0;
+      }
+      const [b, k, v] = E[ix],
+        t = seg.t + (b * 60) / seg.b;
+      if (t > hz) break;
+      ix++;
+      if (k === "n") {
+        if (S.o.gtr) note(v, t, (v.d * 60) / seg.b);
+      } else if (k === "b") {
+        if (backing()) bkBeat(t, 60 / seg.b, (cur.sync ? (sec[0] - 1) * 4 : seg.o) + v);
+      } else if (k === "c") {
+        const bar = Math.floor(v / 4) + (seg.i * vw.len) / 4;
+        if (S.o.click && !(S.o.gap && Math.floor(bar) % 2)) tick(t, v % 4 === 0);
+      } else if (S.o.drum && !backing()) hit(t, v);
+    }
+    if (wk && wk.left() <= 0) stop();
+  }
+  let segs = [];
+  function stop() {
+    if (pending) {
+      pending = 0;
+      $("go").textContent = "Start";
+    }
+    if (!on) return;
+    on = false;
+    asleep();
+    clearInterval(timer);
+    const secs = Math.max(0, ac.currentTime - startT);
+    for (const s of live) {
+      try {
+        s.stop();
+      } catch (e) {}
+    }
+    live = [];
+    segs = [];
+    $("go").textContent = "Start";
+    if (secs > 2) {
+      const k = day();
+      S.y[k] = Math.round((S.y[k] || 0) + secs);
+      push("y-" + k, { s: S.y[k] });
+    }
+    if (wk) wk.used += secs;
+    if (S.mode === "path" && les?.go.t) {
+      const s0 = (S.p[les.id]?.s || 0) + Math.round(secs);
+      pmark(les, { s: s0, ...(s0 >= les.go.t * 60 ? { v: 1 } : {}) });
+    }
+    if (!cur.jam && cur.ev.length && secs >= Math.min(5, (vw.len * 60) / bpm)) {
+      $("rq").textContent = `How was that at ${bpm} BPM?`;
+      $("rate").hidden = false;
+    }
+    paint();
+    if (S.mode === "path" && les) pathUI();
+  }
+  const pos = () => {
+    const t = ac.currentTime - (ac.outputLatency || 0);
+    let s = seg;
+    for (const q of segs)
+      if (t < q.t + (vw.len * 60) / q.b) {
+        s = q;
+        break;
+      }
+    segs = segs.filter((q) => t < q.t + (vw.len * 60) / q.b + 0.1);
+    return { x: ((t - s.t) * s.b) / 60, cd: t < startT, i: s.i, o: s.o };
+  };
+  function rate(r) {
+    const d = cur,
+      o = S.d[d.id] || { b: 0, h: [] },
+      was = done(d);
+    if (r === 2) o.b = Math.max(o.b || 0, bpm);
+    o.h = [...(o.h || []), [Date.now(), bpm, r]].slice(-40);
+    const now = bpm;
+    bpm = Math.max(30, Math.min(260, bpm + (r === 2 ? 5 : r === 1 ? 0 : -8)));
+    o.t = bpm;
+    S.d[d.id] = o;
+    push("d-" + d.id, o);
+    $("rate").hidden = true;
+    if (S.mode === "path" && les) {
+      if (les.go.g && r === 2 && now >= les.go.g) pmark(les, { v: 1 });
+      paint();
+      pathUI();
+      if (pdone(les))
+        $("pfoot").scrollIntoView({
+          block: "nearest",
+          behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth",
+        });
+      return;
+    }
+    const nd = S.mode === "prog" ? D[d.i + 1] : null;
+    if (wk) {
+      wk.next();
+      return;
+    }
+    if (!was && done(d) && nd) {
+      $("nx").textContent = `Goal reached. Next drill: ${nd.name}`;
+      $("nx").onclick = () => pick(nd);
+      $("nextrow").hidden = false;
+    }
+    paint();
+  }
+  // ---- workout
+  let wk = null;
+  const plan = () => {
+    const op = firstOpen(),
+      dn = D.filter(done),
+      w = dn.length ? dn[Math.floor(Date.now() / 864e5) % dn.length] : D[0],
+      a = op.find((d) => d !== w) || D[Math.min(20, D.length - 1)],
+      b = op.find((d) => d !== w && d !== a && !d.mu) || D.find((d) => d !== w && d !== a),
+      c = D.filter((d) => d.mu && d !== a && d !== b && d !== w).sort(
+        (x, y) => done(x) - done(y) || x.i - y.i,
+      )[0];
+    return [
+      [w, "Warm-up"],
+      [a, "Main drill"],
+      [b, "Second drill"],
+      [c, "Play some music"],
+    ];
+  };
+  let PL = plan();
+  function workout() {
+    if (wk) {
+      if (on) stop();
+      wk = null;
+      $("rate").hidden = true;
+      $("nextrow").hidden = true;
+      PL = plan();
+      paint();
+      return;
+    }
+    PL = plan();
+    wk = {
+      i: 0,
+      used: 0,
+      left() {
+        return 150 - this.used - (on ? Math.max(0, ac.currentTime - startT) : 0);
+      },
+      next() {
+        this.i++;
+        this.used = 0;
+        if (this.i >= 4) {
+          wk = null;
+          PL = plan();
+          $("wt").textContent = "Workout done. Nice work. Rest your hands, then come back tomorrow.";
+          paint();
+          return;
+        }
+        const d = PL[this.i][0];
+        pick(d, 1);
+        $("nx").textContent = `Next: ${d.name}`;
+        $("nx").onclick = start;
+        $("nextrow").hidden = false;
+        paint();
+      },
+    };
+    pick(PL[0][0], 1);
+    start();
+  }
+  // ---- views
+  const mm = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const paintB = () => {
+    if (document.activeElement !== $("bpm")) $("bpm").value = bpm;
+    const nps = bpm / 60 / cur.min;
+    $("sp").textContent =
+      `${cur.chords || S.mode === "path" ? "" : (nps < 10 ? nps.toFixed(1) : Math.round(nps)) + " notes a second. "}${cur.jam ? "Play along with the band." : `Goal ${cur.goal} BPM.`}`;
+    if (cur.jam || !cur.ev.length) $("sp").textContent = cur.jam ? "Make something up over the chords." : "";
+  };
+  function streak() {
+    let n = 0,
+      i = (S.y[day()] || 0) >= 60 ? 0 : -1;
+    while ((S.y[day(i)] || 0) >= 60) {
+      n++;
+      i--;
+    }
+    return n;
+  }
+  function paint() {
+    paintB();
+    if (S.mode === "mine") mlist();
+    const k = streak(),
+      td = S.y[day()] || 0;
+    $("stat").textContent =
+      `${k ? k + "-day streak, " : ""}${td < 60 && td > 0 ? "under 1" : Math.floor(td / 60)} min today`;
+    A(".tg").forEach((b) => b.setAttribute("aria-pressed", !!S.o[b.dataset.o]));
+    A(".vc").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === S.o.voice));
+    $("prog").innerHTML = L.map(
+      ([n, t], l) =>
+        `<div class="lv"><h3>Level ${l + 1}: ${n}</h3><p>${t}</p><div class="ds">${D.filter((d) => d.lv === l)
+          .map(
+            (d) =>
+              `<button type="button" data-d="${d.i}" class="${done(d) ? "ok" : ""}" aria-current="${d === cur}"><i>${done(d) ? "✓" : d.i + 1}</i><span>${d.name}</span><small>${best(d) ? best(d) + " of " : "goal "}${d.goal}</small><u style="--p:${Math.min(100, (best(d) / d.goal) * 100)}%"></u></button>`,
+          )
+          .join("")}</div></div>`,
+    ).join("");
+    const n = D.filter(done).length;
+    $("bh").textContent = `Your bar: ${n} of ${D.length} plates`;
+    let o =
+      '<rect x="20" y="89" width="860" height="12" rx="6" fill="#8f8778"/><rect x="250" y="80" width="12" height="30" rx="3" fill="#6a6355"/><rect x="638" y="80" width="12" height="30" rx="3" fill="#6a6355"/>';
+    D.forEach((d, i) => {
+      const sd = i % 2,
+        k = Math.floor(i / 2),
+        x = sd ? 656 + k * 14 : 231 - k * 14,
+        h = 166 - Math.floor(k / 2) * 20,
+        c = ["#e5383b", "#2f7de1", "#ffc300", "#2fa84f"][k % 4],
+        f = i < n;
+      o += `<rect x="${x}" y="${95 - h / 2}" width="11" height="${h}" rx="4" fill="${f ? c : "none"}" stroke="${f ? c : "currentColor"}" stroke-opacity="${f ? 1 : 0.3}" stroke-width="2"/>`;
+    });
+    $("bar").innerHTML = o;
+    const ds = [...Array(14)].map((_, i) => S.y[day(i - 13)] || 0),
+      mx = Math.max(600, ...ds);
+    $("mh").textContent =
+      `Last 14 days: ${((q) => (q === 1 ? "1 minute" : q + " minutes"))(Math.round(ds.reduce((a, b) => a + b, 0) / 60))}`;
+    $("wkb").innerHTML = ds
+      .map((s) => `<div style="height:${(s / mx) * 100}%" title="${Math.round(s / 60)} min"></div>`)
+      .join("");
+    $("wkl").innerHTML = ds.map((_, i) => `<span>${Number(day(i - 13).slice(8))}</span>`).join("");
+    $("steps").innerHTML = PL.map(
+      ([d, l], i) => `<div class="${wk && wk.i === i ? "on" : ""}">${d.name}<small>${l}</small></div>`,
+    ).join("");
+    $("wgo").textContent = wk ? "End workout" : "Start workout";
+  }
+  function pick(d, q, ks) {
+    if (on) stop();
+    if (!q && wk) {
+      wk = null;
+      PL = plan();
+    }
+    cur = d;
+    if (d.i !== undefined && S.mode === "prog") S[isB() ? "curb" : "cur"] = d.id;
+    tuneFor(d);
+    bpm = tempo(d);
+    const bars = Math.max(1, Math.ceil(d.len / 4));
+    if (!ks || sec[1] > bars) sec = [1, bars];
+    view();
+    local();
+    $("rate").hidden = true;
+    $("nextrow").hidden = true;
+    A("[data-o=drum]").forEach((b) => (b.hidden = backing()));
+    $("dn").textContent = d.name;
+    $("dl").textContent = d.sub || `Drill ${d.i + 1}, level ${d.lv + 1}: ${L[d.lv][0]}`;
+    $("dt").hidden = !(d.ton && !uni(tun()[1]));
+    $("dt").textContent =
+      `This one is written for standard tuning, so tune back for it. ${tun()[0]} still applies to scales, your own tabs and the finger drills.`;
+    $("legp").hidden = !isB();
+    $("vrow").hidden = isB();
+    $("dd").textContent = d.desc;
+    $("tips").innerHTML = d.tips.map((t) => `<li>${t}</li>`).join("");
+    neck();
+    paint();
+  }
+  let shown = -1,
+    NK = {};
+  function neck() {
+    NK = {};
+    const U = {};
+    (cur.map || cur.ev.flatMap((e) => e.n)).forEach(([s, f, g]) => (U[s + "-" + f] = [s, f, g]));
+    const fr = Object.values(U)
+      .map((u) => u[1])
+      .filter((f) => f > 0);
+    let lo = fr.length ? Math.min(...fr) : 1,
+      hi = fr.length ? Math.max(...fr) : 4;
+    if (lo <= 3) lo = 1;
+    while (hi - lo < 4) hi++;
+    const n = hi - lo + 1,
+      x0 = 58,
+      VW = innerWidth < 600 ? 480 : 900,
+      fw = (VW - x0 - 10) / n,
+      gp = NS > 4 ? 24 : 32,
+      y = (s) => 18 + (NS - 1 - s) * gp + (NS === 5 ? 12 : NS === 4 ? 12 : 0),
+      M = (x) => (S.o.left ? VW - x : x),
+      nmz = names();
+    let o = `<rect x="${S.o.left ? 10 : x0}" y="8" width="${n * fw}" height="140" fill="#37271b"/>`;
+    for (let i = 0; i <= n; i++)
+      o += `<path d="M${M(x0 + i * fw)} 8V148" stroke="#bdb6a6" stroke-width="${i === 0 && lo === 1 ? 9 : 3}"/>`;
+    for (let i = 0; i < n; i++)
+      o += `<text x="${M(x0 + (i + 0.5) * fw)}" y="168" fill="#cbc6bd" font-size="16" font-weight="600" text-anchor="middle">${lo + i}</text>`;
+    for (let s = 0; s < NS; s++)
+      o += `<path d="M${M(x0)} ${y(s)}H${M(x0 + n * fw)}" stroke="#d9d4c8" stroke-width="${(NS < 6 ? 1.8 : 1) + (NS - 1 - s) * 0.4}"/><text x="${M(12)}" y="${y(s) + 5}" fill="#cbc6bd" font-size="15" font-weight="600" text-anchor="middle">${nmz[s]}</text>`;
+    if (!cur.chords) {
+      const Z = {};
+      cur.ev.forEach((e, i) => {
+        if (!i || (e.st !== "H" && e.st !== "P")) return;
+        e.n.forEach(([s, f]) => {
+          const w = cur.ev[i - 1].n.find((z) => z[0] === s);
+          if (w && w[1] !== f) {
+            const [a, b] = [w[1], f].sort((x, y) => x - y);
+            Z[s + "-" + a + "-" + b] = [s, a, b];
+          }
+        });
+      });
+      Object.values(Z).forEach(([s, a, b]) => {
+        const q = (f) => M(f ? x0 + (f - lo + 0.5) * fw : 36),
+          A_ = q(a),
+          B_ = q(b),
+          d = Math.sign(B_ - A_) * 8;
+        o += `<path d="M${A_ + d} ${y(s) - 9}Q${(A_ + B_) / 2} ${y(s) - 22} ${B_ - d} ${y(s) - 9}" fill="none" stroke="#fff" stroke-width="2.5"/>`;
+      });
+    }
+    Object.entries(U).forEach(([k, [s, f, g]]) => {
+      const x = M(f ? x0 + (f - lo + 0.5) * fw : 36),
+        rt = cur.root !== undefined && pc(OP[s] + f) === cur.root,
+        tx = S.o.names
+          ? cur.scale && SC[S.sc.s][1].some((q) => q[0] === pc(OP[s] + f - cur.root))
+            ? spell(
+                key(S.sc.s, S.sc.k),
+                pc(OP[s] + f - cur.root),
+                SC[S.sc.s][1].find((q) => q[0] === pc(OP[s] + f - cur.root))[1],
+              )
+            : NN[pc(OP[s] + f)]
+          : g;
+      o += `<g data-k="${k}" opacity=".6"><circle cx="${x}" cy="${y(s)}" r="${rt ? 12 : 11}" fill="${FC[g]}" stroke="#fff" stroke-width="${rt ? 4 : 0}"/><text x="${x}" y="${y(s) + 5}" fill="${INK[g]}" font-size="14" font-weight="700" text-anchor="middle">${tx}</text></g>`;
+    });
+    const v = $("fb");
+    v.setAttribute("viewBox", `0 0 ${VW} 176`);
+    v.setAttribute(
+      "aria-label",
+      S.o.names ? "Fretboard with note names" : "Fretboard with the suggested finger on each note",
+    );
+    v.innerHTML = o;
+    A("g", v).forEach((g) => (NK[g.dataset.k] = g));
+  }
+  const cv = $("roll"),
+    cx = cv.getContext("2d");
+  let Wd = 0,
+    Hd = 0,
+    lit = "";
+  const fit = () => {
+    const r = devicePixelRatio || 1;
+    Wd = cv.clientWidth;
+    Hd = cv.clientHeight;
+    cv.width = Wd * r;
+    cv.height = Hd * r;
+    cx.setTransform(r, 0, 0, r, 0, 0);
+  };
+  const ro = new ResizeObserver(fit);
+  ro.observe(cv);
+  function draw() {
+    const p = on ? pos() : { x: 0, cd: false },
+      px = Math.max(70, Math.min(124, 29 / cur.min)),
+      x0 = Math.min(Wd * 0.2, 150),
+      y = (s) => 40 + (NS - 1 - s) * (NS > 4 ? 28 : 36) + (NS === 5 ? 14 : NS === 4 ? 16 : 0),
+      Xx = (b) => x0 + (b - p.x) * px;
+    cx.fillStyle = "#0b0906";
+    cx.fillRect(0, 0, Wd, Hd);
+    cx.textBaseline = "middle";
+    cx.textAlign = "center";
+    const b0 = Math.floor(p.x - x0 / px) - 1,
+      b1 = Math.ceil(p.x + (Wd - x0) / px) + 1;
+    for (let b = b0; b <= b1; b++) {
+      const m = ((b % vw.len) + vw.len) % vw.len;
+      if (
+        b < 0 ||
+        (on &&
+          RP() &&
+          !wk &&
+          (p.i || 0) + Math.floor(b / vw.len) >= RP() &&
+          !(m === 0 && (p.i || 0) + b / vw.len === RP()))
+      )
+        continue;
+      const cb = cur.prog?.cb;
+      if (
+        cb &&
+        (backing() || cur.chords) &&
+        m % Math.min(4, cb) === 0 &&
+        !(on && RP() && (p.i || 0) + Math.floor(b / vw.len) >= RP())
+      ) {
+        const pp = cur.prog.c,
+          gb = cur.sync ? (sec[0] - 1) * 4 + m : (p.o || 0) + b;
+        cx.textAlign = "left";
+        cx.fillStyle = "#d7b56d";
+        cx.font = `700 17px ${FONT}`;
+        cx.fillText(pp[Math.floor(gb / cb) % pp.length].t, Xx(b) + 5, 236);
+        cx.textAlign = "center";
+      }
+      cx.fillStyle = m === 0 ? "#d7b56d" : m % 4 === 0 ? "rgba(255,255,255,.6)" : "rgba(255,255,255,.16)";
+      cx.fillRect(Xx(b) - 1, 28, m % 4 === 0 ? 2 : 1, 166);
+    }
+    for (let s = 0; s < NS; s++) {
+      cx.fillStyle = "#a39d90";
+      cx.fillRect(0, y(s) - (1 + (NS - 1 - s) * 0.3) / 2, Wd, 1 + (NS - 1 - s) * 0.3);
+    }
+    let nowK = [];
+    for (
+      let l = Math.max(0, Math.floor((p.x - x0 / px) / vw.len));
+      l <= Math.floor((p.x + Wd / px) / vw.len) + 1;
+      l++
+    )
+      for (const e of vw.ev) {
+        if (on && RP() && !wk && (p.i || 0) + l >= RP()) break;
+        const b = e.b + l * vw.len,
+          x = Xx(b);
+        if (x < -90 || x > Wd + 20) continue;
+        const a = on && p.x >= b - 0.02 && p.x < b + e.d;
+        if (a) nowK = e.n.map((n) => n[0] + "-" + n[1]);
+        for (const [s, f, g] of e.n) {
+          const yy = y(s);
+          if (e.d > cur.min * 1.5) {
+            cx.globalAlpha = 0.4;
+            cx.fillStyle = FC[g];
+            cx.fillRect(x, yy - 4, e.d * px - 16, 8);
+            cx.globalAlpha = 1;
+          }
+          cx.beginPath();
+          cx.arc(x, yy, a ? 14 : 12, 0, 7);
+          cx.fillStyle = FC[g];
+          cx.globalAlpha = p.x > b + e.d ? 0.35 : 1;
+          cx.fill();
+          if (a) {
+            cx.lineWidth = 3;
+            cx.strokeStyle = "#fff";
+            cx.stroke();
+          }
+          cx.fillStyle = INK[g];
+          cx.font = `700 14px ${FONT}`;
+          cx.fillText(S.o.fing ? g : f, x, yy + 1);
+          cx.globalAlpha = 1;
+        }
+        // hammer-ons and pull-offs: a curve from the note before, as printed tab does it. Slides: a slanted line
+        if ((e.st === "H" || e.st === "P" || e.sl) && b > 0) {
+          const k = vw.ev.indexOf(e),
+            q = k ? vw.ev[k - 1] : vw.ev[vw.ev.length - 1],
+            xq = Xx(q.b + (k ? l : l - 1) * vw.len);
+          cx.strokeStyle = "#fff";
+          cx.lineWidth = 2.4;
+          cx.globalAlpha = p.x > b + e.d ? 0.35 : 1;
+          for (const [s, f] of e.n) {
+            const w = q.n.find((z) => z[0] === s),
+              yy = y(s);
+            if (!w || (!f && e.sl)) continue;
+            cx.beginPath();
+            if (e.sl && e.st !== "H" && e.st !== "P") {
+              if (w[1] === f || !w[1]) continue;
+              const up = f > w[1] ? 1 : -1,
+                a0 = Math.max(xq + 15, x - 46);
+              cx.moveTo(a0, yy + 6 * up);
+              cx.lineTo(x - 15, yy - 6 * up);
+              cx.stroke();
+            } else {
+              cx.moveTo(xq + 3, yy - 14);
+              cx.quadraticCurveTo((x + xq) / 2, yy - 31, x - 3, yy - 14);
+              cx.stroke();
+              cx.fillStyle = "#fff";
+              cx.font = `700 12px ${FONT}`;
+              cx.fillText(e.st, (x + xq) / 2, yy - 30);
+            }
+          }
+          cx.globalAlpha = 1;
+        }
+        const yy = 217;
+        cx.strokeStyle = "#fff";
+        cx.lineWidth = 2.4;
+        cx.beginPath();
+        if (isB() && (e.st === "D" || e.st === "U")) {
+          cx.fillStyle = "#fff";
+          cx.font = `600 15px ${FONT}`;
+          cx.fillText(e.st === "D" ? "i" : "m", x, yy);
+        } else if (e.st === "D") {
+          cx.moveTo(x - 6, yy + 7);
+          cx.lineTo(x - 6, yy - 6);
+          cx.lineTo(x + 6, yy - 6);
+          cx.lineTo(x + 6, yy + 7);
+          cx.stroke();
+        } else if (e.st === "U") {
+          cx.moveTo(x - 6, yy - 7);
+          cx.lineTo(x, yy + 7);
+          cx.lineTo(x + 6, yy - 7);
+          cx.stroke();
+        }
+      }
+    cx.fillStyle = "#fff";
+    cx.fillRect(x0 - 1, 22, 2, 178);
+    if (on && p.x < 0) {
+      cx.fillStyle = "#fff";
+      cx.font = `700 54px ${FONT}`;
+      cx.fillText(Math.min(4, Math.max(1, 5 - Math.ceil(-p.x))), x0 / 2, 110);
+    }
+    if (cur.chords) {
+      const g = on
+          ? (sec[0] - 1) * 4 + Math.max(0, ((p.x % vw.len) + vw.len) % vw.len) * (p.cd ? 0 : 1)
+          : (sec[0] - 1) * 4,
+        n = Math.floor(g / cur.prog.cb) % cur.chords.length;
+      if (n !== shown) {
+        shown = n;
+        const c = cur.chords[n];
+        cur.map = c.n;
+        cur.root = cur.prog.c[n].r;
+        lit = "";
+        neck();
+        A("#cbx>div").forEach((x, i) => x.classList.toggle("on", i === n));
+      }
+    }
+    const k = nowK.join();
+    if (k !== lit) {
+      lit.split(",").forEach((q) => NK[q] && NK[q].setAttribute("opacity", ".6"));
+      nowK.forEach((q) => NK[q] && NK[q].setAttribute("opacity", "1"));
+      lit = k;
+    }
+    if (on && S.mode === "path" && les?.go.t) {
+      const t = `Play for ${les.go.t} minutes in total. So far: ${mm((S.p[les.id]?.s || 0) + Math.max(0, ac.currentTime - startT))}.`;
+      if ($("pst").textContent !== t) $("pst").textContent = t;
+    }
+    if (wk) {
+      const s = Math.max(0, wk.left()),
+        t = `Drill ${wk.i + 1} of 4, ${mm(Math.ceil(s))} left`;
+      if ($("wt").textContent !== t) $("wt").textContent = t;
+    }
+    raf = requestAnimationFrame(draw);
+  }
+  // ---- controls
+  $("go").onclick = () => (on || pending ? stop() : start());
+  $("wgo").onclick = workout;
+  const setB = (x) => {
+    const v = Math.max(30, Math.min(260, Math.round(x)));
+    if (v === bpm) {
+      paintB();
+      return;
+    }
+    bpm = v;
+    const o = S.d[cur.id] || { b: 0, h: [] };
+    o.t = v;
+    S.d[cur.id] = o;
+    local();
+    paintB();
+    if (on) {
+      stop();
+      $("rate").hidden = true;
+      start();
+    }
+  };
+  A("[data-b]").forEach((b) => (b.onclick = () => setB(bpm + +b.dataset.b)));
+  {
+    const q = $("bpm"),
+      put = () => {
+        const v = parseInt(q.value.replace(/\D/g, ""), 10);
+        if (v) setB(v);
+        q.value = bpm;
+      };
+    q.onfocus = () => q.select();
+    q.onblur = put;
+    q.oninput = () => {
+      const v = q.value.replace(/\D/g, "");
+      if (v !== q.value) q.value = v;
+    };
+    q.onkeydown = (e) => {
+      if (e.key === "Enter") q.blur();
+      else if (e.key === "Escape") {
+        q.value = bpm;
+        q.blur();
+      } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        setB((parseInt(q.value, 10) || bpm) + (e.key === "ArrowUp" ? 1 : -1));
+        q.value = bpm;
+      }
+    };
+  }
+  A(".tg").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const o = b.dataset.o;
+        S.o[o] = !S.o[o];
+        local();
+        b.setAttribute("aria-pressed", S.o[o]);
+        if (o === "left" || o === "names") {
+          neck();
+          edNeck();
+          if (o === "left" && cur.chords) {
+            if (S.mode === "path") lesson(les);
+            else chordsUI();
+          }
+        }
+        if (o === "bk") {
+          A("[data-o=drum]").forEach((b) => (b.hidden = backing()));
+          if (ac) ready();
+        }
+      }),
+  );
+  A(".vc").forEach(
+    (b) =>
+      (b.onclick = () => {
+        S.o.voice = b.dataset.v;
+        local();
+        A(".vc").forEach((q) => q.setAttribute("aria-pressed", q === b));
+        audio();
+        ac.resume();
+        load(vn()).then(() => {
+          if (!on) note({ n: [[2, 2, 1]], st: "D" }, ac.currentTime + 0.03, 1.4);
+        });
+      }),
+  );
+  A("#rate button").forEach((b) => (b.onclick = () => rate(+b.dataset.r)));
+  $("prog").onclick = (e) => {
+    const b = e.target.closest("[data-d]");
+    if (b) {
+      pick(D[b.dataset.d]);
+      toTop();
+    }
+  };
+  addEventListener(
+    "keydown",
+    (e) => {
+      if (outside(e)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!e.repeat) $("go").click();
+      } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        if (e.target === document.body) {
+          e.preventDefault();
+          A(`[data-b="${e.key === "ArrowUp" ? 1 : -1}"]`)[0].click();
+        }
+      }
+    },
+    { signal },
+  );
+  addEventListener(
+    "keyup",
+    (e) => {
+      if (outside(e)) return;
+      if (e.code === "Space" && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) e.preventDefault();
+    },
+    { signal },
+  );
+  // ---- section of a drill, scales, own tabs, instrument
+  function view() {
+    const a = (sec[0] - 1) * 4,
+      z = Math.min(sec[1] * 4, Math.max(4, cur.len));
+    vw = {
+      len: z - a,
+      ev: cur.ev
+        .filter((e) => e.b >= a - 1e-6 && e.b < z - 1e-6)
+        .map((e) => ({ ...e, b: e.b - a, d: Math.min(e.d, z - e.b) })),
+    };
+    const n = Math.max(1, Math.ceil(cur.len / 4)),
+      op = (lo, v) =>
+        [...Array(n)]
+          .map((_, i) => i + 1)
+          .filter((i) => i >= lo)
+          .map((i) => `<option${i === v ? " selected" : ""}>${i}</option>`)
+          .join("");
+    $("secr").hidden = n < 2;
+    $("s1").innerHTML = op(1, sec[0]);
+    $("s2").innerHTML = op(sec[0], sec[1]);
+  }
+  const again = () => {
+    if (on) {
+      stop();
+      $("rate").hidden = true;
+      start();
+    }
+  };
+  $("rp").value = String(S.o.rep);
+  $("rp").onchange = (e) => {
+    S.o.rep = +e.target.value;
+    local();
+    again();
+  };
+  $("s1").onchange = (e) => {
+    const a = +e.target.value;
+    sec = [a, Math.max(a, sec[1])];
+    view();
+    again();
+  };
+  $("s2").onchange = (e) => {
+    sec = [sec[0], +e.target.value];
+    view();
+    again();
+  };
+  const opt = (el, A_, v) => {
+    el.innerHTML = A_.map(([k, t]) => `<option value="${k}">${t}</option>`).join("");
+    el.value = v;
+  };
+  function scales(re) {
+    const was = on,
+      c = S.sc;
+    opt(
+      $("ck"),
+      [...Array(12).keys()].map((k) => [k, key(c.s, k)]),
+      c.k,
+    );
+    opt(
+      $("cs"),
+      Object.entries(SC).map(([k, v]) => [k, v[0]]),
+      c.s,
+    );
+    opt($("cp"), Object.entries(PAT), c.pat);
+    opt($("cn"), Object.entries(NPB), c.n);
+    $("cn").disabled = c.pat === "jam";
+    opt($("bs"), Object.entries(STY), style());
+    opt(
+      $("bp"),
+      Object.entries(prSet()).map(([k, v]) => [k, v[0]]),
+      prog().k,
+    );
+    $("bv").value = S.o.bv;
+    const d = scaleDrill();
+    $("pos").innerHTML = d.pl
+      .map(
+        (p) =>
+          `<button type="button" data-p="${p.off}" aria-pressed="${p === d.P0}">${p.a}–${p.b}${p.off === 0 ? " (home)" : ""}</button>`,
+      )
+      .join("");
+    local();
+    const k = re && sec[1] * 4 <= d.len && (sec[1] - sec[0] + 1) * 4 < cur.len;
+    pick(d, 0, k && !d.jam);
+    if (was) start();
+  }
+  const setSc = (o) => {
+    Object.assign(S.sc, o);
+    scales();
+  };
+  $("ck").onchange = (e) => setSc({ k: +e.target.value });
+  $("cs").onchange = (e) => setSc({ s: e.target.value, pr: "", sty: "" });
+  $("cp").onchange = (e) => setSc({ pat: e.target.value });
+  $("cn").onchange = (e) => setSc({ n: +e.target.value });
+  $("bs").onchange = (e) => {
+    (cur.chords ? S.ch : S.sc).sty = e.target.value;
+    local();
+  };
+  $("bp").onchange = (e) => setSc({ pr: e.target.value });
+  $("bv").oninput = (e) => {
+    S.o.bv = +e.target.value;
+    local();
+    if (bbus) bbus.gain.value = S.o.bv / 120;
+  };
+  $("rk").onclick = () => {
+    let k;
+    do k = Math.floor(Math.random() * 12);
+    while (k === S.sc.k);
+    setSc({ k });
+  };
+  $("pos").onclick = (e) => {
+    const b = e.target.closest("[data-p]");
+    if (b) setSc({ p: +b.dataset.p });
+  };
+  function chordsUI() {
+    const c = S.ch,
+      was = on;
+    opt(
+      $("hs"),
+      [...Object.entries(CS).map(([k, v]) => [k, v[0]]), ["own", "My own"]],
+      CS[c.set] || c.set === "own" ? c.set : "first",
+    );
+    opt($("hp"), Object.entries(isB() ? BP : SP), c.pat);
+    $("hpl").textContent = isB() ? "Play" : "Strum";
+    $("hc").value = c.cb;
+    const d = chordDrill();
+    opt($("bs"), Object.entries(STY), "rock");
+    $("bv").value = S.o.bv;
+    local();
+    shown = -1;
+    pick(d);
+    $("bs").value = style();
+    const sl = slots();
+    $("cbx").className = c.set === "own" ? "" : "pre";
+    $("cbx").innerHTML = [0, 1, 2, 3, 4, 5, 6, 7]
+      .filter((i) => i <= sl.length)
+      .map((i) => {
+        const x = d.chords?.[i];
+        return `<div data-i="${i}"${x ? "" : ' class="em"'}>${x ? `<button type="button" class="dx" data-a="del" aria-label="Delete ${x.t}">×</button><b>${x.t}</b>${cbox(x, i)}` : '<b style="color:#cbc6bd">Empty</b>'}${x && x.own ? `<input data-k="own" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Chord ${i + 1} frets, lowest string first" value="${x.own}"><p class="er" hidden></p><button type="button" data-a="std">Use a standard shape</button>` : `<div class="row"><select data-k="r" aria-label="Chord ${i + 1} root">${x ? "" : '<option value="-1">None</option>'}${CR.map((n, k) => `<option value="${k}"${x && x.r === k ? " selected" : ""}>${n}</option>`).join("")}</select><select data-k="q" style="margin-top:0" aria-label="Chord ${i + 1} type"${x ? "" : " disabled"}>${CN.map(([k, v]) => `<option value="${k}"${x && x.q === k ? " selected" : ""}>${v}</option>`).join("")}</select></div>${x && !isB() ? `<select class="sh" data-k="v" aria-label="Chord ${i + 1} shape">${x.L.map((z, k) => `<option value="${k}"${k === x.k ? " selected" : ""}>${z.t}</option>`).join("")}<option value="own">Write my own</option></select>` : ""}${!x && !isB() ? '<button type="button" data-a="new">Write my own</button>' : ""}`}${x ? `<button type="button" data-a="rel" aria-pressed="${i === relI}">Related chords</button>` : ""}</div>`;
+      })
+      .join("");
+    if (d.chords) nextUI(d);
+    else {
+      $("nxt").hidden = true;
+    }
+    relUI();
+    if (was && d.chords) start();
+  }
+  const setCh = (o) => {
+    Object.assign(S.ch, o);
+    chordsUI();
+  };
+  $("hs").onchange = (e) => {
+    relI = -1;
+    setCh(
+      e.target.value === "own" ? { sl: slots().map((x) => [...x]), set: "own" } : { set: e.target.value },
+    );
+  };
+  $("hp").onchange = (e) => setCh({ pat: e.target.value });
+  $("hc").onchange = (e) => setCh({ cb: +e.target.value });
+  const edit = () => slots().map((x) => [...x]),
+    frets = (c) => {
+      const a = Array(NS).fill("x");
+      c.n.forEach(([q, f]) => (a[q] = String(f)));
+      return a.join(a.some((v) => v.length > 1) ? " " : "");
+    };
+  $("cbx").onchange = (e) => {
+    const i = +e.target.closest("[data-i]").dataset.i,
+      k = e.target.dataset.k,
+      v = e.target.value,
+      sl = edit();
+    if (k === "own") {
+      const z = readShape(v),
+        p = e.target.parentElement.querySelector(".er");
+      if (z.err) {
+        p.textContent = z.err;
+        p.hidden = false;
+        return;
+      }
+      const w = nameShape(z.n);
+      sl[i] = [w.r, CQ[w.q] ? w.q : "", 0, z.s];
+      relI = i;
+    } else if (k === "r") {
+      if (+v < 0) sl.splice(i, 1);
+      else if (i < sl.length) sl[i] = [+v, sl[i][1], 0];
+      else sl.push([+v, "", 0]);
+    } else if (k === "q") sl[i] = [sl[i][0], v, 0];
+    else if (v === "own") sl[i][3] = frets(cur.chords[i]);
+    else sl[i][2] = +v;
+    setCh({ set: "own", sl });
+    if (k === "v" && v === "own")
+      A("#cbx [data-k=own]")
+        .find((x) => +x.closest("[data-i]").dataset.i === i)
+        ?.select();
+  };
+  $("cbx").onclick = (e) => {
+    const a = e.target.dataset?.a;
+    if (!a) return;
+    const i = +e.target.closest("[data-i]").dataset.i,
+      sl = edit();
+    if (a === "rel") {
+      relI = relI === i ? -1 : i;
+      relUI(1);
+      return;
+    }
+    if (a === "del") {
+      sl.splice(i, 1);
+      relI = relI === i ? -1 : relI > i ? relI - 1 : relI;
+    } else if (a === "std")
+      sl[i] = [sl[i][0], CN.some((q) => q[0] === sl[i][1]) ? sl[i][1] : FAM(sl[i][1]), 0];
+    else if (a === "new") {
+      sl.push([0, "", 0, "x32010"]);
+      relI = sl.length - 1;
+    }
+    setCh({ set: "own", sl });
+    if (a === "new") A("#cbx [data-k=own]").pop()?.select();
+  };
+  $("rel").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.id === "relx") {
+      relI = -1;
+      relUI();
+      return;
+    }
+    if (b.id === "rela") {
+      const sl = edit();
+      sl.push([relP.r, relP.q, 0]);
+      setCh({ set: "own", sl });
+      return;
+    }
+    if (b.dataset.r === undefined) return;
+    relP = relL[+b.dataset.r];
+    A("#relg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    const n = shapeOf(relP),
+      c = cur.chords[relI];
+    $("relp").hidden = false;
+    $("relb").innerHTML = cbox({ t: relP.t, n });
+    $("reli").textContent = relP.t;
+    $("rels").textContent = relP.sh.length
+      ? `Shares ${relP.sh.map((x) => CR[x]).join(", ")} with ${c.t}.`
+      : `Shares no notes with ${c.t}.`;
+    $("rela").disabled = cur.chords.length > 7;
+    playTwo(c.n, n);
+  };
+  let NX = [];
+  function nextUI(d) {
+    const C = d.chords,
+      z = nextChords(C.map((c) => ({ r: c.r, q: c.q, iv: c.iv, t: c.t })));
+    $("nxt").hidden = !z;
+    if (!z) return;
+    $("nk").textContent =
+      `${C.length > 1 ? "Together, these sound like they’re in" : "Starting from this chord, the likely key is"} ${z.key}. Ideas to follow ${C[C.length - 1].t}:`;
+    NX = [...z.safe, ...z.bold].map((o) => {
+      const n = isB() ? btone(o.r, o.q) : (shapes(o.r, o.q)[0] || shapes(o.r, "")[0]).n;
+      return { ...o, n };
+    });
+    $("ns").innerHTML = NX.map(
+      (o, i) =>
+        `<div data-x="${i}">${cbox({ t: o.t, n: o.n })}<b>${o.t}${o.out ? "<small>Surprising</small>" : ""}</b><p>${o.why}</p><div class="row"><button type="button" data-h="1">Hear it</button><button type="button" data-h="2"${C.length > 7 ? " disabled" : ""}>Add</button></div></div>`,
+    ).join("");
+  }
+  $("ns").onclick = (e) => {
+    const h = e.target.dataset?.h;
+    if (!h) return;
+    const o = NX[+e.target.closest("[data-x]").dataset.x];
+    if (h === "2") {
+      const sl = edit();
+      sl.push([o.r, o.q, 0]);
+      setCh({ set: "own", sl });
+      return;
+    }
+    playTwo(cur.chords[cur.chords.length - 1].n, o.n);
+  };
+  // ---- the path: one ordered route through everything. d = drill, s = scale, c = chords, t = minutes of free playing, x = just read and do
+  const PATH = [
+    [
+      "Get set up",
+      [
+        [
+          "hold",
+          "Hold it and learn the screen",
+          "Sit up, with the guitar’s waist on your thigh and the neck pointing slightly up. Your strumming arm rests over the top.",
+          { x: 1 },
+          [
+            "Fretting fingers have numbers: index 1, middle 2, ring 3, pinky 4. This app colors them red, blue, yellow and green.",
+            "The thickest string is at the bottom of the screen and the thinnest is at the top. It looks upside down at first. Every guitar tab is drawn this way.",
+            "A number on a line means: press that string at that fret. A 0 means play the string without pressing anything.",
+          ],
+        ],
+        [
+          "tune",
+          "Get in tune",
+          "An out-of-tune guitar makes good playing sound wrong, so do this every time. Tap a string below, then turn that string’s peg until yours sounds the same.",
+          { x: 1, tune: 1 },
+          [
+            "Go slowly. If you’re turning a lot and nothing changes, check you’ve got the right peg.",
+            "Come up to the note from below. It stays in tune better.",
+            "A clip-on tuner or a free tuner app is quicker while your ears are learning.",
+          ],
+        ],
+        [
+          "open",
+          "Pick the open strings",
+          "Hold the pick between your thumb and the side of your index finger, with only the tip showing. Pick each string four times.",
+          { d: "open", g: 60 },
+          [
+            "Play each note as it crosses the white line.",
+            "Rest your picking hand lightly near the bridge.",
+            "When you stop, tell the app how it went. It sets the next speed for you.",
+          ],
+        ],
+        [
+          "fret",
+          "Press your first notes",
+          "One finger for each fret, on one string. This is how your left hand learns where it lives.",
+          { d: "walk1", g: 60 },
+          [
+            "Press just behind the metal fret, not on top of it.",
+            "If it buzzes, move closer to the fret before you press harder.",
+            "Sore fingertips are normal for the first few weeks. Short sessions, often, work best.",
+          ],
+        ],
+        [
+          "updown",
+          "Down and up",
+          "So far you’ve only picked down. Now play on the way back up too.",
+          { d: "du1", g: 60 },
+          ["Down on the beat, up in between.", "Small movements. The pick only needs to clear the string."],
+        ],
+      ],
+    ],
+    [
+      "Your first chords",
+      [
+        [
+          "em",
+          "One chord: Em",
+          "A chord is a few notes played together. Em takes two fingers and uses all six strings, so it’s the friendliest one there is.",
+          { c: { sl: [[4, "m"]], pat: "one", cb: 4 }, g: 60 },
+          [
+            "Copy the diagram: each dot is a finger, a circle means play the string open, and × means don’t play it.",
+            "Curl your fingers so they don’t touch the strings next door.",
+            "Pick the strings one at a time to find any that are dead, and fix that finger.",
+          ],
+        ],
+        [
+          "emam",
+          "Two chords: Em and Am",
+          "Changing chords is the real skill. Go slowly enough that you never have to stop.",
+          {
+            c: {
+              sl: [
+                [4, "m"],
+                [9, "m"],
+              ],
+              pat: "one",
+              cb: 8,
+            },
+            g: 70,
+          },
+          [
+            "Middle and ring finger keep the same shape and move over one string together. Then the index joins.",
+            "Use the empty beats to get your fingers there early.",
+          ],
+        ],
+        [
+          "strum4",
+          "Four strums a bar",
+          "Same two chords, with a steady strum on every beat.",
+          {
+            c: {
+              sl: [
+                [4, "m"],
+                [9, "m"],
+              ],
+              pat: "four",
+              cb: 4,
+            },
+            g: 70,
+          },
+          [
+            "Keep your arm moving, even when the change is messy.",
+            "Late is worse than buzzy. Stay with the click.",
+          ],
+        ],
+        [
+          "dae",
+          "Three more shapes: D, A, Em",
+          "D uses only the top four strings. A squeezes three fingers into one fret.",
+          {
+            c: {
+              sl: [
+                [2, ""],
+                [9, ""],
+                [4, "m"],
+              ],
+              pat: "four",
+              cb: 4,
+            },
+            g: 60,
+          },
+          [
+            "Pause on each new shape before you press Start and learn it by feel.",
+            "For A, line up the fingers at a slant so they all fit.",
+          ],
+        ],
+        [
+          "band1",
+          "Play with a band",
+          "The same chords, now with drums and bass behind you. This is what it’s all for.",
+          {
+            c: {
+              sl: [
+                [2, ""],
+                [9, ""],
+                [4, "m"],
+                [9, ""],
+              ],
+              pat: "four",
+              cb: 4,
+              sty: "rock",
+            },
+            g: 80,
+            band: 1,
+          },
+          [
+            "Listen to the drums more than to yourself.",
+            "If you get lost, skip a chord and catch the next one. Every band does that.",
+          ],
+        ],
+      ],
+    ],
+    [
+      "Make your hands agree",
+      [
+        [
+          "four",
+          "Four fingers, all strings",
+          "Back to single notes. This is the warm-up you’ll use for years.",
+          { d: "walk6", g: 75 },
+          ["Keep your thumb behind the neck.", "Slow and clean beats fast and messy, always."],
+        ],
+        [
+          "walkdu",
+          "Walk with down-up picking",
+          "Two notes to every beat, with both hands landing at the same instant.",
+          { d: "du2", g: 70 },
+          ["If notes sound clipped, your pick is arriving before your finger. Slow down."],
+        ],
+        [
+          "pedal",
+          "Your first riff",
+          "One open string ringing under a small tune. A lot of rock is built exactly like this.",
+          { d: "pedal", g: 75 },
+          ["Let the open string ring all the way through.", "Turn on Distorted for this one."],
+        ],
+        [
+          "spider",
+          "The spider",
+          "Up and back down, across every string. If you only do one warm-up a day, make it this.",
+          { d: "spider", g: 70 },
+          ["Look one string ahead.", "Keep unused fingers hovering close to the strings."],
+        ],
+        [
+          "weak",
+          "Wake up the pinky",
+          "Your ring finger and pinky are weaker than the others. Two minutes here pays off everywhere.",
+          { d: "weak", g: 65 },
+          ["Stop and shake your hand out if your forearm burns."],
+        ],
+      ],
+    ],
+    [
+      "Strum like you mean it",
+      [
+        [
+          "eight",
+          "Down-up strumming",
+          "Your arm swings down and up without stopping, like a pendulum.",
+          {
+            c: {
+              sl: [
+                [4, "m"],
+                [9, "m"],
+              ],
+              pat: "eight",
+              cb: 4,
+            },
+            g: 70,
+          },
+          ["Up strums only need to catch the thinnest three or four strings.", "Loose wrist, light grip."],
+        ],
+        [
+          "pattern",
+          "The strum everyone uses",
+          "Down, down-up, up-down-up. Learn it on one chord first.",
+          { c: { sl: [[4, "m"]], pat: "folk", cb: 4 }, g: 70 },
+          [
+            "Your arm keeps swinging the whole time. On the gaps, it just misses the strings.",
+            "Say it out loud: down, down-up, up-down-up.",
+          ],
+        ],
+        [
+          "gc",
+          "Two big shapes: G and C",
+          "With these two added, you can play a huge number of songs.",
+          {
+            c: {
+              sl: [
+                [7, ""],
+                [0, ""],
+              ],
+              pat: "four",
+              cb: 8,
+            },
+            g: 70,
+          },
+          [
+            "Move the finger with the furthest to go first.",
+            "On C, the thickest string stays silent. Let your thumb or a fingertip touch it.",
+          ],
+        ],
+        [
+          "camp",
+          "The campfire four",
+          "G, D, Em, C. Learn this loop well and you’ll keep meeting it.",
+          {
+            c: {
+              sl: [
+                [7, ""],
+                [2, ""],
+                [4, "m"],
+                [0, ""],
+              ],
+              pat: "four",
+              cb: 4,
+            },
+            g: 80,
+            band: 1,
+          },
+          ["Press Stop, do the hardest change by hand for a minute, then go back to the loop."],
+        ],
+        [
+          "campstrum",
+          "Put it all together",
+          "The campfire four with the everyday strum. When this feels easy, you can play guitar.",
+          {
+            c: {
+              sl: [
+                [7, ""],
+                [2, ""],
+                [4, "m"],
+                [0, ""],
+              ],
+              pat: "folk",
+              cb: 4,
+            },
+            g: 85,
+            band: 1,
+          },
+          ["It’s fine to lift off early on the last up strum. Everyone does, and it sounds natural."],
+        ],
+      ],
+    ],
+    [
+      "Your first solo",
+      [
+        [
+          "pent1",
+          "The five-note shape",
+          "This one pattern is behind most rock and blues solos. Learn it slowly, one note per beat.",
+          { s: { s: "minp", k: 9, p: 0, pat: "ud", n: 1 }, g: 90 },
+          [
+            "Your index finger covers fret 5, your ring finger covers fret 7, and your pinky covers fret 8.",
+            "The notes with a white ring are home. Solos like to end there.",
+          ],
+        ],
+        [
+          "pent2",
+          "Twice as many notes",
+          "Same shape, two notes a beat, down-up picking.",
+          { s: { s: "minp", k: 9, p: 0, pat: "ud", n: 2 }, g: 75 },
+          ["Try it with your eyes closed once you know it."],
+        ],
+        [
+          "slur",
+          "Notes you don’t pick",
+          "Hammer a finger down, or flick one off, and the string sounds without the pick. This is what makes solos flow.",
+          { d: "slur", g: 70 },
+          [
+            "The curved lines on the tab show them: H for hammer-on, P for pull-off.",
+            "Aim for every note to be equally loud.",
+          ],
+        ],
+        [
+          "blues",
+          "Add the blues note",
+          "One extra note turns the shape bluesy. Pass through it, don’t stop on it.",
+          { s: { s: "blues", k: 9, p: 0, pat: "ud", n: 2 }, g: 75 },
+          ["The new note is on fret 6 of the A string, and on fret 8 of the G string."],
+        ],
+        [
+          "jam1",
+          "Make something up",
+          "No tab this time. The band plays and you choose the notes.",
+          { t: 3, s: { s: "minp", k: 9, p: 0, pat: "jam", n: 2, pr: "rock", sty: "rock" }, bpm: 85, band: 1 },
+          [
+            "Use only three notes at first. Leave gaps.",
+            "Play a short idea, then play it again. Repeating it makes it sound deliberate.",
+            "Anything in the shape works, so you can’t get it badly wrong.",
+          ],
+        ],
+      ],
+    ],
+    [
+      "Rock rhythm",
+      [
+        [
+          "pow1",
+          "Power chords",
+          "Two or three strings and one movable shape. The core of rock, punk and metal.",
+          {
+            c: {
+              sl: [
+                [9, "5"],
+                [2, "5", 0],
+              ],
+              pat: "four",
+              cb: 4,
+            },
+            g: 80,
+          },
+          [
+            "Strum only the strings you’re holding.",
+            "Let the underside of your index finger rest on the thinner strings to keep them quiet.",
+            "Choose the Distorted sound.",
+          ],
+        ],
+        [
+          "powslide",
+          "Slide them around",
+          "Don’t let go between chords. Loosen, slide, press.",
+          { d: "power", g: 80 },
+          ["Your hand keeps exactly the same shape the whole time."],
+        ],
+        [
+          "powband",
+          "Power chords with the band",
+          "Steady down-ups, right on top of the drums.",
+          {
+            c: {
+              sl: [
+                [9, "5"],
+                [0, "5"],
+                [7, "5"],
+                [2, "5"],
+              ],
+              pat: "eight",
+              cb: 4,
+              sty: "rock",
+            },
+            g: 90,
+            band: 1,
+          },
+          ["Rest the side of your picking hand on the strings by the bridge for a tighter, chunkier sound."],
+        ],
+        [
+          "gallop",
+          "The gallop",
+          "One long, two short. This rhythm is half of heavy metal.",
+          { d: "gallop", g: 75 },
+          ["Down, down, up."],
+        ],
+        [
+          "write",
+          "Write your own riff",
+          "Tap notes on the neck to build a riff, save it, and practice it like any other drill.",
+          { x: 1, go: "mine", lab: "Open My tabs" },
+          [
+            "Start with four notes. Loop them, then change one.",
+            "Bad riffs are how you get to good ones. Write three.",
+          ],
+        ],
+      ],
+    ],
+    [
+      "Barre chords",
+      [
+        [
+          "f",
+          "The wall: F",
+          "One finger holds down every string. Everyone finds this hard. It isn’t you.",
+          { c: { sl: [[5, "", 0]], pat: "one", cb: 4 }, g: 60 },
+          [
+            "Roll your index finger slightly onto its side, where it’s bonier.",
+            "Pull back with your arm instead of squeezing with your thumb.",
+            "If it’s hopeless today, spend two minutes on it and move on. It comes after a couple of weeks of short tries.",
+          ],
+        ],
+        [
+          "barremove",
+          "One shape, every chord",
+          "Slide the F shape up: fret 3 is G, fret 5 is A. One shape now gives you twelve chords.",
+          {
+            c: {
+              sl: [
+                [5, "", 0],
+                [7, "", 1],
+                [9, "", 1],
+                [7, "", 1],
+              ],
+              pat: "four",
+              cb: 4,
+            },
+            g: 65,
+          },
+          ["Higher up the neck it gets easier to press.", "Relax your hand while you slide."],
+        ],
+        [
+          "pop",
+          "F inside a real loop",
+          "C, G, Am, F. Getting into F on time is the whole exercise.",
+          {
+            c: {
+              sl: [
+                [0, ""],
+                [7, ""],
+                [9, "m"],
+                [5, ""],
+              ],
+              pat: "four",
+              cb: 4,
+            },
+            g: 75,
+            band: 1,
+          },
+          ["Start moving to F half a beat early."],
+        ],
+        [
+          "bm",
+          "The other barre: Bm",
+          "The same idea with the Am shape. It starts on the A string.",
+          {
+            c: {
+              sl: [
+                [11, "m", 0],
+                [7, ""],
+                [2, ""],
+                [9, ""],
+              ],
+              pat: "four",
+              cb: 4,
+            },
+            g: 75,
+            band: 1,
+          },
+          ["Lay the index finger first, then add the other three."],
+        ],
+        [
+          "blues7",
+          "Play the blues",
+          "Seventh chords and a shuffle beat. Add these and you can sit in at any blues jam.",
+          {
+            c: {
+              sl: [
+                [9, "7"],
+                [2, "7"],
+                [9, "7"],
+                [4, "7"],
+              ],
+              pat: "four",
+              cb: 4,
+              sty: "shuf",
+            },
+            g: 90,
+            band: 1,
+          },
+          ["Lean back on the beat a little. The blues is never in a hurry."],
+        ],
+      ],
+    ],
+    [
+      "Open up the whole neck",
+      [
+        [
+          "box2",
+          "The shape next door",
+          "The same five notes, one position higher. Now your solos have somewhere to go.",
+          { s: { s: "minp", k: 9, p: 3, pat: "ud", n: 2 }, g: 80 },
+          ["The top half of the old shape is the bottom half of this one."],
+        ],
+        [
+          "box5",
+          "The shape below",
+          "And the neighbour on the other side.",
+          { s: { s: "minp", k: 9, p: 10, pat: "ud", n: 2 }, g: 80 },
+          ["Play the home shape, then this one, then home again."],
+        ],
+        [
+          "major",
+          "The major scale",
+          "Bright and tuneful. Most melodies you can hum come from this one.",
+          { s: { s: "major", k: 9, p: 0, pat: "ud", n: 2 }, g: 80 },
+          ["All four fingers get a job here. Your index finger stays on fret 4."],
+        ],
+        [
+          "threes",
+          "Climb in threes",
+          "Running straight up and down sounds like practice. Patterns sound like music.",
+          { s: { s: "minp", k: 9, p: 0, pat: "three", n: 3 }, g: 70 },
+          ["Three up, step back, three up. Learn it without the click first."],
+        ],
+        [
+          "newkey",
+          "Same shape, new key",
+          "Everything you know, moved to C, up at fret 8.",
+          { s: { s: "minp", k: 0, p: 0, pat: "ud", n: 2 }, g: 80 },
+          [
+            "Nothing changes except where your hand starts.",
+            "When this is easy, open Scales and press Random key.",
+          ],
+        ],
+        [
+          "jam2",
+          "Jam in a major key",
+          "A brighter band. Use the major five-note shape and look for tunes, not speed.",
+          { t: 4, s: { s: "majp", k: 7, p: 0, pat: "jam", n: 2, pr: "pop", sty: "rock" }, bpm: 90, band: 1 },
+          [
+            "Hum something first, then find it on the neck.",
+            "Try to land on a ringed note when the first chord comes back.",
+          ],
+        ],
+      ],
+    ],
+    [
+      "Speed and polish",
+      [
+        [
+          "burst",
+          "Fast in small doses",
+          "Four quick notes, then rest. You already have the speed. This teaches you to relax into it.",
+          { d: "burst", g: 75 },
+          ["Completely let go on the long note."],
+        ],
+        [
+          "spider16",
+          "The spider at double speed",
+          "Four notes to every beat.",
+          { d: "spider16", g: 70 },
+          ["Smaller movements, not harder ones."],
+        ],
+        [
+          "fours",
+          "Lead runs in fours",
+          "The classic fast solo run.",
+          { d: "fours", g: 70 },
+          ["Accent the first note of each four."],
+        ],
+        [
+          "fast2",
+          "Quick changes",
+          "Two beats per chord, everyday strum. This is where songs live.",
+          {
+            c: {
+              sl: [
+                [7, ""],
+                [2, ""],
+                [4, "m"],
+                [0, ""],
+              ],
+              pat: "folk",
+              cb: 2,
+            },
+            g: 75,
+            band: 1,
+          },
+          ["Think one chord ahead the whole time."],
+        ],
+        [
+          "broken",
+          "Pick through chords",
+          "Hold a shape and pick it one string at a time.",
+          { d: "broken", g: 95 },
+          ["Let everything ring together."],
+        ],
+        [
+          "three",
+          "Three notes on every string",
+          "The wide shape behind really fast playing.",
+          { d: "three", g: 85 },
+          ["Let your thumb slide lower behind the neck so your fingers can reach."],
+        ],
+      ],
+    ],
+    [
+      "Hero",
+      [
+        [
+          "arp",
+          "Arpeggios",
+          "Chords, played one note at a time, right across the neck.",
+          { d: "arpmin", g: 100 },
+          ["Lift each finger as you leave it, so notes don’t blur."],
+        ],
+        [
+          "sweep",
+          "The sweep",
+          "One smooth push of the pick through several strings.",
+          { d: "sweep", g: 75 },
+          ["Let the pick fall through the strings. Don’t pick them separately."],
+        ],
+        [
+          "trem",
+          "Tremolo",
+          "A tune played with picking so fast it sounds sustained.",
+          { d: "tremolo", g: 75 },
+          ["Tiny strokes from a loose wrist."],
+        ],
+        [
+          "sweep5",
+          "The big sweep",
+          "Five strings down and back in one breath. The show-off move.",
+          { d: "sweep5", g: 70 },
+          ["Only one string sounds at a time."],
+        ],
+        [
+          "song",
+          "Write a song",
+          "Build a chord loop of your own. Start with one chord you like, then use “What could come next?” to find the rest.",
+          { x: 1, go: "chord", lab: "Open Chords" },
+          [
+            "Four chords is plenty for a verse. Pick a different four for the chorus.",
+            "Use at least one chord marked Surprising.",
+          ],
+        ],
+        [
+          "hero",
+          "Take the solo",
+          "Ten minutes with the band, anywhere on the neck. Use everything: slides, hammer-ons, runs, and silence.",
+          {
+            t: 10,
+            s: { s: "blues", k: 9, p: 0, pat: "jam", n: 2, pr: "twelve", sty: "shuf" },
+            bpm: 95,
+            band: 1,
+          },
+          [
+            "Tell a story. Start small, build up, then finish at home.",
+            "Record yourself on your phone. Then go and find other people to play with. That’s the next level.",
+          ],
+        ],
+      ],
+    ],
+  ];
+  const LS = PATH.flatMap(([st, A_], si) =>
+      A_.map(([id, t, w, go, tips]) => ({ id, t, w, go, tips, st, si })),
+    ),
+    pdone = (l) => !!S.p[l.id]?.v || (l.go.d && (S.d[l.go.d]?.b || 0) >= l.go.g) || false,
+    pnext = () => LS.find((l) => !pdone(l)) || LS[LS.length - 1];
+  let les = null;
+  const lessonDrill = (l) => {
+    const g = l.go,
+      n = LS.indexOf(l),
+      base = {
+        name: l.t,
+        sub: `Step ${n + 1} of ${LS.length}: ${l.st}`,
+        desc: l.w,
+        tips: l.tips,
+        nobk: !g.band,
+      };
+    if (g.s) {
+      S.sc = { pr: "", sty: "", ...g.s };
+      const d = scaleDrill();
+      return { ...d, ...base, start: g.bpm || Math.max(40, Math.round((g.g * 0.7) / 5) * 5), goal: g.g || 0 };
+    }
+    if (g.c) {
+      S.ch = { set: "own", sty: "", ...g.c };
+      const d = chordDrill();
+      return { ...d, ...base, start: Math.max(40, Math.round((g.g * 0.7) / 5) * 5), goal: g.g };
+    }
+    if (g.d) {
+      const d = mk.guitar().find((a) => a[0] === g.d);
+      return {
+        id: g.d,
+        ...d[3],
+        ...base,
+        ton: TON.has(g.d),
+        start: Math.max(40, Math.round((g.g * 0.7) / 5) * 5),
+        goal: g.g,
+      };
+    }
+    return { id: "read", ev: [], len: 4, min: 1, start: 60, goal: 0, ...base, read: 1 };
+  };
+  const pmark = (l, v) => {
+    S.p[l.id] = { ...(S.p[l.id] || {}), ...v };
+    push("p-" + l.id, S.p[l.id]);
+  };
+  // ---- every chord related to one chord: same root, shared notes, and the keys it belongs to
+  let relI = -1,
+    relL = [],
+    relP = null;
+  const relOf = (c) => {
+    const T = [...new Set(c.iv.map((x) => pc(c.r + x)))],
+      has = (r, q) => CQ[q].map((x) => pc(r + x)).filter((x) => T.includes(x)),
+      mkc = (r, q) => ({ r, q, t: cname(r, q), sh: has(r, q) }),
+      G = [],
+      Q = ["", "m", "7", "m7", "maj7"],
+      same = (r, q) => r === c.r && q === c.q;
+    G.push([
+      `Other kinds of ${CR[c.r]}`,
+      CN.map((z) => z[0])
+        .filter((q) => !same(c.r, q))
+        .map((q) => mkc(c.r, q)),
+    ]);
+    const L_ = [];
+    for (let r = 0; r < 12; r++)
+      if (r !== c.r)
+        for (const q of Q) {
+          const o = mkc(r, q);
+          if (o.sh.length >= 2 && o.sh.length / Math.min(T.length, CQ[q].length) >= 0.66)
+            L_.push({ ...o, f: o.sh.length / CQ[q].length });
+        }
+    G.push(["Share most of its notes", L_.sort((a, b) => b.f - a.f || b.sh.length - a.sh.length)]);
+    const ks = [];
+    for (let k = 0; k < 12; k++) {
+      const set = [0, 2, 4, 5, 7, 9, 11].map((x) => pc(k + x));
+      ks.push([k, T.filter((x) => set.includes(x)).length]);
+    }
+    const mx = Math.max(...ks.map((x) => x[1]));
+    ks.filter((x) => x[1] === mx)
+      .sort((a, b) => pc(a[0] - c.r) - pc(b[0] - c.r))
+      .slice(0, 7)
+      .forEach(([k]) =>
+        G.push([
+          `In ${KN.maj[k]} major and ${KN.min[pc(k + 9)]} minor`,
+          DEG.maj
+            .map(([d, q], i) => [pc(k + d), q, spell(KN.maj[k], d, i) + q])
+            .filter(([r, q]) => !same(r, q))
+            .map(([r, q, t]) => ({ ...mkc(r, q), t })),
+        ]),
+      );
+    return { G, full: mx === T.length };
+  };
+  function relUI(go) {
+    const c = S.mode === "chord" && cur.chords?.[relI];
+    A("#cbx [data-a=rel]").forEach((b) =>
+      b.setAttribute("aria-pressed", +b.closest("[data-i]").dataset.i === relI),
+    );
+    $("rel").hidden = !c;
+    if (!c) {
+      relP = null;
+      return;
+    }
+    const R = relOf(c);
+    relL = [];
+    relP = null;
+    $("relt").textContent = `Chords related to ${c.t}`;
+    $("reln").textContent =
+      `${c.t} is made of ${[...new Set(c.iv.map((x) => CR[pc(c.r + x)]))].join(", ")}. Tap a chord to hear it after ${c.t}.` +
+      (R.full ? "" : " No single key holds all of its notes, so these are the closest keys.");
+    $("relg").innerHTML = R.G.map(
+      ([t, a]) =>
+        `<h4>${t}</h4><div class="row">${a
+          .map((o) => {
+            relL.push(o);
+            return `<button type="button" data-r="${relL.length - 1}" aria-pressed="false">${o.t}</button>`;
+          })
+          .join("")}</div>`,
+    ).join("");
+    $("relp").hidden = true;
+    if (go)
+      $("rel").scrollIntoView({
+        block: "nearest",
+        behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth",
+      });
+  }
+  const shapeOf = (o) => (isB() ? btone(o.r, o.q) : (shapes(o.r, o.q)[0] || shapes(o.r, "")[0]).n),
+    playTwo = (a, b) => {
+      if (on) stop();
+      audio();
+      ac.resume();
+      load(vn()).then(() => {
+        for (const x of live) {
+          try {
+            x.stop();
+          } catch (z) {}
+        }
+        live = [];
+        const t = ac.currentTime + 0.05;
+        [a, b].forEach((n, k) =>
+          isB()
+            ? n.forEach((x, m) => note({ n: [x], st: "D" }, t + k * 1.3 + m * 0.28, 0.5))
+            : note({ n, st: "D" }, t + k * 1.1, 1.3),
+        );
+      });
+    };
+  function pathUI() {
+    const l = les,
+      ok = pdone(l),
+      n = LS.indexOf(l),
+      nx = LS[n + 1],
+      cnt = LS.filter(pdone).length,
+      g = l.go;
+    $("pbar").style.width = (cnt / LS.length) * 100 + "%";
+    $("pcnt").textContent = `${cnt} of ${LS.length} steps done`;
+    $("ptune").hidden = !g.tune;
+    $("pgo").hidden = !g.go;
+    if (g.go) $("pgo").textContent = g.lab;
+    $("pok").textContent = ok
+      ? nx
+        ? `Next: ${nx.t}`
+        : "You finished the path"
+      : g.x
+        ? "Done, next step"
+        : g.t
+          ? "Skip, I’ve played enough"
+          : "Skip, I can already do this";
+    $("pok").className = ok || g.x ? "big" : "";
+    $("pbk").hidden = n === 0;
+    const sc = S.p[l.id]?.s || 0;
+    $("pst").textContent = ok
+      ? g.x || S.p[l.id]?.k
+        ? "Done."
+        : g.t
+          ? `Done. You played for ${mm(Math.min(sc, 5999))}.`
+          : `Done. You reached ${g.g} BPM.`
+      : g.t
+        ? `Play for ${g.t} minutes in total. So far: ${mm(sc)}.`
+        : g.g
+          ? `To finish: play it at ${g.g} BPM and rate it clean.`
+          : "";
+    $("plist").innerHTML = PATH.map(([st, A_], si) => {
+      const mine = LS.filter((x) => x.si === si),
+        dn = mine.filter(pdone).length;
+      return `<details${l.si === si ? " open" : ""}><summary><b>${si + 1}. ${st}</b><small>${dn === mine.length ? "Finished" : `${dn} of ${mine.length}`}</small></summary><div class="ds">${mine.map((x) => `<button type="button" data-l="${x.id}" class="${pdone(x) ? "ok" : ""}" aria-current="${x === l}"><i>${pdone(x) ? "✓" : LS.indexOf(x) + 1}</i><span>${x.t}</span><small>${x.go.x ? "read" : x.go.t ? x.go.t + " min" : x.go.g + " BPM"}</small></button>`).join("")}</div></details>`;
+    }).join("");
+  }
+  function lesson(l) {
+    les = l;
+    S.les = l.id;
+    const d = lessonDrill(l),
+      isC = !!l.go.c;
+    shown = -1;
+    $("pchord").hidden = !isC;
+    $("pback").hidden = !l.go.band;
+    $("bpl").hidden = true;
+    $("sty").hidden = true;
+    $("trn").hidden = !!d.read;
+    $("dd").classList.toggle("bigt", true);
+    pick(d);
+    $("nxt").hidden = true;
+    if (isC) {
+      $("cbx").className = "pre ro";
+      $("cbx").innerHTML = d.chords
+        .map((x, i) => `<div data-i="${i}"><b>${x.t}</b>${cbox(x)}</div>`)
+        .join("");
+    }
+    if (l.go.tune) {
+      const nz = names();
+      $("ptune").innerHTML = OP.map(
+        (m, s) =>
+          `<button type="button" data-s="${s}">${nz[s]}<small>${s === 0 ? "thickest" : s === NS - 1 ? "thinnest" : ""}</small></button>`,
+      ).join("");
+    }
+    local();
+    pathUI();
+  }
+  let ed = { id: "", tab: "", name: "", b: 2, sp: 0 };
+  const blank = () =>
+      names()
+        .slice()
+        .reverse()
+        .map((n) => n + "|")
+        .join("\n"),
+    mineAll = () =>
+      Object.entries(S.m)
+        .filter(([, v]) => !v.x && v.i === S.o.inst && v.ns === NS)
+        .sort((a, b) => b[1].at - a[1].at);
+  const mdrill = () => {
+    tuneFor({});
+    const q = readTab(ed.tab, ed.b, ed.sp);
+    $("mm").textContent = q.err || `${q.ev.length} notes, ${q.len / 4} bar${q.len === 4 ? "" : "s"}.`;
+    return {
+      id: ed.id ? "m-" + ed.id : "draft",
+      name: ed.name || "Untitled",
+      sub: ed.id ? "Your tab" : "Your tab, not saved yet",
+      desc: q.err || "",
+      ev: q.ev || [],
+      len: q.len || 4,
+      min: 1 / ed.b,
+      start: 60,
+      goal: { 1: 160, 2: 130, 3: 110, 4: 90 }[ed.b],
+      tips: ["The finger numbers are a suggestion that keeps your hand still. Use what feels better."],
+    };
+  };
+  const eload = (id) => {
+    const v = S.m[id];
+    tuneFor({});
+    ed =
+      v && !v.x
+        ? { id, tab: v.tab, name: v.name, b: v.b, sp: v.sp }
+        : { id: "", tab: blank(), name: "", b: 2, sp: 0 };
+    S.mid = v ? id : "";
+    $("mn").value = ed.name;
+    $("mt").value = ed.tab;
+    $("mb").value = ed.b;
+    $("ms").value = ed.sp;
+    $("md").hidden = !ed.id;
+    $("mt").rows = NS + 1;
+    edNeck();
+    pick(mdrill());
+  };
+  let et = 0;
+  const eread = () => {
+    ed.tab = $("mt").value;
+    ed.name = $("mn").value.trim();
+    ed.b = +$("mb").value;
+    ed.sp = +$("ms").value;
+    clearTimeout(et);
+    et = setTimeout(() => {
+      if (S.mode === "mine") pick(mdrill());
+    }, 180);
+  };
+  ["mt", "mn"].forEach((i) => ($(i).oninput = eread));
+  ["mb", "ms"].forEach((i) => ($(i).onchange = eread));
+  const col = (f) => {
+    const l = $("mt").value.split("\n");
+    while (l.length && !l[l.length - 1].trim()) l.pop();
+    if (l.length < NS) l.splice(0, l.length, ...blank().split("\n"));
+    const b = l.length - NS,
+      w = Math.max(...l.slice(b).map((x) => x.length)),
+      t = l.slice(b).map((x, k) => x.padEnd(w, "-") + "-" + f(k));
+    const m = Math.max(...t.map((x) => x.length));
+    t.forEach((x, k) => (l[b + k] = x.padEnd(m, "-")));
+    $("mt").value = l.join("\n");
+    eread();
+    $("mt").scrollLeft = 1e6;
+  };
+  $("mr").onclick = () => col((k) => (k === 0 ? "r" : "-"));
+  $("mx").onclick = () => {
+    $("mt").value = blank();
+    eread();
+  };
+  $("mu").onclick = () => {
+    const l = $("mt").value.split("\n");
+    while (l.length && !l[l.length - 1].trim()) l.pop();
+    const b = l.length - NS;
+    if (b < 0) return;
+    const h = l.slice(b);
+    let w = Math.max(...h.map((x) => x.length));
+    const at = (c) => h.some((x) => /[\dr]/.test(x[c] || ""));
+    let c = w - 1;
+    while (c > 0 && !at(c)) c--;
+    while (c > 0 && at(c)) c--;
+    const m = Math.min(...h.map((x) => (x.indexOf("|") < 0 ? 0 : x.indexOf("|") + 1)));
+    c = Math.max(c, m);
+    h.forEach((x, k) => (l[b + k] = x.slice(0, c)));
+    $("mt").value = l.join("\n");
+    eread();
+  };
+  function edNeck() {
+    const X0 = 52,
+      F = (940 - X0 - 8) / 16,
+      gp = NS > 4 ? 24 : 32,
+      y = (s) => 18 + (NS - 1 - s) * gp + (NS < 6 ? 12 : 0),
+      M = (x) => (S.o.left ? 940 - x : x),
+      nz = names();
+    let o = `<rect x="0" y="0" width="940" height="176" fill="#131009"/><rect x="${S.o.left ? 8 : X0 + F}" y="8" width="${15 * F}" height="140" fill="#37271b"/>`;
+    for (let i = 1; i <= 16; i++)
+      o += `<path d="M${M(X0 + i * F)} 8V148" stroke="#bdb6a6" stroke-width="${i === 1 ? 9 : 2}"/>`;
+    for (let f = 0; f < 16; f++)
+      o += `<text x="${M(X0 + (f + 0.5) * F)}" y="168" fill="#cbc6bd" font-size="15" font-weight="600" text-anchor="middle">${f}</text>`;
+    for (let s = 0; s < NS; s++) {
+      o += `<path d="M${M(X0)} ${y(s)}H${M(X0 + 16 * F)}" stroke="#d9d4c8" stroke-width="${1 + (NS - 1 - s) * 0.4}"/><text x="${M(24)}" y="${y(s) + 5}" fill="#cbc6bd" font-size="15" font-weight="600" text-anchor="middle">${nz[s]}</text>`;
+      for (let f = 0; f < 16; f++)
+        o += `<rect class="h" data-s="${s}" data-f="${f}" x="${M(X0 + (f + (S.o.left ? 1 : 0)) * F)}" y="${y(s) - gp / 2}" width="${F}" height="${gp}" fill="#fff" fill-opacity="0"/>`;
+    }
+    $("ed").innerHTML = o;
+  }
+  $("ed").onclick = (e) => {
+    const t = e.target;
+    if (t.dataset?.s === undefined) return;
+    const s = +t.dataset.s,
+      f = t.dataset.f;
+    col((k) => (k === NS - 1 - s ? f : "-"));
+    audio();
+    ac.resume();
+    load(vn()).then(() => {
+      if (!on) note({ n: [[s, +f, 1]], st: "D" }, ac.currentTime + 0.02, 0.8);
+    });
+  };
+  const mput = (id, v) => {
+    S.m[id] = v;
+    push("m-" + id, v);
+  };
+  $("mv").onclick = () => {
+    clearTimeout(et);
+    eread();
+    clearTimeout(et);
+    tuneFor({});
+    const q = readTab(ed.tab, ed.b, ed.sp);
+    if (q.err) {
+      $("mm").textContent = q.err;
+      return;
+    }
+    if (!ed.id) ed.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    ed.name = ed.name || "Untitled";
+    $("mn").value = ed.name;
+    S.mid = ed.id;
+    mput(ed.id, {
+      name: ed.name,
+      tab: ed.tab.slice(0, 30000),
+      b: ed.b,
+      sp: ed.sp,
+      i: S.o.inst,
+      ns: NS,
+      at: Date.now(),
+    });
+    $("md").hidden = false;
+    pick(mdrill());
+    $("mm").textContent = "Saved. " + $("mm").textContent;
+  };
+  $("mw").onclick = () => eload("");
+  $("md").onclick = () => {
+    const b = $("md");
+    if (b.dataset.a !== "1") {
+      b.dataset.a = "1";
+      b.textContent = "Tap again to delete";
+      setTimeout(() => {
+        b.dataset.a = "";
+        b.textContent = "Delete";
+      }, 3500);
+      return;
+    }
+    b.dataset.a = "";
+    b.textContent = "Delete";
+    mput(ed.id, { x: 1, at: Date.now() });
+    eload("");
+  };
+  function mlist() {
+    const A_ = mineAll(),
+      m = $("ml");
+    m.textContent = "";
+    A_.forEach(([id, v]) => {
+      const b = document.createElement("button"),
+        i = document.createElement("i"),
+        n = document.createElement("span"),
+        t = document.createElement("small"),
+        k = S.d["m-" + id]?.b || 0;
+      b.type = "button";
+      b.setAttribute("aria-current", id === ed.id);
+      i.textContent = "♪";
+      n.textContent = v.name;
+      t.textContent = k ? `best ${k} BPM` : "new";
+      b.append(i, n, t);
+      b.onclick = () => eload(id);
+      m.append(b);
+    });
+  }
+  function mode(m, q) {
+    if (wk) {
+      if (on) stop();
+      wk = null;
+    }
+    if (on) stop();
+    if (m === "path" && !S.keep) {
+      S.keep = { sc: S.sc, ch: S.ch, inst: S.o.inst, tg: S.o.tg };
+      S.o.inst = "guitar";
+      S.o.tg = "std";
+    } else if (m !== "path" && S.keep) {
+      const k = S.keep;
+      S.sc = k.sc;
+      S.ch = k.ch;
+      S.o.inst = k.inst;
+      S.o.tg = k.tg;
+      delete S.keep;
+    }
+    const was = S.mode;
+    S.mode = m;
+    setup();
+    drills();
+    root.dataset.m = m;
+    $("ptop").hidden = $("pfoot").hidden = $("ppath").hidden = m !== "path";
+    $("ptune").hidden = $("trn").hidden = $("sty").hidden = false;
+    $("ptune").hidden = true;
+    $("dd").classList.remove("bigt");
+    $("nextrow").hidden = true;
+    if (m === "path") $("trn").before($("ptune"), $("tips"));
+    else $("trn").after($("tips"));
+    $("pscale").hidden = $("bpl").hidden = m !== "scale";
+    $("pchord").hidden = m !== "chord";
+    $("nxt").hidden = true;
+    $("rel").hidden = true;
+    $("pback").hidden = m !== "scale" && m !== "chord";
+    $("pmine").hidden = m !== "mine";
+    $("pprog").hidden = $("pwk").hidden = m !== "prog";
+    A(".md").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m));
+    local();
+    PL = plan();
+    if (m === "path") lesson(LS.find((l) => l.id === S.les && (was === "path" || !pdone(l))) || pnext());
+    else if (m === "scale") scales();
+    else if (m === "chord") chordsUI();
+    else if (m === "mine")
+      eload(
+        S.m[S.mid] && !S.m[S.mid].x && S.m[S.mid].i === S.o.inst && S.m[S.mid].ns === tun()[1].length
+          ? S.mid
+          : "",
+      );
+    else pick(progCur());
+  }
+  A(".md").forEach((b) => (b.onclick = () => mode(b.dataset.m)));
+  const setup = () => {
+    $("oi").value = S.o.inst;
+    opt(
+      $("ot"),
+      Object.entries(TUN[S.o.inst]).map(([k, v]) => [k, v[0]]),
+      TUN[S.o.inst][S.o[tk()]] ? S.o[tk()] : "std",
+    );
+  };
+  $("oi").onchange = (e) => {
+    if (on) stop();
+    S.o.inst = e.target.value;
+    setup();
+    drills();
+    if (ac) load(vn());
+    mode(S.mode);
+  };
+  $("ot").onchange = (e) => {
+    if (on) stop();
+    S.o[tk()] = e.target.value;
+    drills();
+    mode(S.mode);
+  };
+  setup();
+  $("sv").textContent = "Progress is saved in this browser.";
+  if (!["path", "prog", "scale", "chord", "mine"].includes(S.mode)) S.mode = "path";
+  mode(S.mode);
+  const golesson = (l) => {
+    lesson(l);
+    toTop();
+  };
+  $("pok").onclick = () => {
+    const nx = LS[LS.indexOf(les) + 1];
+    if (!pdone(les)) pmark(les, { v: 1, k: 1 });
+    if (on) stop();
+    if (nx) golesson(nx);
+    else pathUI();
+  };
+  $("pbk").onclick = () => golesson(LS[Math.max(0, LS.indexOf(les) - 1)]);
+  $("pgo").onclick = () => {
+    mode(les.go.go);
+    toTop();
+  };
+  $("plist").onclick = (e) => {
+    const b = e.target.closest("[data-l]");
+    if (b) golesson(LS.find((l) => l.id === b.dataset.l));
+  };
+  $("ptune").onclick = (e) => {
+    const b = e.target.closest("[data-s]");
+    if (!b) return;
+    const s0 = +b.dataset.s;
+    audio();
+    ac.resume();
+    load(vn()).then(() => {
+      for (const x of live) {
+        try {
+          x.stop();
+        } catch (z) {}
+      }
+      live = [];
+      [0, 2.1, 4.2].forEach((t) => note({ n: [[s0, 0, 0]], st: "D" }, ac.currentTime + 0.03 + t, 2.1));
+    });
+  };
+  fit();
+  raf = requestAnimationFrame(draw);
+  // ---- account storage, when the page passes a store. Merges what is saved there with what is in this browser
+  (async () => {
+    if (!store) return;
+    try {
+      const docs = await store.load();
+      if (dead) return;
+      const seen = {};
+      docs.forEach(({ id: k, data: v }) => {
+        seen[k] = 1;
+        if (k.startsWith("d-")) {
+          const n = k.slice(2),
+            a = S.d[n];
+          const h = [...new Map([...(v.h || []), ...(a?.h || [])].map((x) => [x[0], x])).values()]
+            .sort((x, y) => x[0] - y[0])
+            .slice(-40);
+          const lastA = a?.h?.at(-1)?.[0] || 0,
+            lastV = v.h?.at(-1)?.[0] || 0;
+          S.d[n] = { b: Math.max(v.b || 0, a?.b || 0), t: (lastA > lastV ? a.t : v.t) || v.t || null, h };
+        } else if (k.startsWith("p-")) {
+          const n = k.slice(2),
+            a = S.p[n] || {};
+          S.p[n] = { ...a, ...v, s: Math.max(+v.s || 0, a.s || 0) };
+        } else if (k.startsWith("m-")) {
+          const n = k.slice(2);
+          if (!S.m[n] || (v.at || 0) > (S.m[n].at || 0)) S.m[n] = { ...v };
+          else if ((S.m[n].at || 0) > (v.at || 0)) seen[k] = 0;
+        } else if (k.startsWith("y-")) {
+          const n = k.slice(2);
+          S.y[n] = Math.max(+v.s || 0, S.y[n] || 0);
+        }
+      });
+      cloud = { doc: (k) => ({ set: (v) => store.save(k, v) }) };
+      for (const n in S.d) if (!seen["d-" + n] && S.d[n].h?.length) push("d-" + n, S.d[n]);
+      for (const n in S.p) if (!seen["p-" + n]) push("p-" + n, S.p[n]);
+      for (const n in S.m) if (!seen["m-" + n]) push("m-" + n, S.m[n]);
+      for (const n in S.y) if (!seen["y-" + n]) push("y-" + n, { s: S.y[n] });
+      local();
+      $("sv").textContent = "Progress is saved to your account.";
+      if (!on && !wk) {
+        bpm = tempo(cur);
+        PL = plan();
+        paint();
+      } else if (S.mode === "mine") mlist();
+      if (S.mode === "path" && les && !on) lesson(pdone(les) ? pnext() : les);
+    } catch {}
+  })();
+  if (debug)
+    window.__riffGym = {
+      relOf,
+      LS,
+      PATH,
+      lesson,
+      lessonDrill,
+      pdone,
+      readShape,
+      nameShape,
+      nextChords,
+      keyOf,
+      TP,
+      shapes,
+      btone,
+      chordDrill,
+      CQ,
+      CR,
+      CS,
+      OC,
+      STD,
+      get D() {
+        return D;
+      },
+      scaleDrill,
+      places,
+      readTab,
+      mode,
+      drills,
+      setup,
+      SC,
+      TUN,
+      prog,
+      spell,
+      key,
+      get OP() {
+        return OP;
+      },
+      get vw() {
+        return vw;
+      },
+      get sec() {
+        return sec;
+      },
+      bnote,
+      get bbus() {
+        return bbus;
+      },
+      load,
+      VB,
+      note,
+      get ac() {
+        return ac;
+      },
+      get out() {
+        return out;
+      },
+      get gbus() {
+        return gbus;
+      },
+      S,
+      audio,
+      pluck,
+      get cur() {
+        return cur;
+      },
+      pick,
+      get bpm() {
+        return bpm;
+      },
+    };
+  return {
+    destroy() {
+      if (dead) return;
+      stop();
+      dead = true;
+      pending = 0;
+      life.abort();
+      cancelAnimationFrame(raf);
+      clearInterval(timer);
+      clearTimeout(et);
+      ro.disconnect();
+      if (ac) ac.close().catch(() => {});
+      if (debug) delete window.__riffGym;
+      root.innerHTML = "";
+      delete root.dataset.m;
+    },
+  };
+}

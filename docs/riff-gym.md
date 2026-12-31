@@ -1,0 +1,76 @@
+# Riff Gym
+
+A free practice app for guitar and bass at `/projects/riff-gym`: a 53-step path from first note to first solo,
+drills, a scale trainer, chord practice with next-chord ideas, a backing band, and drills made from your own tabs.
+It was built in a Claude chat in December 2026 and moved here so the rest of the work happens in this repo.
+**These files are now the source of truth.** Don't regenerate them from the chat version.
+
+## Where things are
+
+| Path | What it is |
+| --- | --- |
+| `src/app/projects/riff-gym/page.tsx` | The page |
+| `src/components/riff-gym/RiffGym.tsx` | Loads the app in the browser, shuts it down on leaving the page |
+| `src/components/riff-gym/engine.js` | The app: drills, path, scales, chords, sound, drawing. Plain JavaScript |
+| `src/components/riff-gym/engine.d.ts` | Types for `mountRiffGym()` and the account storage hook |
+| `src/components/riff-gym/markup.ts` | The HTML. The engine finds parts by `id`, so keep the ids |
+| `src/components/riff-gym/riff-gym.css` | Styles, all scoped under `.riff-gym` |
+| `public/riff-gym/sounds/<voice>/<midi note>.mp3` | Recordings: clean, acoustic, dist, bass, ep |
+| `scripts/test-riff-gym.mjs` | Browser test (24 checks), in Chromium or Safari's engine |
+| `public/riff-gym/practice.webp` | The picture on `/projects`: a capture of the A blues scale playing |
+
+Useful places in `engine.js`: `PATH` (the 53 steps), `mk` (drills), `SC` (scales), `OC`/`MV` (chord shapes),
+`nextChords` (chord ideas), `relOf` (related chords), `bkBeat` (backing band), `kit` (drums), `draw` (moving tab), `neck` (fretboard).
+The canvas and the SVG fretboard have their colors in the code, not in the CSS.
+
+The practice panel (`.tr`) is a faceplate like the modules: dark in both themes, so the finger colors always sit on the
+same background. Everything around it uses the site's tokens and follows the theme.
+
+## Testing
+
+```bash
+npm run dev
+node scripts/test-riff-gym.mjs      # in a second terminal
+BROWSER=webkit node scripts/test-riff-gym.mjs      # the same in Safari's engine
+npm run lint && npm run build
+```
+
+If Playwright has no browser yet: `npx playwright install chromium webkit`.
+
+## Decided with Josh
+
+- The name is **Riff Gym**. "shapetaker" is always lowercase in text.
+- It stays generic: no band songs or band material.
+- **Free and open. No sign-up before playing.** Progress saves in the visitor's browser (`localStorage`, key `riff-gym`).
+- An optional email box: "Get new drills and shapetaker news."
+- Accounts come later, are optional, and only exist to keep progress across devices.
+- Keep the four finger colors (index red, middle blue, ring yellow, pinky green). They are how the app teaches.
+  Restyle everything else to match the site.
+- Lives under projects, with a banner on `/projects` (December 2026).
+- The app's name, tabs and section headings are lowercase like the site. Lesson, drill and scale titles keep their
+  capitals, because chord names need them (Am is not am).
+- Instructions stay in plain words. No sheet music, little theory.
+
+## Next steps, in order
+
+Done: the restyle, the banner on `/projects`, the privacy note at the bottom of the app.
+
+1. **Try it on a real iPhone**, with the silent switch on, and after locking the phone in the middle of a drill.
+2. **Email box, last.** Kit's free plan was the suggestion; check its current terms first. The disabled "get notified"
+   button on `/projects/patch-base` could use the same list. The checkbox for news must be separate from any account, and
+   unticked. The privacy note must then say what is collected and how to get removed.
+3. **Later, accounts.** `mountRiffGym(root, { store })` already merges saved progress with the browser's. A store needs
+   only `load()` and `save(id, data)`. The site is on Cloudflare, so compare Cloudflare D1 with Supabase before choosing.
+
+## Good to know
+
+- This repo is public. API keys belong in Cloudflare's secrets, never in the code.
+- US marketing email needs a real postal address and a working opt-out, honored within 10 business days (CAN-SPAM).
+- Recordings: FluidR3 GM soundfont by Frank Wen, via midi-js-soundfonts, CC BY 3.0, trimmed and retuned.
+  **Keep the credit at the bottom of the page.** The drums are synthesized in `kit()`, so they carry no license.
+- Safari can erase a site's saved data after about a week without a visit, so progress there is not safe for good until
+  there are accounts or an export. The privacy note says so.
+- On phones the app asks for "playback" audio, so the silent switch should not mute it, and keeps the screen on while a
+  drill plays.
+- Not checked yet: how it sounds to a human ear, a real iPhone, screen readers, and a trademark search for the name.
+- Progress made in the Claude version does not carry over to the site.
