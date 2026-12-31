@@ -1182,13 +1182,19 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       "blues",
       "Minor pentatonic plus one tense note in the middle. Pass through that note, don’t stop on it.",
     ],
+    dor: ["Dorian", [[0, 0], [2, 1], [3, 2], [5, 3], [7, 4], [9, 5], [10, 6]], "dor", "Minor with one bright note. The cool, late-night sound of a lot of jazz and funk."],
+    mix: ["Mixolydian", [[0, 0], [2, 1], [4, 2], [5, 3], [7, 4], [9, 5], [10, 6]], "dom", "Major with a bluesy top. It fits any seventh chord that sits still."],
+    lyd: ["Lydian", [[0, 0], [2, 1], [4, 2], [6, 3], [7, 4], [9, 5], [11, 6]], "lyd", "Major, but floating. One raised note makes it sound like the opening of a film."],
+    mel: ["Melodic minor", [[0, 0], [2, 1], [3, 2], [5, 3], [7, 4], [9, 5], [11, 6]], "mel", "Dark at the bottom, bright at the top. Jazz players build half their tricks from it."],
+    alt: ["Altered", [[0, 0], [1, 1], [3, 2], [4, 2], [6, 4], [8, 5], [10, 6]], "alt", "Every note that shouldn’t fit a seventh chord. Use it just before the chord changes, then resolve."],
+    beb: ["Bebop", [[0, 0], [2, 1], [4, 2], [5, 3], [7, 4], [9, 5], [10, 6], [11, 6]], "dom", "A seventh-chord scale with one extra note, so the strong notes land on the beat when you run it in eighths."],
   };
   const KN = {
       maj: ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"],
       min: ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "G♯", "A", "B♭", "B"],
       harm: ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"],
     },
-    key = (sc, k) => (KN[SC[sc][2]] || KN.min)[k];
+    key = (sc, k) => (KN[/^(dom|lyd)$/.test(SC[sc][2]) ? "maj" : SC[sc][2]] || KN.min)[k];
   const LT = "CDEFGAB",
     LP = [0, 2, 4, 5, 7, 9, 11],
     spell = (root, semi, deg) => {
@@ -1250,7 +1256,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         } else if (mx <= 3) g = f - b + 1;
         else g = k === L.length - 1 ? 4 : Math.min(3, Math.max(last + 1, [1, 1, 2, 3, 3][f - b] || 3));
         last = Math.max(last, g);
-        o[i] = Math.max(0, Math.min(4, g));
+        o[i] = Math.max(f ? 1 : 0, Math.min(4, g));
       });
     }
     return o;
@@ -1389,6 +1395,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           [5, 3, ""],
         ],
       ],
+      jtfo: ["Jazz two, five, one", [[2, 1, "m7"], [7, 4, "7"], [0, 0, "maj7"], [0, 0, "maj7"]]],
       fifties: [
         "Fifties ballad",
         [
@@ -1438,6 +1445,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           [0, 0, "m"],
         ],
       ],
+      jmin: ["Jazz two, five, one", [[2, 1, "m7♭5"], [7, 4, "7♭9"], [0, 0, "m6"], [0, 0, "m6"]]],
       film: [
         "Cinematic",
         [
@@ -1453,6 +1461,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         "12-bar blues",
         [0, 0, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7].map((x) => [x, { 0: 0, 5: 3, 7: 4 }[x], "7"]),
       ],
+      jblu: ["Jazz blues", [[0, 0, "7"], [5, 3, "7"], [0, 0, "7"], [0, 0, "7"], [5, 3, "7"], [6, 3, "dim7"], [0, 0, "7"], [9, 5, "7"], [2, 1, "m7"], [7, 4, "7"], [0, 0, "7"], [7, 4, "7"]]],
       minor: [
         "Minor blues",
         [
@@ -1471,9 +1480,26 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         ],
       ],
     },
+    dor: {
+      jdor: ["Dorian vamp", [[0, 0, "m7"], [0, 0, "m7"], [5, 3, "7"], [5, 3, "7"]]],
+      jdor2: ["One chord, all night", [[0, 0, "m7"], [0, 0, "m7"], [0, 0, "m7"], [0, 0, "m7"]]],
+    },
+    dom: {
+      jdom: ["One seventh chord", [[0, 0, "7"], [0, 0, "7"], [0, 0, "7"], [0, 0, "7"]]],
+      jres: ["Pull it home", [[0, 0, "7"], [0, 0, "7"], [5, 3, "maj7"], [5, 3, "maj7"]]],
+    },
+    lyd: {
+      jlyd: ["Floating", [[0, 0, "maj7"], [0, 0, "maj7"], [2, 1, "7"], [2, 1, "7"]]],
+    },
+    mel: {
+      jmel: ["Minor six", [[0, 0, "m6"], [0, 0, "m6"], [7, 4, "7"], [0, 0, "m6"]]],
+    },
+    alt: {
+      jalt: ["Tension, then release", [[0, 0, "7♯5"], [0, 0, "7♯5"], [5, 3, "m7"], [5, 3, "m7"]]],
+    },
   };
-  const STY = { rock: "Rock", shuf: "Blues shuffle", ball: "Slow ballad", funk: "Funk" },
-    DST = { maj: "rock", min: "rock", harm: "ball", blues: "shuf" };
+  const STY = { rock: "Rock", shuf: "Blues shuffle", ball: "Slow ballad", funk: "Funk", swing: "Swing", bossa: "Bossa nova" },
+    DST = { maj: "rock", min: "rock", harm: "ball", blues: "shuf", dor: "swing", dom: "swing", lyd: "bossa", mel: "swing", alt: "swing" };
   const prSet = () => {
     const f = SC[S.sc.s][2];
     return S.sc.s === "minp"
@@ -1488,18 +1514,23 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         r = key(S.sc.s, S.sc.k);
       return { k, c: A[k][1].map(([a, g, q]) => ({ r: pc(S.sc.k + a), q, t: spell(r, a, g) + q })) };
     },
+    chSty = () =>
+      STY[S.ch.sty]
+        ? S.ch.sty
+        : /^jazz/.test(S.ch.set)
+          ? "swing"
+          : slots().every((x) => x[1] === "7")
+            ? "shuf"
+            : "rock",
+    scSty = () => (STY[S.sc.sty] ? S.sc.sty : DST[SC[S.sc.s][2]]),
+    // the exercise swings when the band does
+    feel = (d, st) => (st === "swing" ? swing(d) : d),
     style = () =>
       cur.lick
         ? cur.sty
         : cur.chords
-        ? STY[S.ch.sty]
-          ? S.ch.sty
-          : slots().every((x) => x[1] === "7")
-            ? "shuf"
-            : "rock"
-        : STY[S.sc.sty]
-          ? S.sc.sty
-          : DST[SC[S.sc.s][2]],
+          ? chSty()
+          : scSty(),
     backing = () => !!(cur.prog && S.o.bk && !cur.nobk),
     // how many times to play it; 0 is until stopped. Jams and the workout run on their own clock
     RP = () =>
@@ -1559,6 +1590,42 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       if (q === 0) K_(0, 0.45);
       if (q === 1) K_(2 / 3, 0.4, 0.9);
       if (last && q === 3) D_("s", 2 / 3, 0.6);
+    } else if (st === "swing") {
+      const sk = 0.64;
+      D_("r", 0, q % 2 ? 0.85 : 0.65);
+      if (q % 2) {
+        D_("r", sk, 0.45);
+        D_("h", 0, 0.6);
+      }
+      D_("k", 0, 0.22);
+      if (last && q === 3) D_("s", sk, 0.4);
+      // a walking bass: root, third, fifth, then a half step from the next root
+      const rn = inR(nx.r, 28) - inR(c.r, 28),
+        near_ = rn + (rn <= (ch[2] ?? 7) ? 1 : -1);
+      B_(0, turn ? [0, near_][q % 2] : [0, ti, ch[2] ?? 7, near_][q], 0.9, q % 2 ? 0.9 : 0.8);
+      // the piano answers with the Charleston, and leaves every other bar emptier
+      if (q === 0) K_(0, 0.5, 0.75);
+      if (turn ? q === 2 : q === 1 && at % 2 === 0) K_(turn ? 0 : sk, 0.3, 0.7);
+    } else if (st === "bossa") {
+      D_("h", 0, 0.45);
+      D_("h", 0.5, 0.3);
+      if (q % 2 === 0) D_("k", 0, 0.6);
+      else D_("k", 0.5, 0.45);
+      const side = Math.floor(g / 4) % 2 ? { 1: 0, 2: 0.5 } : { 0: 0, 1: 0.5, 3: 0 };
+      if (side[q] !== undefined) D_("s", side[q], 0.28);
+      if (q === 0) {
+        B_(0, 0, 1.4);
+        K_(0, 1.2, 0.7);
+      }
+      if (q === 1) {
+        B_(0.5, turn ? 0 : (ch[2] ?? 7), 0.45, 0.7);
+        K_(0.5, 0.8, 0.6);
+      }
+      if (q === 2) B_(0, turn ? 0 : (ch[2] ?? 7), 1.4, 0.85);
+      if (q === 3) {
+        B_(0.5, 0, 0.4, 0.6);
+        K_(0, 0.4, 0.6);
+      }
     } else if (st === "ball") {
       D_("h", 0, 0.5);
       D_("h", 0.5, 0.32);
@@ -1626,6 +1693,17 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       ["sus2", "sus2"],
       ["sus4", "sus4"],
       ["5", "power chord"],
+      ["6", "6"],
+      ["m6", "minor 6"],
+      ["9", "9"],
+      ["m9", "minor 9"],
+      ["maj9", "major 9"],
+      ["13", "13"],
+      ["m7♭5", "half-diminished"],
+      ["dim7", "diminished 7"],
+      ["7♭9", "7♭9"],
+      ["7♯9", "7♯9"],
+      ["7♯5", "7♯5"],
     ];
   const OC = {
     0: "x32010/x32010",
@@ -1666,6 +1744,13 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       maj7: "0x110x/1x342x",
       sus4: "022200/123411",
       5: "022xxx/134xxx",
+      // b is one fret below the root, c two
+      6: "0xb10x/2x143x",
+      m6: "0xb00x/2x133x",
+      13: "0x012x/1x234x",
+      "m7♭5": "0x00bx/2x341x",
+      dim7: "0xb0bx/2x131x",
+      "7♯5": "0x011x/1x234x",
     },
     A: {
       "": "x02220/x12341",
@@ -1676,6 +1761,14 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       sus2: "x02200/x13411",
       sus4: "x02230/x12341",
       5: "x022xx/x134xx",
+      6: "x02222/x13333",
+      9: "x0b000/x21333",
+      m9: "x0c00x/x2134x",
+      maj9: "x0b10x/x2143x",
+      "m7♭5": "x0101x/x1324x",
+      dim7: "x01b1x/x2314x",
+      "7♭9": "x0b0bx/x2131x",
+      "7♯9": "x0b01x/x2134x",
     },
   };
   const CR = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"],
@@ -1683,8 +1776,10 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   const shapes = (r, q) => {
     const o = [],
       u = (s, b) => {
-        const [f, g] = s.split("/");
-        return [...f].map((x, i) => (x === "x" ? null : [i, +x + b, +g[i]])).filter(Boolean);
+        const [f, g] = s.split("/"),
+          v = [...f].map((x) => ({ b: -1, c: -2 })[x] ?? +x);
+        if (v.some((x) => x + b < 0)) b += 12;
+        return [...f].map((x, i) => (x === "x" ? null : [i, v[i] + b, v[i] + b ? +g[i] : 0])).filter(Boolean);
       };
     if (OC[r + q]) o.push({ t: "Open", n: u(OC[r + q], 0), a: 0 });
     for (const [k, lo] of [
@@ -1789,6 +1884,33 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         [9, "m7"],
       ],
     ],
+    jazz: [
+      "Jazz: two, five, one",
+      [
+        [2, "m7"],
+        [7, "7"],
+        [0, "maj7"],
+        [9, "7"],
+      ],
+    ],
+    jazzy: [
+      "Jazz: the rich version",
+      [
+        [2, "m9"],
+        [7, "13"],
+        [0, "maj9"],
+        [9, "7♯5"],
+      ],
+    ],
+    jazzm: [
+      "Jazz: in a minor key",
+      [
+        [11, "m7♭5"],
+        [4, "7♭9"],
+        [9, "m6"],
+        [9, "m6"],
+      ],
+    ],
   };
   const SP = {
       one: "One strum a bar",
@@ -1796,6 +1918,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       eight: "Down-up eighths",
       folk: "Down, down-up, up-down-up",
       pick: "Pick one string at a time",
+      char: "Charleston, the jazz one",
     },
     BP = {
       one: "Root, once a bar",
@@ -1803,6 +1926,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       eight: "Root in eighths",
       folk: "Root and fifth",
       pick: "Chord notes",
+      char: "Charleston, the jazz one",
     };
   const slots = () => {
     const s = S.ch.set === "own" ? S.ch.sl : (CS[S.ch.set] || CS.first)[1];
@@ -1812,6 +1936,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   const STRUM = {
     folk: [[0, 1, "D"], [1, 0.5, "D"], [1.5, 1, "U"], [2.5, 0.5, "U"], [3, 0.5, "D"], [3.5, 0.5, "U"]],
     two: [[0, 2, "D"], [2, 2, "D"]],
+    char: [[0, 1.5, "D"], [1.5, 0.5, "D"]],
     push: [[0, 1, "D"], [1, 2, "D"], [3, 1, "D"]],
     gap: [[0, 1, "D"], [1, 0.5, "D"], [1.5, 0.5, "U"], [2, 1, "D"], [3, 0.5, "D"], [3.5, 0.5, "U"]],
     stab: [[0, 1.5, "D"], [1.5, 0.5, "U"], [2, 1, "D"], [3, 0.5, "D"], [3.5, 0.5, "U"]],
@@ -1871,6 +1996,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           else if (pat === "eight") for (let x = 0; x < 8; x++) A_(q + x / 2, 0.5, R, x % 2 ? "U" : "D");
           else if (pat === "folk")
             [0, 1, 2, 3].forEach((x) => A_(q + x, 1, x % 2 ? F : R, x % 2 ? "U" : "D"));
+          else if (pat === "char") STRUM.char.forEach(([x, d, z]) => A_(q + x, d, R, z));
           else for (let x = 0; x < 4; x++) A_(q + x, 1, [n[[0, 1, m - 2, m - 1][x]]], x % 2 ? "U" : "D");
         } else if (pat === "one") A_(q, 4, n, "D");
         else if (STRUM[pat])
@@ -1899,7 +2025,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         (std ? "" : " Chords are named by their shape, as in standard tuning."),
       ev,
       len,
-      min: [pat, p2 || pat].every((x) => x === "one" || x === "four" || x === "two" || x === "push") || (b_ && pat !== "eight" && p2 !== "eight") ? 1 : 0.5,
+      min: [pat, p2 || pat].every((x) => x === "one" || x === "four" || x === "two" || x === "push") || (b_ && pat !== "eight" && p2 !== "eight" && pat !== "char") ? 1 : 0.5,
       lab: p2 ? [[0, ""], [len / 2, b_ ? "Twice as many" : "New strum"]] : undefined,
       start: 60,
       goal: cb === 2 ? 100 : cb === 8 ? 140 : 120,
@@ -1929,12 +2055,12 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       W_ = NS - 1,
       X_ = (s) => 24 + (S.o.left ? W_ - s : s) * (100 / W_),
       Y = (f) => 30 + f * 22;
-    let o = `<svg viewBox="0 0 150 ${40 + R * 22}" role="img" aria-label="${c.t} chord shape">`;
+    let o = `<svg viewBox="-6 0 160 ${40 + R * 22}" role="img" aria-label="${c.t} chord shape">`;
     for (let s = 0; s < NS; s++) o += `<path d="M${X_(s)} 30V${Y(R)}" stroke="#d9d4c8" stroke-width="1.6"/>`;
     for (let f = 0; f <= R; f++)
       o += `<path d="M24 ${Y(f)}H124" stroke="#d9d4c8" stroke-width="${f === 0 && lo === 1 ? 6 : 1.6}"/>`;
     if (lo > 1)
-      o += `<text x="${S.o.left ? 129 : 18}" y="${Y(0.5) + 5}" fill="#fff" font-size="14" font-weight="700" text-anchor="${S.o.left ? "start" : "end"}">${lo}</text>`;
+      o += `<text x="${S.o.left ? 136 : 12}" y="${Y(0.5) + 5}" fill="#fff" font-size="14" font-weight="700" text-anchor="${S.o.left ? "start" : "end"}">${lo}</text>`;
     const on_ = new Set(n.map((x) => x[0]));
     for (let s = 0; s < NS; s++)
       if (!on_.has(s) && !isB())
@@ -2554,14 +2680,27 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   };
   // ---- licks: short original phrases over a band. Same notation as the drills, plus r = rest, b = bend up two frets,
   // c = curl up a hair under one fret, v = vibrato. Letters can be combined. x*n = n grid steps
-  const phrase = (txt, dur) => {
+  // swing: the note between two beats comes late, so pairs go long, short
+  const swing = (d) => {
+    if (d.min !== 0.5) return d;
+    const w = (b) => (Math.abs((b % 1) - 0.5) < 1e-6 ? b + 0.14 : b);
+    d.ev = d.ev.map((e) => ({ ...e, b: w(e.b), d: w(e.b + e.d) - w(e.b) }));
+    return d;
+  };
+  const phrase = (txt, grid) => {
+    let dur = grid;
     let b = 0,
       last = null,
       flip = false;
     const ev = [];
     for (const t of txt.trim().split(/\s+/)) {
-      const m = t.match(/^(.*?)([hpsdubcv]*)(?:\*(\d+))?$/),
+      const m = t.match(/^(.*?)([hpsdubcvt]*)(?:\*(\d+))?$/),
         len = dur * (+m[3] || 1);
+      // %3 switches to triplets, %2 to eighths, %4 to sixteenths
+      if (t[0] === "%") {
+        dur = 1 / t[1];
+        continue;
+      }
       if (m[1] === "r") {
         b += len;
         last = null;
@@ -2579,7 +2718,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         b,
         d: len,
         n,
-        st: x.includes("h") ? "H" : x.includes("p") ? "P" : up ? "U" : "D",
+        st: x.includes("t") ? "T" : x.includes("h") ? "H" : x.includes("p") ? "P" : up ? "U" : "D",
         sl: x.includes("s"),
         bd: x.includes("b") ? 2 : x.includes("c") ? 0.7 : 0,
         vb: x.includes("v"),
@@ -2589,7 +2728,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
       last = e;
       b += len;
     }
-    return { ev, len: Math.round(b), min: dur };
+    return { ev, len: Math.round(b), min: grid };
   };
   const Q3 = 1 / 3;
   // [group, what it is about, [id, name, about, notes, grid, chords [root, kind, label], band, key, start, goal, tips]]
@@ -2733,6 +2872,51 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           ],
         ],
       ],
+      [
+        "Jazz: chords",
+        "Small grips and good rhythm. This is most of what a jazz guitarist does all night.",
+        [
+          ["jz-shells", "Shell chords", "Three notes a chord is all you need: the root and the two notes that give it its color. Two, five, one is the most common move in jazz.", "5/5.3+4/3.1+3/5.4*2 5/5.3+4/3.1+3/5.4*2 5/5.3+4/3.1+3/5.4*2 5/5.3+4/3.1+3/5.4*2 6/3.2+4/3.3+3/4.4*2 6/3.2+4/3.3+3/4.4*2 6/3.2+4/3.3+3/4.4*2 6/3.2+4/3.3+3/4.4*2 5/3.2+4/2.1+3/4.4*2 5/3.2+4/2.1+3/4.4*2 5/3.2+4/2.1+3/4.4*2 5/3.2+4/2.1+3/4.4*2 5/3.2+4/2.1+3/4.4*2 5/3.2+4/2.1+3/4.4*2 5/3.2+4/2.1+3/4.4*2 5/3.2+4/2.1+3/4.4*2 5/5.3+4/3.1+3/5.4*3 5/5.3+4/3.1+3/5.4 r*4 6/3.2+4/3.3+3/4.4*3 6/3.2+4/3.3+3/4.4 r*4 5/3.2+4/2.1+3/4.4*3 5/3.2+4/2.1+3/4.4 r*4 6/5.2+4/5.3+3/6.4*3 6/5.2+4/5.3+3/6.4 r*4", 0.5, [[2, "m7", "Dm7"], [7, "7", "G7"], [0, "maj7", "Cmaj7"], [0, "maj7", "Cmaj7"], [2, "m7", "Dm7"], [7, "7", "G7"], [0, "maj7", "Cmaj7"], [9, "7", "A7"]], "swing", 0, 70, 140, ["Mute the string in the middle with the tip of the finger next to it.", "First four bars: four soft, short strums, like a snare drum with brushes. Then the Charleston: one long, one short, and wait.", "Watch how little your hand moves. Often only one note changes."]],
+          ["jz-guide", "The two notes that matter", "Leave the root to the bass player. These two notes tell the whole story, and they slide into each other by a fret or two.", "4/3.1*2 3/5.3*2 4/3.1*4 4/3.1*2 3/4.2*2 4/3.1*4 4/2.1*2 3/4.3*2 4/2.1*4 4/5.1*2 3/6.2*2 4/5.1*4 4/3.1+3/5.3*3 4/3.1+3/5.3 r*4 4/3.1+3/4.2*3 4/3.1+3/4.2 r*4 4/2.1+3/4.3*3 4/2.1+3/4.3 r*4 4/5.1+3/6.2*3 4/5.1+3/6.2 r*4", 0.5, [[2, "m7", "Dm7"], [7, "7", "G7"], [0, "maj7", "Cmaj7"], [9, "7", "A7"]], "swing", 0, 70, 140, ["Jazz players call these guide tones.", "From Dm7 to G7 only one note moves, by one fret. Listen for it.", "Aim solos at these notes and people will hear the chords even without a band."]],
+          ["jz-top", "Chords on the thin strings", "Four strings, no root, bright and out of the bass player’s way.", "r*2 4/7.2+3/7.3+2/6.1+1/8.4*2 r*2 4/7.2+3/7.3+2/6.1+1/8.4*2 r*2 4/5.1+3/7.3+2/6.2+1/7.4*2 r*2 4/5.1+3/7.3+2/6.2+1/7.4*2 r*2 4/5.1+3/5.1+2/5.1+1/7.3*2 r*2 4/5.1+3/5.1+2/5.1+1/7.3*2 r*2 4/5.1+3/6.2+2/5.1+1/5.1*2 r*2 4/5.1+3/6.2+2/5.1+1/5.1*2 4/7.2+3/7.3+2/6.1+1/8.4*3 4/7.2+3/7.3+2/6.1+1/8.4 r*4 4/5.1+3/7.3+2/6.2+1/7.4*3 4/5.1+3/7.3+2/6.2+1/7.4 r*4 4/5.1+3/5.1+2/5.1+1/7.3*3 4/5.1+3/5.1+2/5.1+1/7.3 r*4 4/5.1+3/6.2+2/5.1+1/5.1*3 4/5.1+3/6.2+2/5.1+1/5.1 r*4", 0.5, [[2, "m7", "Dm7"], [7, "7", "G7"], [0, "maj7", "Cmaj7"], [9, "7", "A7"]], "swing", 0, 60, 130, ["The first four bars land on beats 2 and 4, together with the hi-hat.", "Pluck with pick and fingers, or all fingers, so the four notes sound at once.", "The top note makes a little melody. Bring it out."]],
+          ["jz-bluescomp", "Comp through a jazz blues", "Twelve bars in G with a few extra chords slipped in. Learn this and you can join almost any jam session.", "6/3.2+4/3.3+3/4.4*2 6/3.2+4/3.3+3/4.4*2 6/3.2+4/3.3+3/4.4*2 6/3.2+4/3.3+3/4.4*2 5/3.2+4/2.1+3/3.3*2 5/3.2+4/2.1+3/3.3*2 5/3.2+4/2.1+3/3.3*2 5/3.2+4/2.1+3/3.3*2 6/3.2+4/3.3+3/4.4*2 6/3.2+4/3.3+3/4.4*2 6/3.2+4/3.3+3/4.4*2 6/3.2+4/3.3+3/4.4*2 5/5.3+4/3.1+3/5.4*2 5/5.3+4/3.1+3/5.4*2 6/3.2+4/3.3+3/4.4*2 6/3.2+4/3.3+3/4.4*2 5/3.2+4/2.1+3/3.3*2 5/3.2+4/2.1+3/3.3*2 5/3.2+4/2.1+3/3.3*2 5/3.2+4/2.1+3/3.3*2 5/4.2+4/5.3+3/3.1*2 5/4.2+4/5.3+3/3.1*2 5/4.2+4/5.3+3/3.1*2 5/4.2+4/5.3+3/3.1*2 6/3.2+4/3.3+3/4.4*2 6/3.2+4/3.3+3/4.4*2 6/3.2+4/3.3+3/4.4*2 6/3.2+4/3.3+3/4.4*2 5/7.2+4/6.1+3/7.3*2 5/7.2+4/6.1+3/7.3*2 5/7.2+4/6.1+3/7.3*2 5/7.2+4/6.1+3/7.3*2 6/5.2+4/5.3+3/5.4*2 6/5.2+4/5.3+3/5.4*2 6/5.2+4/5.3+3/5.4*2 6/5.2+4/5.3+3/5.4*2 5/5.2+4/4.1+3/5.3*2 5/5.2+4/4.1+3/5.3*2 5/5.2+4/4.1+3/5.3*2 5/5.2+4/4.1+3/5.3*2 6/3.2+4/3.3+3/4.4*2 6/3.2+4/3.3+3/4.4*2 5/7.2+4/6.1+3/7.3*2 5/7.2+4/6.1+3/7.3*2 6/5.2+4/5.3+3/5.4*2 6/5.2+4/5.3+3/5.4*2 5/5.2+4/4.1+3/5.3*2 5/5.2+4/4.1+3/5.3*2", 0.5, [[7, "7", "G7"], [7, "7", "G7"], [0, "7", "C7"], [0, "7", "C7"], [7, "7", "G7"], [7, "7", "G7"], [2, "m7", "Dm7"], [7, "7", "G7"], [0, "7", "C7"], [0, "7", "C7"], [1, "dim7", "C♯dim7"], [1, "dim7", "C♯dim7"], [7, "7", "G7"], [7, "7", "G7"], [4, "7", "E7"], [4, "7", "E7"], [9, "m7", "Am7"], [9, "m7", "Am7"], [2, "7", "D7"], [2, "7", "D7"], [7, "7", "G7"], [4, "7", "E7"], [9, "m7", "Am7"], [2, "7", "D7"]], "swing", 7, 70, 150, ["Four even strums a bar, light and short. Your job is to be a drum with chords.", "Bars 4, 11 and 12 change twice. Everything else is one chord a bar.", "Loop bars 9 to 12 first. That’s the tricky corner."], 2],
+          ["jz-minor", "Two, five, one in minor", "The darker version. The five chord has a sting in it.", "5/2.1+4/3.3+3/2.2+2/3.4*2 5/2.1+4/3.3+3/2.2+2/3.4*2 5/2.1+4/3.3+3/2.2+2/3.4*2 5/2.1+4/3.3+3/2.2+2/3.4*2 6/0.0+4/2.2+3/1.1+2/3.4+1/1.1*2 6/0.0+4/2.2+3/1.1+2/3.4+1/1.1*2 6/0.0+4/2.2+3/1.1+2/3.4+1/1.1*2 6/0.0+4/2.2+3/1.1+2/3.4+1/1.1*2 5/0.0+4/2.2+3/2.3+2/1.1+1/2.4*2 5/0.0+4/2.2+3/2.3+2/1.1+1/2.4*2 5/0.0+4/2.2+3/2.3+2/1.1+1/2.4*2 5/0.0+4/2.2+3/2.3+2/1.1+1/2.4*2 5/0.0+4/2.2+3/2.3+2/1.1+1/2.4*2 5/0.0+4/2.2+3/2.3+2/1.1+1/2.4*2 5/0.0+4/2.2+3/2.3+2/1.1+1/2.4*2 5/0.0+4/2.2+3/2.3+2/1.1+1/2.4*2 5/2.1+4/3.3+3/2.2+2/3.4*3 5/2.1+4/3.3+3/2.2+2/3.4 r*4 6/0.0+4/2.2+3/1.1+2/3.4+1/1.1*3 6/0.0+4/2.2+3/1.1+2/3.4+1/1.1 r*4 5/0.0+4/2.2+3/2.3+2/1.1+1/2.4*3 5/0.0+4/2.2+3/2.3+2/1.1+1/2.4 r*4 5/0.0+4/2.2+3/2.3+2/1.1+1/2.4*3 5/0.0+4/2.2+3/2.3+2/1.1+1/2.4 r*4", 0.5, [[11, "m7♭5", "Bm7♭5"], [4, "7♭9", "E7♭9"], [9, "m6", "Am6"], [9, "m6", "Am6"]], "swing", 9, 60, 130, ["The first chord is called half-diminished. It sounds unfinished, and it is.", "Let the last chord ring a little longer than the others."]],
+          ["jz-bossa", "Beach chair", "Rich chords and a rhythm that never quite sits down. Thumb on the low note, fingers on the rest.", "5/5.2+4/3.1+3/5.3+2/5.4*3 4/3.1+3/5.3+2/5.4*2 4/3.1+3/5.3+2/5.4 5/5.2*2 6/3.1+4/3.2+3/4.3+2/5.4*3 4/3.2+3/4.3+2/5.4*2 4/3.2+3/4.3+2/5.4 6/3.1*2 5/3.2+4/2.1+3/4.4+2/3.3*3 4/2.1+3/4.4+2/3.3*2 4/2.1+3/4.4+2/3.3 5/3.2*2 6/5.1+4/5.2+3/6.3+2/6.4*3 4/5.2+3/6.3+2/6.4*2 4/5.2+3/6.3+2/6.4 6/5.1*2", 0.5, [[2, "m9", "Dm9"], [7, "13", "G13"], [0, "maj9", "Cmaj9"], [9, "7♯5", "A7♯5"]], "bossa", 0, 70, 140, ["Play it with your fingers and no pick.", "Your thumb keeps time. The fingers land in between.", "Straight, not swung. Think of small waves."]],
+        ],
+      ],
+      [
+        "Jazz: lines",
+        "Single notes that spell the chords, and a few ways to slip in between them.",
+        [
+          ["jz-spell", "Spell it out", "Every note comes from the chord behind it. The first thing to learn, and never out of date.", "5/5.1 5/8.4 4/7.3 3/5.1 3/7.3 3/5.1 4/7.3 5/8.4 4/5.2 3/4.1 3/7.4 2/6.3 2/5.2 3/7.4 3/4.1 4/5.2 3/5.1 2/5.1 2/8.4 1/7.3 2/8.4 2/5.1 3/5.1 3/4.1 3/5.2*6 r*2", 0.5, [[2, "m7", "Dm7"], [7, "7", "G7"], [0, "maj7", "Cmaj7"], [0, "maj7", "Cmaj7"]], "swing", 0, 60, 130, ["Pairs go long, short. The band shows you how much.", "Say the chord name as you land on each bar."]],
+          ["jz-third", "Start on the third", "Same chords, but each phrase starts one step inside. It sounds smoother straight away.", "5/8.4 4/7.3 3/5.1 2/5.1 3/7.3 3/5.1 4/7.3 3/5.2 3/4.1 3/7.4 2/6.3 1/5.2 2/8.4 2/6.2 2/5.1 3/7.3 2/5.1*3 2/8.4 1/7.3*4 1/8.4 1/7.3 2/8.4 2/5.1 3/5.1*4", 0.5, [[2, "m7", "Dm7"], [7, "7", "G7"], [0, "maj7", "Cmaj7"], [0, "maj7", "Cmaj7"]], "swing", 0, 60, 130, ["The bass has the root covered, so you don’t need it.", "Notice how the last note of each bar leads by a step into the next."]],
+          ["jz-circle", "Circle the note", "Play a note above, a note below, then the one you meant. That’s half the secret of sounding like jazz.", "3/7.3*2 2/8.4 2/5.1 2/6.2*2 3/5.3 3/3.1 3/4.2*2 2/5.3 3/6.4 3/7.4*2 2/6.3 2/4.1 2/5.2*2 1/5.1 2/7.3 2/8.4*2 1/10.4 1/7.1 1/8.2*6 r*2", 0.5, [[2, "m7", "Dm7"], [7, "7", "G7"], [0, "maj7", "Cmaj7"], [0, "maj7", "Cmaj7"]], "swing", 0, 50, 115, ["The notes on the beat are the real ones. The two before each are just dressing.", "Lean on the target, and throw the others away.", "Once it’s easy, circle any note of any chord you know."]],
+          ["jz-extra", "The extra note", "Slip one extra note into the scale and all the good notes fall on the beat by themselves.", "5/5.1 5/7.3 5/8.4 4/5.1 4/7.3 3/4.1 3/5.2 3/6.3 3/7.4 3/5.2 3/4.1 4/7.4 4/5.2 4/4.1 4/3.1 5/5.3 4/2.1 4/5.4 3/4.3 2/3.2 3/4.3 4/5.4 4/2.1 4/5.4 3/5.4*6 r*2", 0.5, [[2, "m7", "Dm7"], [7, "7", "G7"], [0, "maj7", "Cmaj7"], [0, "maj7", "Cmaj7"]], "swing", 0, 55, 130, ["This is a bebop scale. The extra note is F♯, on the way down over G7.", "Up the hill in bar 1, down the hill in bar 2."]],
+          ["jz-spice", "Spice the five", "Bend the rules over the G7, with notes that shouldn’t fit, then resolve like nothing happened.", "3/7.3 2/6.2 1/5.1 1/8.4 1/7.3 1/5.1 2/8.4 2/6.2 1/4.1 1/6.3 1/7.4 1/6.3 1/4.1 2/6.3 2/4.1 3/6.3 3/5.1 2/5.1 2/8.4 1/7.3 1/5.1*4 2/8.4 2/5.1 3/5.1*4 r*2", 0.5, [[2, "m7", "Dm7"], [7, "7♯5", "G7alt"], [0, "maj7", "Cmaj7"], [0, "maj7", "Cmaj7"]], "swing", 0, 50, 120, ["Tension only works if you let it go. Land bar 3 with confidence.", "The wrong notes are a scale of their own. It’s the altered scale, and it’s in the Scales tab."]],
+          ["jz-shade", "In the shade", "A line through the minor two, five, one. Smoky, and very satisfying to land.", "3/4.1 3/7.4 2/6.3 1/5.2 1/8.4 1/7.4 1/5.2 2/6.3 1/4.1 2/6.3 3/7.4 3/4.1 4/6.3 4/7.4 3/4.1 3/7.4 3/5.2*2 2/5.2 2/7.4 1/5.2*4 2/7.4 2/5.2 3/5.2 3/4.1 4/7.4v*4", 0.5, [[11, "m7♭5", "Bm7♭5"], [4, "7♭9", "E7♭9"], [9, "m6", "Am6"], [9, "m6", "Am6"]], "swing", 9, 50, 120, ["Bar 2 is a diminished shape: every note is three frets from the next.", "The F♯ at the end is what makes it sound like a film."]],
+          ["jz-octaves", "Two at a time", "The same note low and high, played together. Warm, round, and it cuts through a band.", "5/5.1+3/7.4*2 5/8.1+3/10.4 5/7.1+3/9.4 5/5.1+3/7.4*4 5/10.1+3/12.4*2 5/8.1+3/10.4 5/7.1+3/9.4 5/5.1+3/7.4*4 5/3.1+3/5.4*2 5/5.1+3/7.4 5/7.1+3/9.4 5/7.1+3/9.4*4 5/10.1+3/12.4*2 5/7.1+3/9.4 5/5.1+3/7.4 5/3.1+3/5.4*4", 0.5, [[2, "m7", "Dm7"], [7, "7", "G7"], [0, "maj7", "Cmaj7"], [0, "maj7", "Cmaj7"]], "swing", 0, 55, 120, ["Lay the index finger flat enough to silence the string in between.", "Try the side of your thumb instead of a pick.", "Lock your hand in the shape and move the whole arm."]],
+        ],
+      ],
+      [
+        "Jazz: small tunes",
+        "Whole little pieces. Play one of these and nobody asks what you’re practicing.",
+        [
+          ["jz-corner", "Corner table", "A twelve-bar tune in G. One small idea that keeps changing its mind.", "r 2/3.1 3/3.1 3/4.2h 4/5.3*2 r*2 r 2/5.3 2/3.1 3/5.3 3/3.1*2 r*2 r 2/3.1 3/3.1 3/4.2h 4/5.3*2 r*2 r 2/3.1 2/6.4 2/3.1 3/4.2*2 r*2 r 2/5.3 2/3.1 3/5.3 3/3.1*2 r*2 r 2/5.4 2/2.1 3/3.2 4/5.4*2 r*2 r 2/3.1 3/3.1 3/4.2h 4/5.3*2 r*2 r 2/5.4 2/3.2 3/4.3 4/6.4*2 r*2 4/7.4 3/5.2 2/5.2 1/3.1 2/5.3*2 r*2 1/2.1 2/3.2 3/5.4 3/2.1 3/5.4*2 r*2 r 2/3.1 3/3.1 3/4.2h 4/5.3*4 r*4 3/2.1 3/5.4 1/2.1*2", 0.5, [[7, "7", "G7"], [0, "7", "C7"], [7, "7", "G7"], [7, "7", "G7"], [0, "7", "C7"], [1, "dim7", "C♯dim7"], [7, "7", "G7"], [4, "7", "E7"], [9, "m7", "Am7"], [2, "7", "D7"], [7, "7", "G7"], [2, "7", "D7"]], "swing", 7, 80, 150, ["Most phrases start just after the beat. Breathe in on beat 1.", "Turn on “take turns” and make up your own answers in the second round."]],
+          ["jz-twoam", "Two in the morning", "Chords and tune together, on one guitar. Slow it right down and let it ring.", "5/3.1+4/5.3+3/4.2+2/5.4*3 1/3.1 2/5.4*2 2/3.1*2 6/5.1+4/5.1+3/5.1+2/5.1*3 2/8.4 2/5.1*2 3/5.1*2 5/5.1+4/7.3+3/5.1+2/6.2*3 1/5.1 2/6.2*2 2/5.1*2 6/3.1+4/3.2+3/4.3+2/5.4*4 2/3.1*2 3/4.2*2 5/3.1+4/5.3+3/4.2+2/5.4*3 1/3.1 2/8.4*2 2/5.2*2 5/5.1+4/7.3+3/5.1+2/6.2*3 1/8.4 1/5.1*2 2/6.2*2 6/3.1+4/3.2+3/4.3+2/5.4*2 2/3.1*2 3/4.2*2 3/7.4*2 5/3.2+4/2.1+3/4.4+2/3.3*8", 0.5, [[0, "maj7", "Cmaj7"], [9, "m7", "Am7"], [2, "m7", "Dm7"], [7, "13", "G13"], [0, "maj7", "Cmaj7"], [2, "m7", "Dm7"], [7, "13", "G13"], [0, "maj9", "Cmaj9"]], "ball", 0, 45, 80, ["The tune is always the highest note. Play it a little louder than the rest.", "Hold every chord shape as long as you can while the melody moves.", "Turn the click off and let it breathe once you know it."]],
+          ["jz-umbrella", "Paper umbrella", "A bossa tune over chords that keep falling, one into the next, until they reach home.", "1/8.4*3 1/7.3 1/5.1*4 r*2 1/5.1 1/7.3 1/8.4*2 2/7.3*2 1/7.4*3 1/5.1 2/7.3*4 r*2 2/8.4 1/5.1 1/7.3*2 2/5.1*2 1/5.1*3 2/8.4 2/5.1*4 r*2 2/7.3 1/5.1 2/7.3*2 2/4.1*2 2/8.4*3 2/7.3 2/5.1*4 r*2 3/4.1 3/7.4 2/5.2*4", 0.5, [[9, "m7", "Am7"], [2, "7", "D7"], [7, "maj7", "Gmaj7"], [0, "maj7", "Cmaj7"], [6, "m7♭5", "F♯m7♭5"], [11, "7", "B7"], [4, "m7", "Em7"], [4, "m7", "Em7"]], "bossa", 4, 70, 140, ["Sing it. If you can sing it you can phrase it.", "Every other bar starts with a rest. Leave it empty."]],
+        ],
+      ],
+      [
+        "Beyond",
+        "For when the rest feels comfortable. Slow is the only way in.",
+        [
+          ["ad-hybrid", "Pick and fingers", "The pick takes the low string, your middle and ring finger pluck the rest. It rolls like a banjo.", "5/3.3 3/0.0 2/1.1 3/0.0 4/2.2 3/0.0 1/0.0 2/1.1 5/3.3 3/0.0 2/1.1 3/0.0 4/2.2 3/0.0 1/0.0 2/1.1 6/3.3 3/0.0 2/0.0 3/0.0 4/0.0 3/0.0 1/3.4 2/0.0 6/3.3 3/0.0 2/0.0 3/0.0 4/0.0 3/0.0 1/3.4 2/0.0 5/0.0 3/2.3 2/1.1 3/2.3 4/2.2 3/2.3 1/0.0 2/1.1 5/0.0 3/2.3 2/1.1 3/2.3 4/2.2 3/2.3 1/0.0 2/1.1 4/3.3 3/2.2 2/1.1 3/2.2 4/3.3 3/2.2 1/1.1 2/1.1 4/3.3 3/2.2 2/1.1 3/2.2 4/3.3 3/2.2 1/1.1 2/1.1", 0.25, [[0, "", "C"], [7, "", "G"], [9, "m", "Am"], [5, "", "F"]], "ball", 0, 45, 95, ["Pick on the three thickest strings, fingers on the three thinnest.", "Hold the whole chord and let everything ring."]],
+          ["ad-thumb", "Thumb and tune", "Your thumb walks the low strings while your fingers play a melody on top. Two players in one hand.", "5/3.3+2/1.1 3/0.0 4/2.2 2/1.1 5/3.3 1/0.0 4/2.2 2/1.1 6/3.3+1/3.4 3/0.0 4/0.0 2/0.0 6/3.3 1/3.4 4/0.0 2/0.0 5/0.0+1/0.0 3/2.3 4/2.2 2/1.1 5/0.0 1/0.0 4/2.2 2/1.1 4/3.3+1/1.1 3/2.2 4/3.3 2/1.1 4/3.3 1/1.1 3/2.2 2/1.1", 0.5, [[0, "", "C"], [7, "", "G"], [9, "m", "Am"], [5, "", "F"]], "ball", 0, 60, 120, ["Practice the thumb alone until it runs without you.", "Lovely on the Acoustic sound."]],
+          ["ad-skip", "Leap the gap", "Chord notes on the first and third strings, with a hole in between. Wide, glassy, dramatic.", "3/5.1 3/9.4h 1/5.1 1/8.4h 1/5.1p 3/9.4 3/5.1 3/9.4h 1/5.1 1/8.4h 1/5.1p 3/9.4 3/5.1 3/10.4h 1/5.1 1/8.4h 1/5.1p 3/10.4 3/5.1 3/10.4h 1/5.1 1/8.4h 1/5.1p 3/10.4 3/7.1 3/12.4h 1/7.1 1/10.4h 1/7.1p 3/12.4 3/7.1 3/12.4h 1/7.1 1/10.4h 1/7.1p r 3/4.1 3/9.4h 1/4.1 1/7.4h 1/4.1p 3/9.4 3/4.1 3/9.4h 1/4.1 1/7.4h 1/4.1p 3/9.4", 0.3333333333333333, [[9, "m", "Am"], [5, "", "F"], [7, "", "G"], [4, "", "E"]], "rock", 9, 45, 105, ["Mute the B string with the underside of your index finger.", "The stretch is real. If it pulls, slide your thumb lower behind the neck, or stop."]],
+          ["ad-tap", "Both hands on the neck", "T means tap: hammer that note with a finger of your picking hand, then flick it off. Three notes, one string, no pick.", "1/12.2t 1/5.1p 1/8.4h 1/12.2t 1/5.1p 1/8.4h 1/12.2t 1/5.1p 1/8.4h 1/12.2t 1/5.1p 1/8.4h 1/13.2t 1/5.1p 1/8.4h 1/13.2t 1/5.1p 1/8.4h 1/13.2t 1/5.1p 1/8.4h 1/13.2t 1/5.1p 1/8.4h 1/15.2t 1/7.1p 1/10.4h 1/15.2t 1/7.1p 1/10.4h 1/15.2t 1/7.1p 1/10.4h 1/15.2t 1/7.1p 1/10.4h 1/12.2t 1/4.1p 1/7.4h 1/12.2t 1/4.1p 1/7.4h 1/12.2t 1/4.1p 1/7.4h 1/12.2t 1/4.1p 1/7.4h", 0.3333333333333333, [[9, "m", "Am"], [5, "", "F"], [7, "", "G"], [4, "", "E"]], "rock", 9, 50, 130, ["Tap with your middle finger and keep the pick tucked in your hand.", "Flick the tapping finger slightly sideways as it leaves, so the next note speaks.", "Use Distorted, and rest your palm on the strings you aren’t playing."]],
+          ["ad-odd", "Fives and sevens", "Groups of five, then groups of seven, over a steady four. The accents drift, and it all lands together at the end.", "1/8.4 1/5.1p 2/8.4 2/5.1p 3/7.3 2/8.4 2/5.1p 3/7.3 3/5.1p 4/7.3 3/7.3 3/5.1p 4/7.3 4/5.1p 5/7.3 4/5.1 4/7.3h 3/5.1 3/7.3h 2/5.1 3/5.1 3/7.3h 2/5.1 2/8.4h 1/5.1 2/5.1 2/8.4h 1/5.1 1/8.4h 1/5.1p 2/8.4 2/5.1p 1/5.1 1/8.4h 1/5.1p 2/8.4 2/5.1p 3/7.3 2/5.1 1/5.1 1/8.4h 1/5.1p 2/8.4 2/5.1p 3/7.3 2/5.1 1/5.1 1/8.4h 1/5.1p 2/8.4 2/5.1p 3/7.3 2/5.1 1/5.1 1/8.4h 1/5.1p 2/8.4 2/5.1p 3/7.3 2/5.1 3/5.1v*4", 0.25, [[9, "m7", "Am7"], [9, "m7", "Am7"], [9, "m7", "Am7"], [9, "m7", "Am7"]], "funk", 9, 45, 95, ["Accent the first note of every group and tap your foot on the beat. They’ll disagree. That’s the point.", "Say “hip-po-pot-a-mus” for the fives."]],
+        ],
+      ],
     ],
     bass: [
       [
@@ -2783,6 +2967,16 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
           ],
         ],
       ],
+      [
+        "Jazz",
+        "The bass player runs a jazz band. Here’s how.",
+        [
+          ["jz-b-two", "Two to the bar", "Root, then fifth, long and warm. How most tunes begin.", "3/5.1*4 2/7.3*4 4/3.1*4 3/5.3*4 3/3.1*4 2/5.3*4 4/5.1*4 3/7.3*4 3/5.1*4 2/7.3*4 4/3.1*4 3/5.3*3 3/4.2 3/3.1*4 2/5.3*4 4/5.1*4 4/5.1*2 3/4.1*2", 0.5, [[2, "m7", "Dm7"], [7, "7", "G7"], [0, "maj7", "Cmaj7"], [9, "7", "A7"]], "swing", 0, 80, 150, ["Hold each note right up to the next one.", "The second time round, a few small notes point the way."]],
+          ["jz-b-walk", "Walk the two, five, one", "One note a beat. Beat 1 says the chord, beat 4 leans into the next.", "3/5.1*2 3/8.4*2 2/7.3*2 2/6.2*2 2/5.2*2 1/4.1*2 1/7.4*2 1/6.3*2 1/5.2*2 1/4.1*2 2/7.4*2 2/5.2*2 2/7.4*2 2/5.2*2 3/7.4*2 3/6.3*2 3/5.1*2 3/7.3*2 3/8.4*2 2/4.1*2 2/5.4*2 2/3.1*2 3/5.3*2 3/4.2*2 3/3.2*2 2/2.1*2 2/5.4*2 2/6.4*2 2/7.4*2 2/5.2*2 3/7.4*2 3/4.1*2", 0.5, [[2, "m7", "Dm7"], [7, "7", "G7"], [0, "maj7", "Cmaj7"], [9, "7", "A7"]], "swing", 0, 70, 160, ["The last note of most bars is one fret away from the next root. That’s the whole trick.", "Even and connected. No gaps between notes."]],
+          ["jz-b-blues", "Walk a jazz blues", "Twelve bars in G with the jazz chords. Learn one good line, then start changing it.", "4/3.1*2 3/2.1*2 3/5.4*2 3/4.3*2 3/3.2*2 2/2.1*2 2/5.4*2 2/4.3*2 2/5.4*2 2/3.2*2 3/5.4*2 3/2.1*2 4/3.2*2 4/5.4*2 3/1.1*2 3/2.1*2 3/3.2*2 2/2.1*2 2/5.4*2 2/2.1*2 3/4.3*2 2/2.1*2 2/5.4*2 3/4.3*2 3/5.4*2 3/2.1*2 4/3.2*2 4/1.1*2 4/0.0*2 4/4.4*2 3/2.1*2 3/1.1*2 3/0.0*2 3/3.3*2 2/2.2*2 2/1.1*2 2/0.0*2 3/3.3*2 3/0.0*2 4/4.3*2 4/3.2*2 3/2.1*2 3/5.4*2 3/2.1*2 3/5.3*2 3/3.1*2 3/0.0*2 4/4.2*2", 0.5, [[7, "7", "G7"], [0, "7", "C7"], [7, "7", "G7"], [7, "7", "G7"], [0, "7", "C7"], [1, "dim7", "C♯dim7"], [7, "7", "G7"], [4, "7", "E7"], [9, "m7", "Am7"], [2, "7", "D7"], [7, "7", "G7"], [2, "7", "D7"]], "swing", 7, 80, 170, ["Learn it four bars at a time. Open Options and loop just those bars.", "Change one note a day. In a month it’s yours."]],
+          ["jz-b-bossa", "Bossa pulse", "Long, short, long, short. Two notes a chord, and a whole beach.", "3/5.1*3 2/7.3 2/7.3*3 3/5.1 4/3.1*3 3/5.3 3/5.3*3 4/3.1 3/3.1*3 2/5.3 2/5.3*3 3/3.1 4/5.1*3 3/8.4 3/8.4*3 4/5.1", 0.5, [[2, "m9", "Dm9"], [7, "13", "G13"], [0, "maj9", "Cmaj9"], [9, "7♯5", "A7♯5"]], "bossa", 0, 70, 145, ["Straight, not swung, and never loud.", "The short notes are pickups. Let them lead into the long ones."]],
+        ],
+      ],
     ],
   };
   let KL = [],
@@ -2792,15 +2986,15 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
     const sh = pc(OP[0] - STD[NS][0]);
     KG = lk[S.o.inst].map(([g, about]) => [g, about]);
     KL = lk[S.o.inst].flatMap(([g, , a], gi) =>
-      a.map(([id, name, desc, txt, dur, ch, sty, k, start, goal, tips]) => ({
+      a.map(([id, name, desc, txt, dur, ch, sty, k, start, goal, tips, cb = 4]) => ({
         id,
         name,
         desc,
-        ...phrase(txt, dur),
+        ...(sty === "swing" ? swing : (x) => x)(phrase(txt, dur)),
         start,
         goal,
         tips,
-        sub: `Lick: ${g.toLowerCase()}`,
+        sub: `Lick: ${g.toLowerCase().replace(":", ",")}`,
         gi,
         lick: true,
         mu: true,
@@ -2808,7 +3002,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
         sty,
         sync: true,
         root: pc(k + sh),
-        prog: { cb: 4, c: ch.map(([r, q, t]) => ({ r: pc(r + sh), q, t })) },
+        prog: { cb, c: ch.map(([r, q, t]) => ({ r: pc(r + sh), q, t })) },
       })),
     );
   };
@@ -3012,7 +3206,7 @@ export function mountRiffGym(root, { sounds = "/riff-gym/sounds", store = null, 
   const wanted = (e, s, f) => {
     const sets = e.pm
       ? ["mute", "down"]
-      : e.st === "H" || e.st === "P" || (e.st === "D" && e.b % 0.5 > 0.01)
+      : /[HPT]/.test(e.st) || (e.st === "D" && e.b % 0.5 > 0.01)
         ? ["soft", "down"]
         : e.st === "U"
           ? ["up", "down"]
@@ -3128,7 +3322,7 @@ const x = await dec(`${v}/${m}`);
       chord = mine(whole),
       N = chord ? [whole.n] : e.st === "U" ? [...e.n].reverse() : e.n,
       // hammered, pulled, or slid into: no new pick stroke
-      sl = e.st === "H" || e.st === "P" || (!!e.from && e.n.length === 1 && !e.scoop),
+      sl = e.st === "H" || e.st === "P" || e.st === "T" || (!!e.from && e.n.length === 1 && !e.scoop),
       hum = (e.st === "U" ? 0.86 : e.b % 1 < 0.01 ? 1.05 : 0.97) * (0.95 + Math.random() * 0.1),
       // softer touches are also darker, as on a real string
       dark = sl ? 4200 : e.st === "U" ? 6500 : 0;
@@ -4014,7 +4208,9 @@ const x = await dec(`${v}/${m}`);
         cx.textAlign = "left";
         cx.fillStyle = "#d7b56d";
         cx.font = `700 17px ${FONT}`;
-        cx.fillText(pp[Math.floor(gb / cb) % pp.length].t, Xx(b) + 5, 236);
+        const ci = Math.floor(gb / cb) % pp.length;
+        // two chords a bar: only name the second one when it is another chord
+        if (m % 4 === 0 || pp[ci].t !== pp[(ci || pp.length) - 1].t) cx.fillText(pp[ci].t, Xx(b) + 5, 236);
         cx.textAlign = "center";
       }
       cx.fillStyle = m === 0 ? "#d7b56d" : m % 4 === 0 ? "rgba(255,255,255,.6)" : "rgba(255,255,255,.16)";
@@ -4125,6 +4321,12 @@ const x = await dec(`${v}/${m}`);
             cx.stroke();
           }
           cx.globalAlpha = 1;
+        }
+        // tapped with the picking hand
+        if (e.st === "T") {
+          cx.fillStyle = "#d7b56d";
+          cx.font = `700 13px ${FONT}`;
+          cx.fillText("T", x, y(e.n[0][0]) - 23);
         }
         if (e.pm) {
           const run = vw.ev[vw.ev.indexOf(e) - 1]?.pm;
@@ -4437,7 +4639,7 @@ const x = await dec(`${v}/${m}`);
       prog().k,
     );
     $("bv").value = S.o.bv;
-    const d = scaleDrill();
+    const d = feel(scaleDrill(), scSty());
     $("pos").innerHTML = d.pl
       .map(
         (p) =>
@@ -4458,8 +4660,7 @@ const x = await dec(`${v}/${m}`);
   $("cp").onchange = (e) => setSc({ pat: e.target.value });
   $("cn").onchange = (e) => setSc({ n: +e.target.value });
   $("bs").onchange = (e) => {
-    (cur.chords ? S.ch : S.sc).sty = e.target.value;
-    local();
+    (cur.chords ? setCh : setSc)({ sty: e.target.value });
   };
   $("bp").onchange = (e) => setSc({ pr: e.target.value });
   $("bv").oninput = (e) => {
@@ -4488,7 +4689,7 @@ const x = await dec(`${v}/${m}`);
     opt($("hp"), Object.entries(isB() ? BP : SP), c.pat);
     $("hpl").textContent = isB() ? "Play" : "Strum";
     $("hc").value = c.cb;
-    const d = chordDrill();
+    const d = feel(chordDrill(), chSty());
     opt($("bs"), Object.entries(STY), "rock");
     $("bv").value = S.o.bv;
     local();
@@ -5300,6 +5501,17 @@ const x = await dec(`${v}/${m}`);
       ],
     ],
     [
+      "A taste of jazz",
+      [
+        ["jz1", "Three-note chords", "Jazz chords look scary on paper. These use three fingers, and your hand barely moves.", { l: "jz-shells", g: 90, band: 1 }, ["Four soft, short strums a bar at first. Then one long, one short, and wait."]],
+        ["jz2", "Spell it out", "A line where every note belongs to the chord behind it. Notes go in pairs now: long, short.", { l: "jz-spell", g: 80, band: 1 }, ["That long, short feel is called swing. Copy the ride cymbal."]],
+        ["jz3", "Circle the note", "One above, one below, then the one you meant. Suddenly it sounds like jazz.", { l: "jz-circle", g: 70, band: 1 }, ["Lean on the notes that fall on the beat, and throw the others away."]],
+        ["jz4", "Beach chair", "A bossa nova with rich chords. No pick, no hurry.", { l: "jz-bossa", g: 90, band: 1 }, ["Your thumb keeps time. The fingers land in between."]],
+        ["jz5", "Corner table", "A whole twelve-bar jazz tune, start to finish.", { l: "jz-corner", g: 100, band: 1 }, ["Most phrases start just after the beat. Breathe in on beat 1."]],
+        ["jz6", "Two in the morning", "The tune and the chords at once, on one guitar.", { l: "jz-twoam", g: 60, band: 1 }, ["The tune is always the highest note. Play it a little louder than the rest."]],
+      ],
+    ],
+    [
       "Hero",
       [
         [
@@ -5443,6 +5655,15 @@ const x = await dec(`${v}/${m}`);
       ],
     ],
     [
+      "A taste of jazz",
+      [
+        ["b-jz1", "Two to the bar", "Root, then fifth, long and warm.", { l: "jz-b-two", g: 105, band: 1 }, ["Hold each note right up to the next one."]],
+        ["b-jz2", "Walk the two, five, one", "The most common chords in jazz, one note a beat.", { l: "jz-b-walk", g: 105, band: 1 }, ["The last note of most bars is one fret from the next root. That’s the whole trick."]],
+        ["b-jz3", "Bossa pulse", "Two notes a chord, and a whole beach.", { l: "jz-b-bossa", g: 100, band: 1 }, ["Straight, not swung, and never loud."]],
+        ["b-jz4", "Walk a jazz blues", "Twelve bars that will get you into any jam session.", { l: "jz-b-blues", g: 110, band: 1 }, ["Learn it four bars at a time."]],
+      ],
+    ],
+    [
       "Take the lead",
       [
         ["b-study", "Pocket study", "A whole tune’s worth of bass, from groove to finish.", { d: "b-pocket", g: 65 }, ["Learn it two bars at a time.", "Keep the short notes short. The gaps are what makes it bounce."]],
@@ -5473,12 +5694,12 @@ const x = await dec(`${v}/${m}`);
       };
     if (g.s) {
       S.sc = { pr: "", sty: "", ...g.s };
-      const d = scaleDrill();
+      const d = feel(scaleDrill(), scSty());
       return { ...d, ...base, start: g.bpm || Math.max(40, Math.round((g.g * 0.7) / 5) * 5), goal: g.g || 0 };
     }
     if (g.c) {
       S.ch = { set: "own", sty: "", ...g.c };
-      const d = chordDrill();
+      const d = feel(chordDrill(), chSty());
       return { ...d, ...base, start: Math.max(40, Math.round((g.g * 0.7) / 5) * 5), goal: g.g };
     }
     if (g.l)

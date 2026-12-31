@@ -129,25 +129,32 @@ const licks = await page.evaluate(() => {
     const T = g.STD[inst === "bass" ? 4 : 6];
     for (const l of g.KL) {
       n++;
-      if (l.len % 4 || (l.len / 4) % l.prog.c.length) bad.push([l.id, "bars", l.len]);
+      if (l.len % 4 || (l.len / l.prog.cb) % l.prog.c.length) bad.push([l.id, "bars", l.len]);
       const last = l.ev.at(-1);
       if (last.b + last.d > l.len + 1e-6) bad.push([l.id, "too long"]);
       l.ev.forEach((e, i) => {
-        const c = l.prog.c[Math.floor(e.b / 4) % l.prog.c.length];
+        const c = l.prog.c[Math.floor(e.b / l.prog.cb) % l.prog.c.length];
         const tones = new Set(g.CQ[c.q].map((x) => pc(c.r + x)));
+        // chords: every string has to belong to the chord
+        if (e.n.length > 2 && e.n.some(([s, f]) => ![...tones, pc(c.r + 2), pc(c.r + 9)].includes(pc(T[s] + f)))) bad.push([l.id, `beat ${e.b}`, c.t, "wrong chord"]);
+        if (e.n.some(([, f, k]) => (f === 0) !== (k === 0)) || new Set(e.n.map(([s]) => s)).size !== e.n.length) bad.push([l.id, "finger", e.b]);
         for (const x of c.q === "" ? [2, 9, 11] : [2, 9]) tones.add(pc(c.r + x));
         const at = pc(T[e.n[0][0]] + e.n[0][1] + Math.round(e.bd));
         // a long note may also lean on the chord, as long as it then steps onto it
         const nx = l.ev[i + 1];
         const to = nx && pc(T[nx.n[0][0]] + nx.n[0][1]);
-        const leans = nx && tones.has(to) && Math.min(pc(to - at), pc(at - to)) <= 2;
+        const there = nx && l.prog.c[Math.floor(nx.b / l.prog.cb) % l.prog.c.length];
+        const fits = nx && (tones.has(to) || [...g.CQ[there.q], 2, 9].some((x) => pc(there.r + x) === to));
+        // a walking bass passes through other notes, but has to say the chord on beat 1
+        const walks = inst === "bass" && l.sty === "swing" && e.b % l.prog.cb;
+        const leans = walks || (fits && Math.min(pc(to - at), pc(at - to)) <= 2);
         if (e.d >= 1 && !tones.has(at) && !leans) bad.push([l.id, `bar ${Math.floor(e.b / 4) + 1}`, c.t, `${e.n[0]}`]);
         if (e.sl && !e.from) bad.push([l.id, "slide from nowhere"]);
         const p = l.ev[i - 1];
         if ((e.st === "H" || e.st === "P") && (!p || p.n[0][0] !== e.n[0][0] || (e.st === "H") !== e.n[0][1] > p.n[0][1])) bad.push([l.id, "slur", `${e.n[0]}`]);
         // the hand sits where the index finger would be: it may move a fret or two between neighbors, no more
         const hand = ([, f, k]) => f - k;
-        if (p && e.n[0][1] && p.n[0][1] && e.b - p.b < 0.4 && Math.abs(hand(e.n[0]) - hand(p.n[0])) > 2) bad.push([l.id, "jump", `${p.n[0]} to ${e.n[0]}`]);
+        if (p && e.st !== "T" && p.st !== "T" && e.n[0][1] && p.n[0][1] && e.b - p.b < 0.4 && Math.abs(hand(e.n[0]) - hand(p.n[0])) > 2) bad.push([l.id, "jump", `${p.n[0]} to ${e.n[0]}`]);
       });
     }
   }
@@ -155,7 +162,7 @@ const licks = await page.evaluate(() => {
   g.drills();
   return { n, bad };
 });
-check("licks fit the hand and the chords", licks.n === 24 && !licks.bad.length, `${licks.n} licks ${JSON.stringify(licks.bad)}`);
+check("licks fit the hand and the chords", licks.n === 49 && !licks.bad.length, `${licks.n} licks ${JSON.stringify(licks.bad)}`);
 // exercises: whole bars, parts that start on a bar and change every few bars, slurs that go the right way
 const parts = await page.evaluate(() => {
   const g = window.__riffGym;
@@ -252,7 +259,7 @@ const lessons = await page.evaluate(() => {
   g.mode("path");
   return { bad, bass };
 });
-check("every step on both paths loads", !lessons.bad.length && lessons.bass === 39, `guitar ${music.steps}, bass ${lessons.bass} ${lessons.bad}`);
+check("every step on both paths loads", !lessons.bad.length && lessons.bass === 43, `guitar ${music.steps}, bass ${lessons.bass} ${lessons.bad}`);
 
 // ---- the tuner: a made-up instrument through a made-up input. The guitar is on the second channel, as on many interfaces
 const pitch = await page.evaluate(() => {
@@ -418,7 +425,7 @@ await page.click("[data-m=prog]");
 check("drills", (await page.locator("#prog [data-d]").count()) === 30);
 
 await page.click("[data-m=lick]");
-check("licks tab", (await page.locator("#lks [data-k]").count()) === 18, await text("#dn"));
+check("licks tab", (await page.locator("#lks [data-k]").count()) === 39, await text("#dn"));
 
 // ---- living inside the site
 await page.click("#go");

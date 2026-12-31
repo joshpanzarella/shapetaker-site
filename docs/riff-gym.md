@@ -1,7 +1,7 @@
 # Riff Gym
 
-A free practice app for guitar and bass at `/projects/riff-gym`: a 60-step path from first note to first solo,
-drills, a scale trainer, chord practice with next-chord ideas, a backing band, and drills made from your own tabs.
+A free practice app for guitar and bass at `/projects/riff-gym`: a step by step path for guitar (66 steps) and
+bass (43 steps), drills, licks from easy to jazz and tapping, a tuner, a scale trainer, chord practice with next-chord ideas, a backing band, and drills made from your own tabs.
 It was built in a Claude chat in December 2026 and moved here so the rest of the work happens in this repo.
 **These files are now the source of truth.** Don't regenerate them from the chat version.
 
@@ -18,10 +18,10 @@ It was built in a Claude chat in December 2026 and moved here so the rest of the
 | `public/riff-gym/sounds/<voice>/<midi note>.mp3` | Recordings: clean, acoustic, dist, bass, ep |
 | `src/components/riff-gym/recordings.js` | Which of shapetaker's own notes exist. Written by the cutting script, don't edit by hand |
 | `scripts/cut-riff-gym.mjs` | Cuts long recordings into single notes, checks them, and installs them |
-| `scripts/test-riff-gym.mjs` | Browser test (42 checks), in Chromium or Safari's engine |
+| `scripts/test-riff-gym.mjs` | Browser test (48 checks), in Chromium or Safari's engine |
 | `public/riff-gym/practice.webp` | The picture on `/projects`: a capture of the A blues scale playing |
 
-Useful places in `engine.js`: `PATH` (the 60 steps), `lk` (licks), `phrase` (lick notation: bends, slides, vibrato, rests), `J` (exercises in parts), `readTab` (pasted tabs), `near`/`wanted` (which recorded note to use), `merge` (combining saved progress), `mk` (drills), `SC` (scales), `OC`/`MV` (chord shapes),
+Useful places in `engine.js`: `PATH`/`PATHB` (the steps for guitar and bass), `hear`/`tlisten` (the tuner), `lk` (licks), `phrase` (lick notation: bends, slides, vibrato, rests, `t` taps, `%3`/`%2`/`%4` change the grid), `swing` and `feel` (exercises that swing with the band), `STY` (band styles), `PR` (progressions to improvise over), `J` (exercises in parts), `readTab` (pasted tabs), `near`/`wanted` (which recorded note to use), `merge` (combining saved progress), `mk` (drills), `SC` (scales), `OC`/`MV` (chord shapes),
 `nextChords` (chord ideas), `voicing` (shapes that suit the chord before), `relOf` (related chords), `bkBeat` (backing band), `kit` (drums), `draw` (moving tab), `neck` (fretboard).
 The canvas and the SVG fretboard have their colors in the code, not in the CSS.
 
@@ -79,6 +79,10 @@ If Playwright has no browser yet: `npx playwright install chromium webkit`.
 - Exercises change every few bars (`J`), and the tab shows the name of each part. Later ones should be a real challenge.
 - **Loop is off by default** and sits next to Start, not in the drawer. The space bar starts and stops.
 - For the playing engine the target is always more features, better sound, and easier to use.
+- **Everything in one place**: jazz and advanced playing belong here too, as original phrases and small tunes, explained as
+  plainly as the first lesson. Jazz has its own stage near the end of both paths.
+- The tuner listens through a microphone or an audio interface, whichever the visitor picks. It never starts by itself, and
+  nothing it hears is recorded or sent.
 - Instructions stay in plain words. No sheet music, little theory.
 
 ## Next steps, in order
@@ -102,5 +106,6 @@ Done: the restyle, the banner on `/projects`, the privacy note at the bottom of 
   there are accounts. People can save it to a file and load it again; the privacy note says so.
 - On phones the app asks for "playback" audio, so the silent switch should not mute it, and keeps the screen on while a
   drill plays.
-- Not checked yet: how it sounds to a human ear, a real iPhone, screen readers, and a trademark search for the name.
+- When adding drills, licks, steps or scales, update the counts in `scripts/test-riff-gym.mjs` and `RIFF_GYM_NUMBERS`.
+- Not checked yet: how it sounds to a human ear, a real iPhone, the tuner with a real microphone or interface, screen readers, and a trademark search for the name.
 - Progress made in the Claude version does not carry over to the site.

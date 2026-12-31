@@ -20,10 +20,10 @@ const MANUAL_MD_URL = "https://github.com/joshpanzarella/apotheca/blob/main/docs
 
 // scripts/test-riff-gym.mjs checks these against the app.
 const RIFF_GYM_NUMBERS = [
-  { value: 60, label: "steps" },
+  { value: 66, label: "steps" },
   { value: 30, label: "drills" },
-  { value: 18, label: "licks" },
-  { value: 6, label: "scales" },
+  { value: 39, label: "licks" },
+  { value: 12, label: "scales" },
 ];
 
 const n = (value: number) => value.toLocaleString("en-US");
