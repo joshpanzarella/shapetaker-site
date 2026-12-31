@@ -33,6 +33,37 @@ const pul = ([a, b, c]) => `${c} ${b}p ${a}p`;
 const order = (s, f, o) => [...o].map((k) => `${s}/${f + +k - 1}.${k}`).join(" ");
 const orders = (s, f, list) => list.map((o) => order(s, f, o)).join(" ");
 
+const strum = (c) => `${c}*2 ${c} ${c}*2 ${c} ${c} ${c}`;
+const twice = (t) => t.split(" ").map((x) => `${x} ${x}`).join(" ");
+// small A minor and D chords on the three thin strings
+const FA = "3/5.1+2/5.1+1/5.1",
+  FD = "3/7.3+2/7.4+1/5.1";
+
+// ---- bass
+// a major chord with the sixth on top, two of each: up, and back down. The root sits under the middle finger
+const boog = (s, f) => twice(`${s}/${f}.2 ${s - 1}/${f - 1}.1 ${s - 1}/${f + 2}.4 ${s - 2}/${f - 1}.1`);
+const boogd = (s, f) => twice(`${s - 2}/${f}.2 ${s - 2}/${f - 1}.1 ${s - 1}/${f + 2}.4 ${s - 1}/${f - 1}.1`);
+// one bar of bossa: root, fifth, fifth, root
+const boss = (s, f) => `${s}/${f}.1*3 ${s - 1}/${f + 2}.3 ${s - 1}/${f + 2}.3*3 ${s}/${f}.1`;
+const GRV = "4/3.1 4/3.1 4/3.1 4/3.1 4/3.1 4/3.1 3/5.3 3/5.3";
+const FNK = "3/7.1*3 3/7.1 1/9.3*2 3/7.1 3/7.1 3/7.1*2 2/7.1 2/9.3 1/7.1*2 2/9.3*2";
+// A natural minor, three notes a string
+const B3 = [["4/5.1", "4/7.3", "4/8.4"], ["3/5.1", "3/7.3", "3/8.4"], ["2/5.1", "2/7.2", "2/9.4"], ["1/5.1", "1/7.2", "1/9.4"]];
+const RUN = B3.flat();
+const RUND = [...RUN].reverse();
+// seventh chords, one note at a time
+const V7 = {
+  Am: ["4/5.1", "4/8.4", "3/7.3", "2/5.1"],
+  Dm: ["3/5.1", "3/8.4", "2/7.3", "1/5.1"],
+  G: ["4/3.2", "3/2.1", "3/5.4", "2/3.2"],
+  C: ["3/3.2", "2/2.1", "2/5.4", "1/4.3"],
+  F: ["3/8.2", "2/7.1", "2/10.4", "1/9.3"],
+  B: ["4/7.1", "4/10.4", "3/8.2", "2/7.1"],
+  E: ["3/7.2", "2/6.1", "2/9.4", "1/7.2"],
+};
+// Am7, D7, G7, Cmaj7: the root, then the two notes that give the chord its color
+const B7 = [["4/5.1", "2/5.2", "1/5.3"], ["3/5.2", "2/4.1", "1/5.3"], ["4/3.1", "2/3.2", "1/4.3"], ["3/3.2", "2/2.1", "1/4.4"]];
+
 // [level, id, name, about, notes, start, goal, tips, is it music, works in any tuning]
 export const moreDrills = (J, chunk) => ({
   guitar: [
@@ -221,6 +252,72 @@ export const moreDrills = (J, chunk) => ({
         ["Climb", "4/7.3 3/5.1 2/5.1 1/5.1 4/10.3 3/9.2 2/10.3 1/8.1 4/14.3 3/14.3 2/13.2 1/12.1 1/17.4 1/12.1 2/13.2 3/14.3"],
         ["Home", "1/12.1*2 1/8.1*2 1/5.1*2 2/5.1*2 3/5.1*2 4/7.3*6"],
       ], 0), 50, 105, ["Learn it one part at a time. Options can loop just those bars.", "Watch the change into the third part. The notes stay fast, the hand has to jump."], 1],
+    [0, "sameshape", "Same shape, new strings", "E and A minor are one shape on different strings. Then C, which is only one finger away.",
+      J(1, [
+        ["E and Am", times(`${times(O.E, 4)} ${times(O.Am, 4)}`, 2)],
+        ["Am and C", times(`${times(O.Am, 4)} ${times(O.C, 4)}`, 2)],
+        ["All three", `${times(O.Am, 4)} ${times(O.C, 4)} ${times(O.E, 4)} ${O.Am}*4`],
+      ]), 50, 110, ["From E to A minor, lift the whole shape at once and put it down one string over.", "From A minor to C, only the ring finger moves. Leave the other two where they are."], 1],
+    [0, "asktune", "Question and answer", "Two short phrases that ask, and two that answer. Long notes give you time to look ahead.",
+      J(1, [
+        ["The question", "3/0.0 3/2.2 2/0.0*2 2/1.1 2/0.0 3/2.2*2"],
+        ["The answer", "2/0.0 2/1.1 2/3.3*2 2/1.1 3/2.2 3/0.0*2"],
+        ["Ask again, higher", "2/3.3 1/0.0 1/3.3*2 1/1.1 1/0.0 2/3.3*2"],
+        ["And settle", "1/0.0 2/3.3 2/1.1*2 2/3.3 2/0.0 2/1.1*2"],
+      ]), 60, 120, ["Let the long notes ring for their full two beats.", "Hum it once before you play it."], 1],
+
+    [1, "strum", "The strum everyone uses", "Down, down-up, up, down-up. Your arm never stops. Sometimes it just misses the strings on purpose.",
+      J(0.5, [
+        ["Warm up", [O.G, O.Em].map((c) => times(`${c}*2 ${c} ${c}`, 2)).join(" ")],
+        ["The real one", [O.G, O.Em].map(strum).join(" ")],
+        ["Change every bar", [O.G, O.Em, O.C, O.D].map(strum).join(" ")],
+      ]), 55, 120, ["Swing your arm down on every beat, even when there’s nothing to hit.", "The gap in the middle is the whole trick. Don’t fill it."], 1],
+    [1, "bassstrum", "Bass note, then strum", "Thumb on the low string, then the chord. One guitar that sounds like two.",
+      J(0.5, [
+        ["G", times("6/3.2*2 3/0.0+2/0.0+1/3.3 3/0.0+2/0.0+1/3.3 4/0.0*2 3/0.0+2/0.0+1/3.3 3/0.0+2/0.0+1/3.3", 2)],
+        ["C, then D", "5/3.3*2 3/0.0+2/1.1+1/0.0 3/0.0+2/1.1+1/0.0 4/2.2*2 3/0.0+2/1.1+1/0.0 3/0.0+2/1.1+1/0.0 4/0.0*2 3/2.1+2/3.3+1/2.2 3/2.1+2/3.3+1/2.2 5/0.0*2 3/2.1+2/3.3+1/2.2 3/2.1+2/3.3+1/2.2"],
+        ["Walk to C", "6/3.2*2 3/0.0+2/0.0+1/3.3*2 5/0.0*2 5/2.1*2 5/3.3*2 3/0.0+2/1.1+1/0.0*2 4/2.2*2 3/0.0+2/1.1+1/0.0*2"],
+        ["And walk home", `5/3.3*2 3/0.0+2/1.1+1/0.0*2 5/2.2*2 5/0.0*2 6/3.2*2 3/0.0+2/0.0+1/3.3*2 ${O.G}*4`],
+      ]), 60, 130, ["Aim for one low string, then brush only the thin ones.", "The walk is three steps. Say the last one out loud: that’s where the chord changes."], 1],
+
+    [2, "pairs", "Two fingers at once", "Put down two fingers together, lift them, and land the other two. Harder than it looks.",
+      J(0.5, [
+        ["1 and 2, 3 and 4", times("4/5.1+3/6.2 4/7.3+3/8.4", 8)],
+        ["1 and 3, 2 and 4", times("4/5.1+3/7.3 4/6.2+3/8.4", 8)],
+        ["1 and 4, 2 and 3", times("4/5.1+3/8.4 4/6.2+3/7.3", 8)],
+        ["Now something sweet", "3/5.2+1/5.3*2 3/7.2+1/7.3*2 3/9.2+1/8.1*2 3/7.2+1/7.3*2 3/10.2+1/10.3*2 3/9.2+1/8.1*2 3/7.2+1/7.3*2 3/5.2+1/5.3*2"],
+      ]), 45, 95, ["Both fingers should land at the same moment. Listen for one sound, not two.", "In the last part, mute the string in the middle with your middle finger."]],
+    [2, "pinky", "Pinky school", "The smallest finger does the work for once, and then gets a riff of its own.",
+      J(0.5, [
+        ["Pinky leads", times("3/8.4 3/5.1 3/7.3 3/8.4 3/6.2 3/8.4 3/5.1 3/8.4", 2)],
+        ["Across the strings", "6/8.4 6/5.1 5/8.4 5/5.1 4/8.4 4/5.1 3/8.4 3/5.1 2/8.4 2/5.1 1/8.4 1/5.1 2/8.4 2/5.1 3/8.4 3/5.1"],
+        ["A riff that needs it", "6/5.1 6/8.4 5/7.3 5/8.4 5/7.3 5/5.1 6/8.4 6/5.1 6/5.1 6/8.4 5/7.3 5/8.4 4/5.1 5/8.4 5/7.3*2"],
+        ["The same, up high", "2/10.1 2/13.4 1/12.3 1/13.4 1/12.3 1/10.1 2/13.4 2/10.1 2/10.1 2/13.4 1/12.3 1/13.4 1/12.3*4"],
+      ]), 50, 105, ["Keep the pinky curved. If it goes flat, slow down.", "Turn your hand a little so the pinky sits right above the string."], 1],
+
+    [3, "bluenote", "One note more", "Add a single note to the pentatonic and it turns into the blues. It wants to move, so never stay on it long.",
+      J(0.5, [
+        ["Find it", "6/5.1 6/8.4 5/5.1 5/6.2 5/7.3 4/5.1 4/7.3 3/5.1 3/7.3 3/8.4 2/5.1 2/8.4 1/5.1 1/8.4 1/5.1*2"],
+        ["Hammer through it", "5/5.1 5/6.2h 5/7.3h 4/5.1 4/7.3*2 4/5.1 5/7.3 3/7.3 3/8.4h 3/7.3p 3/5.1p 4/7.3*2 3/5.1 4/7.3"],
+        ["Lean on it", "3/8.4*2 3/7.3 3/5.1 4/7.3*2 3/5.1 3/7.3 3/8.4*2 3/7.3 3/5.1 4/7.3*4"],
+        ["A low riff", "6/5.1 6/5.1 6/8.4 5/5.1 5/6.2 5/5.1 6/8.4 6/5.1 6/5.1 6/5.1 6/8.4 5/5.1 5/6.2 5/7.3 6/5.1*2"],
+      ]), 55, 115, ["The new note is fret 6 on the A string and fret 8 on the G string.", "Pass through it, or lean on it and let go. Both work."], 1],
+
+    [4, "gears", "Change gears", "The same few notes at two, three and four a beat. The beat stays put and only your hand speeds up.",
+      J(0.5, [
+        ["Two a beat", times("4/5.1 4/7.3 3/5.1 3/7.3 2/5.1 3/7.3 3/5.1 4/7.3", 2)],
+        ["Three a beat", times("4/5.1 4/7.3 3/5.1 3/7.3 3/5.1 4/7.3", 4), 1 / 3],
+        ["Four a beat", times("4/5.1 4/7.3 3/5.1 3/7.3 2/5.1 3/7.3 3/5.1 4/7.3", 4), 0.25],
+        ["Back to three", times("4/5.1 4/7.3 3/5.1 3/7.3 3/5.1 4/7.3", 2), 1 / 3],
+        ["Back to two", "4/5.1 4/7.3 3/5.1 3/7.3 2/5.1 3/7.3 4/7.3*2"],
+      ]), 45, 100, ["Tap your foot and trust it. The foot never changes speed.", "Three a beat is the one people rush. Say “tri-po-let”."], 1],
+    [4, "scratch", "Sixteenth strum", "Small chords, a loose wrist and a hand that never stops. The engine room of funk and disco.",
+      J(0.25, [
+        ["On the beat, then a push", [FA, FD].map((c) => times(`${c}*4 ${c}*3 ${c}`, 2)).join(" ")],
+        ["Three, three, two", [FA, FD].map((c) => times(`${c}*3 ${c}*3 ${c}*2`, 2)).join(" ")],
+        ["Busy hands", [FA, FD].map((c) => times(`${c} ${c} ${c}*2 ${c} ${c}*2 ${c}`, 2)).join(" ")],
+        ["Four a beat, and land", `${times(FA, 16)} ${times(FD, 8)} ${FA}*8`],
+      ]), 50, 105, ["Only the three thin strings. Think of shaking water off your hand.", "Loosen your fretting hand between chords so they come out short."], 1],
   ],
   bass: [
     [0, "b-nut", "Notes by the nut", "Open strings and the first three frets. Most bass lines never leave this place.",
@@ -286,6 +383,241 @@ export const moreDrills = (J, chunk) => ({
         ["Melody up high", "1/14.3*2 1/12.1 2/14.3 1/12.1*2 1/9.1*2 2/10.1*2 2/12.3 1/9.1 2/10.1*4"],
         ["Fast way home", "1/7.3 1/5.1 2/7.3 2/5.1 3/7.3 3/5.1 4/8.4 4/5.1 3/5.1 3/7.3 2/5.1 2/7.3 1/5.1 1/7.3 1/5.1 2/7.3 1/7.3 1/5.1 2/7.3 2/5.1 3/7.3 3/5.1 4/8.4 4/5.1 4/5.1*8", 0.25],
       ]), 50, 105, ["Learn it one part at a time.", "Come out of the melody early enough to be ready for the run."], 1],
+    [0, "b-three", "Three roots", "G, C and D. Half the songs in the world need nothing else from a bass player.",
+      J(1, [
+        ["Four each", `${times("4/3.3", 4)} ${times("3/3.3", 4)} ${times("2/0.0", 4)} ${times("4/3.3", 4)}`],
+        ["Two each", times("4/3.3 4/3.3 3/3.3 3/3.3 2/0.0 2/0.0 4/3.3 4/3.3", 2)],
+        ["One long note each", "4/3.3*4 3/3.3*4 2/0.0*4 4/3.3*4"],
+      ]), 60, 130, ["Say the name of each note as you play it.", "The change always lands on beat one. That’s the note to get right."], 1],
+    [0, "b-long", "Make it last", "Long notes, then shorter ones. A bass player is judged by where a note ends as much as where it starts.",
+      J(1, [
+        ["Four beats each", "4/0.0*4 3/0.0*4 2/0.0*4 3/0.0*4"],
+        ["Two beats each", times("4/0.0*2 4/3.3*2 3/0.0*2 3/2.2*2", 2)],
+        ["Long, short short", "3/0.0*2 3/2.2 3/3.3 2/0.0*2 3/3.3 3/2.2 3/0.0*2 4/3.3*2 3/0.0*4"],
+      ]), 60, 120, ["Hold each note right up to the next one, with no hole in between.", "Stop an open string by laying a finger on it."], 1],
+    [0, "b-lowroad", "Low road", "A slow, heavy riff on the two thickest strings.",
+      J(1, [
+        ["The idea", "4/0.0 4/0.0 4/3.3 3/0.0 4/0.0 4/0.0 3/2.2 3/0.0"],
+        ["Turn it round", "3/2.2 3/0.0 4/3.3 4/0.0 3/2.2 3/0.0 4/3.3 4/3.3"],
+        ["Add a string", "4/0.0 3/2.2 2/2.3 3/2.2 4/3.3 3/2.2 2/0.0 3/2.2 4/0.0*2 4/3.3 3/0.0 4/0.0*4"],
+      ]), 60, 130, ["Pluck near the neck for a darker sound, near the bridge for a harder one.", "Play it quietly once. It should still feel heavy."], 1],
+    [0, "b-two", "Root and fifth", "Two notes that fit nearly every chord, in one shape you can slide anywhere.",
+      J(1, [
+        ["On G", times("4/3.1 3/5.3", 4)],
+        ["Slide it to A", times("4/5.1 3/7.3", 4)],
+        ["One string over", `${times("3/3.1 2/5.3", 2)} ${times("3/5.1 2/7.3", 2)}`],
+        ["Follow the song", `${times("4/3.1 3/5.3", 2)} ${times("3/3.1 2/5.3", 2)} ${times("3/5.1 2/7.3", 2)} 4/3.1 3/5.3 4/3.1*2`],
+      ]), 60, 130, ["Index finger on the root, ring finger two frets up on the next string.", "Your hand keeps its shape. Only the arm moves."], 1],
+    [0, "b-along", "Along one string", "Up and down a single string, to learn how far apart things are.",
+      J(1, [
+        ["The A string", "3/0.0 3/2.1 3/3.2 3/5.4 3/3.2 3/2.1 3/0.0 3/0.0"],
+        ["The E string", "4/0.0 4/2.1 4/3.2 4/5.4 4/3.2 4/2.1 4/0.0 4/0.0"],
+        ["Index finger only", "3/0.0 3/3.1 3/5.1 3/7.1 3/5.1 3/3.1 3/2.1 3/0.0"],
+        ["A tune on one string", "3/0.0*2 3/3.1*2 3/5.3*2 3/3.1*2 3/7.1*2 3/5.1 3/3.1 3/0.0*4"],
+      ]), 60, 115, ["Look at the fret you’re going to, not the one you’re leaving.", "Loosen your thumb before each move so it travels with the hand."], 1],
+    [0, "b-scale1", "Your first scale", "C major by the nut: the sound of do, re, mi. Five notes, then all eight.",
+      J(1, [
+        ["Five notes", "3/3.3 2/0.0 2/2.2 2/3.3 1/0.0 2/3.3 2/2.2 2/0.0"],
+        ["Three more", "1/0.0 1/2.1 1/4.3 1/5.4 1/4.3 1/2.1 1/0.0 1/0.0"],
+        ["The whole thing", "3/3.3 2/0.0 2/2.2 2/3.3 1/0.0 1/2.1 1/4.3 1/5.4 1/5.4 1/4.3 1/2.1 1/0.0 2/3.3 2/2.2 2/0.0 3/3.3"],
+        ["Skip one", "3/3.3 2/2.2 2/0.0 2/3.3 2/2.2 1/0.0 2/3.3 1/2.2 1/0.0 2/3.3 2/2.2 2/0.0 3/3.3*4"],
+      ]), 60, 120, ["Sing along. You already know this one.", "Your hand moves up a little for the last three notes."], 1],
+
+    [1, "b-boogie", "The boogie", "Up the chord and down again, two of each. A thousand dance floors ran on this.",
+      J(0.5, [
+        ["On A", `${boog(4, 5)} ${boogd(4, 5)}`],
+        ["On D", `${boog(3, 5)} ${boogd(3, 5)}`],
+        ["Back to A", `${boog(4, 5)} ${boogd(4, 5)}`],
+        ["E, then D", `${boog(3, 7)} ${boog(3, 5)}`],
+        ["Home", "4/5.2 4/5.2 3/4.1 3/4.1 3/7.4 3/7.4 3/4.1 3/4.1 4/5.2*8"],
+      ]), 70, 150, ["Middle finger on the root. Then every note sits under a finger.", "It’s the same shape on every chord. Only the starting place changes."], 1],
+    [1, "b-ask", "Question and answer", "A two-bar line that asks something, and another that answers it.",
+      J(0.5, [
+        ["The question", "4/5.1*2 4/5.1 3/5.1 3/7.3*2 3/5.1*2 4/8.4*2 4/8.4 3/5.1 4/5.1*4"],
+        ["The answer", "4/5.1*2 4/5.1 3/5.1 3/7.3*2 2/5.1*2 2/7.3*2 2/5.1 3/7.3 3/5.1*2 4/8.4*2"],
+        ["Ask it on D", "3/5.1*2 3/5.1 2/5.1 2/7.3*2 2/5.1*2 3/8.4*2 3/8.4 2/5.1 3/5.1*4"],
+        ["Go home", "4/5.1*2 4/8.4 3/5.1 3/7.3 3/5.1 4/8.4*2 4/5.1*8"],
+      ]), 60, 125, ["Both lines begin the same way. The ending is what changes the meaning.", "Hold the last note of the question a bit longer than feels natural."], 1],
+    [1, "b-opent", "Down by the nut", "The E minor pentatonic with open strings. Easy on the hand and huge in sound.",
+      J(0.5, [
+        ["Up and down", "4/0.0 4/3.3 3/0.0 3/2.2 2/0.0 2/2.2 1/0.0 1/2.2 1/0.0 2/2.2 2/0.0 3/2.2 3/0.0 4/3.3 4/0.0*2"],
+        ["Two steps up, one back", "4/0.0 3/0.0 4/3.3 3/2.2 3/0.0 2/0.0 3/2.2 2/2.2 2/0.0 1/0.0 2/2.2 1/2.2 1/0.0 2/2.2 2/0.0 3/2.2"],
+        ["A riff", "4/0.0 4/0.0 4/3.3 4/0.0 3/0.0 4/0.0 3/2.2 3/0.0 4/0.0 4/0.0 4/3.3 4/0.0 2/0.0 3/2.2 3/0.0 4/3.3"],
+        ["And home", "2/2.2 2/0.0 3/2.2 3/0.0 4/3.3*2 3/0.0*2 4/0.0*8"],
+      ]), 60, 125, ["Rest your thumb on the E string when you play the others, so it stays quiet.", "Swap plucking fingers on every note."], 1],
+    [1, "b-fill", "Three bars and a fill", "Hold the groove, then say something in the last bar. This is how bass parts are really built.",
+      J(0.5, [
+        ["Fill on the low strings", `${times(GRV, 3)} 3/5.3 3/3.1 4/6.4 4/3.1 4/6.4 4/3.1 3/3.1 3/5.3`],
+        ["Fill from the top", `${times(GRV, 3)} 1/5.3 1/3.1 2/5.3 2/3.1 3/5.3 3/3.1 4/6.4 4/3.1`],
+        ["Climb, and stop", `${times(GRV, 2)} 4/3.1 4/6.4 3/3.1 3/5.3 2/3.1 2/5.3 1/3.1 1/5.3 4/3.1*8`],
+      ]), 65, 135, ["The fill is worth nothing if beat one comes late afterwards.", "Once you know these, make up your own from the same notes."], 1],
+    [1, "b-cross", "Across the strings", "One chord spread over all four strings. A workout for the plucking hand.",
+      J(0.5, [
+        ["Up and over", times("4/5.1 3/7.3 2/5.1 1/5.1 1/5.1 2/5.1 3/7.3 4/5.1", 2)],
+        ["Drop and jump", times("4/5.1 2/5.1 3/7.3 1/5.1 2/5.1 3/7.3 2/5.1 4/5.1", 2)],
+        ["The D shape", times("3/5.1 2/7.3 1/5.1 1/7.3 1/7.3 1/5.1 2/7.3 3/5.1", 2)],
+        ["One of each", "4/5.1 3/7.3 2/5.1 1/5.1 2/5.1 3/7.3 4/5.1*2 3/5.1 2/7.3 1/5.1 1/7.3 4/5.1*4"],
+      ]), 55, 115, ["On the way down, let one finger fall from string to string.", "Lay the index finger flat enough to cover two strings."], 1],
+
+    [2, "b-weak", "Weak pairs", "The ring finger and pinky share a tendon and hate working alone. Teach them.",
+      J(0.5, [
+        ["Ring and pinky", `${times("3/7.3 3/8.4", 4)} ${times("2/7.3 2/8.4", 4)}`],
+        ["Middle and pinky", `${times("3/6.2 3/8.4", 4)} ${times("2/6.2 2/8.4", 4)}`],
+        ["Three fingers", times("3/6.2 3/7.3 3/8.4 3/7.3 2/6.2 2/7.3 2/8.4 2/7.3", 2)],
+        ["Over two strings", times("3/7.3 2/8.4 3/8.4 2/7.3", 4)],
+      ]), 50, 100, ["Slow is fine. Even is what counts.", "Shake your hand out after each round."], 0, 1],
+    [2, "b-triads", "Major and minor", "Two shapes that spell the two kinds of chord. One note between them changes the whole mood.",
+      J(0.5, [
+        ["A major", times("4/5.2 3/4.1 3/7.4 2/7.4 3/7.4 3/4.1 4/5.2*2", 2)],
+        ["A minor", times("4/5.1 4/8.4 3/7.3 2/7.3 3/7.3 4/8.4 4/5.1*2", 2)],
+        ["Side by side", "4/5.2 3/4.1 3/7.4 2/7.4 3/7.4 3/4.1 4/5.2*2 4/5.1 4/8.4 3/7.3 2/7.3 3/7.3 4/8.4 4/5.1*2"],
+        ["D, then B minor", "3/5.2 2/4.1 2/7.4 1/7.4 2/7.4 2/4.1 3/5.2*2 4/7.1 4/10.4 3/9.3 2/9.3 3/9.3 4/10.4 4/7.1*2"],
+      ]), 55, 115, ["Major starts on the middle finger, minor on the index.", "Play one, shut your eyes, and name it."], 1],
+    [2, "b-low", "One, two, four", "Down by the nut the frets are too wide for one finger each. Skip the ring finger and your hand can relax.",
+      J(0.5, [
+        ["Frets 1 to 3", "4/1.1 4/2.2 4/3.4 3/1.1 3/2.2 3/3.4 2/1.1 2/2.2 2/3.4 2/2.2 2/1.1 3/3.4 3/2.2 3/1.1 4/3.4 4/1.1"],
+        ["Open strings too", [4, 3, 2, 1].map((s) => `${s}/0.0 ${s}/1.1 ${s}/2.2 ${s}/3.4`).join(" ")],
+        ["And down", [1, 2, 3, 4].map((s) => `${s}/3.4 ${s}/2.2 ${s}/1.1 ${s}/0.0`).join(" ")],
+        ["A line that needs it", "4/1.1 4/1.1 3/0.0 3/3.4 2/3.4 3/3.4 3/0.0 4/1.1 4/3.4 4/3.4 3/2.2 2/0.0 4/1.1*4"],
+      ]), 50, 105, ["The ring finger rides along next to the pinky and helps it press.", "Double bass players have done it this way for centuries."], 1],
+    [2, "b-bossa", "Soft shoes", "A gentle bossa pulse: long, short, long, short. Then a small step that leads into each new chord.",
+      J(0.5, [
+        ["Get the pulse", times(boss(4, 5), 2)],
+        ["Two new chords", `${boss(3, 5)} ${boss(3, 7)}`],
+        ["Around once", `${boss(4, 5)} ${boss(3, 5)} ${boss(3, 7)} ${boss(4, 5)}`],
+        ["Lead into each one", "4/5.1*3 3/7.3 3/7.3*3 3/4.1 3/5.1*3 2/7.3 2/7.3*3 3/6.2 3/7.1*3 2/9.3 2/9.3*3 4/4.1 4/5.1*8"],
+      ]), 60, 140, ["Keep it soft. It should feel like walking barefoot.", "The short notes belong to the long note that follows them."], 1],
+    [2, "b-find", "Find them all", "The same note lives in many places. Find every A, every D and every E without stopping.",
+      J(0.5, [
+        ["Every A", "4/5.1*2 3/0.0*2 2/7.3*2 1/2.1*2 3/12.1*2 1/14.3*2 2/7.1*2 4/5.1*2"],
+        ["Every D", "3/5.1*2 2/0.0*2 4/10.1*2 1/7.1*2 2/12.1*2 1/7.1*2 4/10.1*2 3/5.1*2"],
+        ["Every E", "4/0.0*2 3/7.1*2 2/2.1*2 1/9.1*2 4/12.1*2 2/14.3*2 1/9.1*2 4/0.0*2"],
+        ["All three, quicker", "4/5.1 4/5.1 2/7.3 2/7.3 3/5.1 3/5.1 1/7.3 1/7.3 3/7.1 3/7.1 1/9.3 1/9.3 4/5.1*4"],
+      ]), 45, 100, ["Say the note’s name out loud each time.", "The dots at frets 5, 7, 9 and 12 are your street signs."], 1],
+
+    [3, "b-minor", "A minor scale", "The full seven notes. Darker and more of a story than the pentatonic.",
+      J(0.5, [
+        ["Up and down", "4/5.1 4/7.3 4/8.4 3/5.1 3/7.3 3/8.4 2/5.1 2/7.3 2/7.3 2/5.1 3/8.4 3/7.3 3/5.1 4/8.4 4/7.3 4/5.1"],
+        ["Skip one, going up", "4/5.1 4/8.4 4/7.3 3/5.1 4/8.4 3/7.3 3/5.1 3/8.4 3/7.3 2/5.1 3/8.4 2/7.3 2/5.1 3/7.3 2/7.3*2"],
+        ["Skip one, coming down", "2/7.3 3/8.4 2/5.1 3/7.3 3/8.4 3/5.1 3/7.3 4/8.4 3/5.1 4/7.3 4/8.4 4/5.1 4/5.1*4"],
+        ["Make it a tune", "4/5.1*2 4/8.4 4/7.3 4/5.1 3/7.3 3/5.1*2 3/8.4*2 3/7.3 3/5.1 4/8.4 4/7.3 4/5.1*2"],
+      ]), 55, 115, ["The hand stays in one place. Only fingers move.", "Fret 8 on the A string is the sad note. Let it be sad."], 1],
+    [3, "b-slides", "Glide", "Arrive at a note from below, like a singer does. Nothing sounds more like a bass.",
+      J(0.5, [
+        ["Into the note", "4/3.1 4/5.1s*3 4/3.1 4/5.1s*3 3/3.1 3/5.1s*3 3/5.1 3/7.1s*3"],
+        ["Along one string", "2/5.1 2/7.1s 2/9.1s 2/7.1s 2/5.1s*2 2/7.3 2/5.1 2/9.1 2/12.1s 2/9.1s*2 2/7.1s 2/5.1s 2/5.1*2"],
+        ["Join two places", "4/5.1 4/8.4 3/5.1 3/7.1s 3/10.4 2/7.1 2/10.4 1/7.1 1/9.3 1/7.1 2/10.4 2/7.1 3/10.4 3/7.1 3/5.1s 4/8.4"],
+        ["All the way up", "4/5.1 4/8.4 3/5.1 3/7.1s 3/10.4 2/7.1 2/10.1s 2/12.3 1/9.1 1/12.4 1/14.4s 1/12.4s 1/14.4s*4"],
+      ]), 50, 105, ["Keep pressing while you move, or the note dies on the way.", "The slide starts right on the beat. The arriving is the music."], 1],
+    [3, "b-blues", "One note more", "The pentatonic with one extra note in the middle that growls. Pass through it. Don’t move in.",
+      J(0.5, [
+        ["Find it", "4/5.1 4/8.4 3/5.1 3/6.2 3/7.3 2/5.1 2/7.3 1/5.1 1/7.3 1/8.4 1/7.3 1/5.1 2/7.3 2/5.1 3/7.3 3/6.2"],
+        ["Hammer through it", "3/5.1 3/6.2h 3/7.3h 2/5.1 2/7.3*2 2/5.1 3/7.3 3/6.2 3/5.1p 4/8.4 4/5.1 4/8.4 3/5.1 4/5.1*2"],
+        ["A riff", "4/5.1 4/5.1 4/8.4 3/5.1 3/6.2 3/5.1 4/8.4 4/5.1 4/5.1 4/5.1 2/5.1 2/7.3 3/7.3 3/6.2 3/5.1 4/8.4"],
+        ["On the thin strings", "1/8.4*2 1/7.3 1/5.1 2/7.3*2 1/5.1 1/7.3 1/8.4 1/7.3 1/5.1 2/7.3 2/7.3*4"],
+      ]), 55, 120, ["The extra note is fret 6 on the A string and fret 8 on the G string.", "The hammered notes should be as loud as the plucked ones."], 1],
+    [3, "b-dorian", "Brighter minor", "A minor scale with one note raised. It’s sad, but it’s going out tonight. Soul and funk love it.",
+      J(0.5, [
+        ["Up and down", "4/5.1 4/7.3 4/8.4 3/5.1 3/7.3 2/4.1 2/5.2 2/7.4 2/7.4 2/5.2 2/4.1 3/7.3 3/5.1 4/8.4 4/7.3 4/5.1"],
+        ["The bright note", "4/5.1*2 2/4.1 2/5.2 2/7.4*2 2/5.2 2/4.1 3/7.3 3/5.1 4/8.4 4/7.3 4/5.1*4"],
+        ["Two chords", "4/5.1*2 4/5.1 3/7.3 2/5.2 2/4.1 3/7.3*2 3/5.1*2 3/5.1 2/7.3 1/5.1 2/7.3 2/4.1*2"],
+        ["And home", "4/5.1*2 2/7.4 2/5.2 2/4.1 3/7.3 3/5.1 4/8.4 4/7.3 4/8.4 4/5.1*6"],
+      ]), 55, 115, ["The bright note is fret 4 on the D string. Reach back for it with the index finger.", "This scale is called dorian. It’s in the Scales tab too."], 1],
+    [3, "b-legato", "One pluck, three notes", "Pluck a string once and hammer the other two. Coming back, pull them off.",
+      J(1 / 3, [
+        ["Thick strings", times(`${ham(B3[0])} ${ham(B3[1])} ${pul(B3[1])} ${pul(B3[0])}`, 2)],
+        ["Thin strings", times(`${ham(B3[2])} ${ham(B3[3])} ${pul(B3[3])} ${pul(B3[2])}`, 2)],
+        ["All four", `${B3.map(ham).join(" ")} ${[...B3].reverse().map(pul).join(" ")}`],
+        ["And land", `${ham(B3[0])} ${ham(B3[1])} ${ham(B3[2])} ${pul(B3[2])} ${pul(B3[1])} 4/5.1*9`],
+      ]), 45, 95, ["Hammer from close to the string. Height only makes it late.", "Bass strings are heavy. Take a break when your forearm gets warm."], 1],
+    [3, "b-happy", "The happy five", "The major pentatonic. Leave two notes out of a major scale and nothing can go wrong.",
+      J(0.5, [
+        ["Up and down", "4/5.2 4/7.4 3/4.1 3/7.4 2/4.1 2/7.4 1/4.1 1/6.3 1/6.3 1/4.1 2/7.4 2/4.1 3/7.4 3/4.1 4/7.4 4/5.2"],
+        ["Two steps up, one back", "4/5.2 3/4.1 4/7.4 3/7.4 3/4.1 2/4.1 3/7.4 2/7.4 2/4.1 1/4.1 2/7.4 1/6.3 1/4.1 2/7.4 2/4.1 3/7.4"],
+        ["A soul line", "4/5.2*2 4/5.2 4/7.4 3/4.1*2 3/7.4 2/4.1 3/5.2*2 3/5.2 3/7.4 2/4.1*2 2/7.4 1/4.1"],
+        ["And home", "2/7.4 2/4.1 3/7.4 2/4.1 3/7.4 3/4.1 4/7.4 3/4.1 4/5.2*8"],
+      ]), 55, 120, ["Index, middle, ring and pinky each keep their own fret, from 4 to 7.", "Try the soul line with short notes, then with long ones."], 1],
+
+    [4, "b-gears", "Change gears", "The same few notes at two, three and four a beat. The beat stays put and only your hands speed up.",
+      J(0.5, [
+        ["Two a beat", times("4/5.1 4/8.4 3/5.1 3/7.3 2/5.1 3/7.3 3/5.1 4/8.4", 2)],
+        ["Three a beat", times("4/5.1 4/8.4 3/5.1 3/7.3 3/5.1 4/8.4", 4), 1 / 3],
+        ["Four a beat", times("4/5.1 4/8.4 3/5.1 3/7.3 2/5.1 3/7.3 3/5.1 4/8.4", 4), 0.25],
+        ["Back to three", times("4/5.1 4/8.4 3/5.1 3/7.3 3/5.1 4/8.4", 2), 1 / 3],
+        ["Back to two", "4/5.1 4/8.4 3/5.1 3/7.3 3/5.1 4/8.4 4/5.1*2"],
+      ]), 45, 95, ["Your foot keeps the same time from start to finish.", "At three a beat, the plucking finger that starts each beat keeps changing. Let it."], 1],
+    [4, "b-disco", "Octave chase", "Low, high, low, high, and the floor fills up. A stamina test that people can dance to.",
+      J(0.25, [
+        ["Two and two", times("4/5.1 4/5.1 2/7.3 2/7.3", 8)],
+        ["Back and forth", times("4/5.1 2/7.3", 16)],
+        ["Follow the chords", `${times("4/1.1 4/1.1 2/3.3 2/3.3", 4)} ${times("4/3.1 4/3.1 2/5.3 2/5.3", 4)}`],
+        ["With a gallop", `${times("4/5.1*2 2/7.3 2/7.3", 6)} 4/5.1*8`],
+      ]), 50, 110, ["Index finger plucks low, middle finger plucks high.", "Lift the fretting hand slightly after each note to keep it short."], 1],
+    [4, "b-creep", "Fast creep", "Half steps at four notes a beat, always heading somewhere.",
+      J(0.25, [
+        ["A to D to E", `${times("4/5.1", 12)} 3/2.1 3/3.2 3/4.3 3/4.3 ${times("3/5.1", 12)} 3/5.1 3/5.1 3/6.2 3/6.2`],
+        ["E, and back to A", `${times("3/7.1", 12)} 4/8.4 4/7.3 4/6.2 4/6.2 ${times("4/5.1", 16)}`],
+        ["Climb in pairs", twice("4/5.1 4/6.2 4/7.3 4/8.4 3/5.1 3/6.2 3/7.3 3/8.4 2/5.1 2/6.2 2/7.3 2/8.4 2/7.3 2/6.2 2/5.1 3/8.4")],
+        ["Slide down home", `${twice("3/7.3 3/6.2 3/5.1 4/8.4 4/7.3 4/6.2 4/5.1")} 4/5.1*2 ${times("4/5.1 4/5.1 2/7.3 4/5.1", 2)} 4/5.1*8`],
+      ]), 45, 95, ["Play the repeated notes lightly and save your strength for the climbs.", "If the plucking hand gets tight, stop, breathe and drop ten beats."], 1],
+    [4, "b-sixes", "Rolling sixes", "Six notes that start over before the beat does, so the accent keeps moving.",
+      J(0.25, [
+        ["On top", times("1/7.3 1/5.1p 2/7.3 2/5.1p 3/7.3 2/5.1", 2) + " 1/7.3 1/5.1p 2/7.3 2/5.1p"],
+        ["Low strings", times("2/7.3 2/5.1p 3/7.3 3/5.1p 4/8.4 3/5.1", 2) + " 2/7.3 2/5.1p 3/7.3 3/5.1p"],
+        ["All the way down", "1/7.3 1/5.1p 2/7.3 2/5.1p 3/7.3 3/5.1p 4/8.4 4/5.1p 4/5.1*8"],
+        ["Now climb", times("4/5.1 4/8.4h 3/5.1 3/7.3h 2/5.1 3/7.3", 2) + " 4/5.1 4/8.4h 3/5.1 3/7.3h"],
+        ["Climb higher", times("3/5.1 3/7.3h 2/5.1 2/7.3h 1/5.1 2/7.3", 2) + " 3/5.1 3/7.3h 2/5.1 2/7.3h"],
+        ["At the twelfth fret", times("1/14.3 1/12.1p 2/14.3 2/12.1p 3/15.4 2/12.1", 2) + " 1/14.3 1/12.1p 2/14.3 2/12.1p"],
+        ["Down and out", "1/14.3 1/12.1p 2/14.3 2/12.1p 3/15.4 3/12.1p 4/15.4 4/12.1p 3/12.1 3/15.4h 3/12.1p 4/15.4 3/12.1*4"],
+        ["Home", "4/5.1 4/8.4h 3/5.1 3/7.3h 2/5.1 2/7.3h 1/5.1 1/7.3h 2/7.3*8"],
+      ]), 40, 85, ["Tap your foot on the beat even though the pattern ignores it.", "Lean on the first of every six and feel it drift."], 1],
+    [4, "b-longrun", "The long run", "A minor, three notes on every string, four notes a beat. Up, down, and then in one breath.",
+      J(0.25, [
+        ["Up, then down", [...RUN, ...RUND.slice(1, 5), ...RUND, ...RUN.slice(1, 5)].join(" ")],
+        ["Climb in fours", [0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => RUN.slice(i, i + 4)).join(" ")],
+        ["Fall in fours", [11, 10, 9, 8, 7, 6, 5, 4].flatMap((i) => [0, 1, 2, 3].map((k) => RUN[i - k])).join(" ")],
+        ["In one breath", `${[...RUN, ...RUND.slice(1, 11)].join(" ")} 4/5.1*10`],
+      ]), 40, 85, ["The two thin strings need a bigger stretch. Let your thumb slide down to help.", "Speed comes from how close the fingers stay to the strings."], 1],
+    [4, "b-stopgo", "Stop and go", "Funk in E: a long note, a jump, a quick answer. The holes make it dance.",
+      J(0.25, [
+        ["The groove", times(FNK, 2)],
+        ["Add an answer", `${FNK} 3/7.1*3 3/7.1 1/9.3*2 3/7.1 3/7.1 1/7.1 2/9.3 2/7.1 3/10.4 3/7.1*4`],
+        ["C, then D", "3/3.1*3 3/3.1 1/5.3*2 3/3.1 3/3.1 3/3.1*2 2/5.3 2/5.3 1/5.3*2 2/5.3*2 3/5.1*3 3/5.1 1/7.3*2 3/5.1 3/5.1 3/5.1*2 2/7.3 2/7.3 3/6.2*4"],
+        ["Home", `${FNK} 3/7.1 3/7.1 1/9.3 3/7.1 2/9.3 2/7.1 3/10.4 3/7.1 3/7.1*8`],
+      ]), 50, 100, ["Count all four notes of every beat, even the ones you don’t play.", "Beat one is the boss. Everything else can be loose."], 1],
+
+    [5, "b-sevenths", "Seven chords, one hand", "A full trip through a key in seventh chords. Learn these shapes and you can outline any song.",
+      J(0.5, [
+        ["Am7, Dm7, G7, Cmaj7", [V7.Am, V7.Dm, V7.G, V7.C].map(([a, b, c, d]) => `${a} ${b} ${c} ${d} ${c} ${b} ${a}*2`).join(" ")],
+        ["Fmaj7, Bm7♭5, E7, Am7", [V7.F, V7.B, V7.E, V7.Am].map(([a, b, c, d]) => `${a} ${b} ${c} ${d} ${c} ${b} ${a}*2`).join(" ")],
+        ["Zigzag", [V7.Am, V7.Dm, V7.G, V7.C].map(([a, b, c, d]) => `${a} ${c} ${b} ${d} ${c} ${b} ${a}*2`).join(" ")],
+        ["From the top down", [V7.F, V7.B, V7.E, V7.Am].map(([a, b, c, d]) => `${d} ${c} ${b} ${a} ${b} ${c} ${a}*2`).join(" ")],
+      ]), 55, 120, ["Four notes a chord: root, third, fifth, seventh. The third and seventh carry the color.", "Say each chord’s name on beat one."], 1],
+    [5, "b-chords", "Chords on a bass", "Three notes at once, with the middle left out so it doesn’t turn to mud.",
+      J(0.5, [
+        ["Hold them", B7.map((c) => `${c.join("+")}*4 ${c.join("+")}*2 ${c.join("+")}*2`).join(" ")],
+        ["Roll them", B7.map(([a, b, c]) => times(`${a} ${b} ${c} ${b}`, 2)).join(" ")],
+        ["Low note, then the top", B7.map(([a, b, c]) => `${a}*2 ${b}+${c} ${a}*2 ${b}+${c} ${a} ${b}+${c}`).join(" ")],
+      ]), 50, 110, ["Thumb plays the low string, index and middle finger play the other two.", "Between the first two chords, the top finger doesn’t move at all."], 1],
+    [5, "b-leaps", "Mind the gap", "Skip a string nearly every time, and land on the right one without looking.",
+      J(0.25, [
+        ["Small leaps", "4/5.1 4/8.4 2/5.1 2/7.3 4/8.4 4/5.1 2/7.3 2/5.1 3/5.1 3/7.3 1/5.1 1/7.3 3/7.3 3/5.1 1/7.3 1/5.1"],
+        ["Bigger leaps", "4/5.1 1/5.1 4/8.4 1/7.3 3/5.1 1/5.1 3/7.3 1/7.3 4/5.1 2/7.3 4/8.4 2/5.1 3/5.1 1/7.3 3/7.3 1/5.1"],
+        ["One note each", "4/5.1 2/5.1 3/7.3 1/5.1 2/7.3 3/5.1 1/7.3 2/5.1 4/8.4 2/7.3 3/5.1 1/7.3 2/5.1 3/7.3 2/5.1 3/5.1"],
+        ["Keep the root going", "4/5.1 1/5.1 4/5.1 2/7.3 4/5.1 2/5.1 4/5.1 3/7.3 4/5.1 3/5.1 4/5.1 4/8.4 4/5.1*4"],
+        ["The same on D", "3/5.1 1/7.3 3/5.1 1/5.1 3/5.1 2/7.3 3/5.1 2/5.1 3/5.1 3/8.4 3/5.1 2/5.1 3/5.1*4"],
+        ["Outside strings", "4/5.1 1/5.2 4/5.1 1/5.2 4/7.1 1/7.2 4/7.1 1/7.2 4/8.1 1/9.2 4/8.1 1/9.2 4/7.1 1/7.2 4/7.1 1/7.2"],
+        ["Come to rest", "4/5.1 1/5.1 2/7.3 3/7.3 4/8.4 1/5.1 2/5.1 3/5.1 4/5.1*8"],
+      ]), 40, 80, ["Rest your plucking thumb on the string above the lowest one you need.", "Mute the skipped string with whatever finger is nearest."], 1],
+    [5, "b-train", "Last train study", "Fourteen bars in D minor that use everything: a groove, a walk, a high melody, octaves and one long run.",
+      J(0.5, [
+        ["Groove", times("3/5.1*2 3/5.1 1/7.3 3/5.1 3/8.4 2/5.1 2/7.3 3/5.1*2 3/5.1 2/7.3 1/5.1 2/7.3 2/5.1 3/8.4", 2), 0.25],
+        ["Walk", "4/6.2*2 3/5.1*2 3/8.4*2 2/7.3*2 4/8.2*2 3/7.1*2 3/10.4*2 3/7.1*2 4/5.2*2 3/4.1*2 3/7.4*2 2/5.2*2 3/5.1*4 3/5.1 3/8.4 2/7.3*2"],
+        ["Melody up high", "1/14.4*3 1/12.2 1/10.1*2 1/12.3*2 1/9.1*3 1/10.2 1/7.1*4"],
+        ["Octaves", "3/5.1+1/7.3*3 3/5.1+1/7.3 3/3.1+1/5.3*3 3/3.1+1/5.3 3/1.1+1/3.3*3 3/1.1+1/3.3 4/5.1+2/7.3*4"],
+        ["The run", "3/5.1 3/7.3 3/8.4 2/5.1 2/7.3 2/8.4 1/5.1 1/7.3 1/7.3 1/5.1 2/8.4 2/7.3 2/5.1 3/8.4 3/7.3 3/5.1 4/5.1 4/6.2 4/8.4 3/5.1 3/7.3 3/8.4 2/5.1 2/7.3 2/8.4 2/7.3 2/5.1 3/8.4 3/7.3 3/5.1 4/8.4 4/6.2", 0.25],
+        ["Home", "3/5.1*2 2/7.3*2 1/7.3*2 2/7.3*2 3/5.1*8"],
+      ]), 50, 105, ["Learn it one part at a time. Options can loop just those bars.", "The walk is where people rush, right before the run. Sit back."], 1],
   ],
 });
 

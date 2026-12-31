@@ -1237,8 +1237,8 @@
 }
 .riff-gym .tr .tg::before {
   content: "";
-  width: 11px;
-  height: 11px;
+  width: 9px;
+  height: 9px;
   border: 1.5px solid var(--p-mut);
   border-radius: 50%;
 }
@@ -1253,7 +1253,6 @@
 .riff-gym .tr .tg[aria-pressed="true"]::before {
   border-color: var(--p-teal);
   background: var(--p-teal);
-  box-shadow: 0 0 7px var(--p-teal);
 }
 .riff-gym .hear {
   gap: 2px 22px;
@@ -1336,6 +1335,54 @@
 }
 .riff-gym .rg-main .ds button[aria-current="true"] {
   background: var(--sf);
+}
+
+/* one line to play with: Start and loop on the left, the speed on the right, and air around it. What you hear sits below the neck */
+.riff-gym .ct {
+  margin-top: 26px;
+}
+.riff-gym #go {
+  min-width: 128px;
+  height: 52px;
+  min-height: 52px;
+}
+.riff-gym .bp {
+  margin-left: auto;
+  border: 0;
+}
+.riff-gym .tr .bp button {
+  width: 44px;
+  color: var(--p-mut);
+}
+.riff-gym .tr .bp button:hover {
+  color: var(--p-ink);
+}
+.riff-gym #bpm {
+  width: 74px;
+}
+.riff-gym #sp {
+  color: var(--p-mut);
+  font-size: 15px;
+}
+.riff-gym #goal {
+  width: 48px;
+  color: var(--p-mut);
+  font-size: 18px;
+}
+.riff-gym #goal:is(:hover, :focus) {
+  color: var(--p-ink);
+}
+.riff-gym #spd {
+  margin-left: auto;
+}
+.riff-gym .ct ~ #roll {
+  margin-top: 26px;
+}
+.riff-gym .hear {
+  margin-top: 22px;
+}
+.riff-gym .tr .hear .tg {
+  font-size: 16px;
 }
 
 /* ---- songs */
@@ -1427,8 +1474,8 @@
   color: var(--p-ink);
 }
 .riff-gym .tr #secs button[aria-pressed="true"] {
-  background: var(--p-brass);
-  color: var(--p-dark);
+  background: var(--p-key);
+  color: var(--p-brass);
 }
 .riff-gym #ov {
   width: 130px;
@@ -1494,8 +1541,24 @@
     right: auto;
     left: 0;
   }
+  /* two lines, both edge to edge: Start and loop, then the speed and its goal */
+  .riff-gym .ct {
+    gap: 10px 12px;
+  }
+  .riff-gym #loop,
   .riff-gym #sp {
-    flex-basis: 100%;
+    margin-left: auto;
+  }
+  .riff-gym .bp {
+    margin-left: -14px;
+  }
+  .riff-gym #spd {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+  .riff-gym .tr #spd button {
+    padding: 0 10px;
   }
   .riff-gym #now svg {
     width: 112px;

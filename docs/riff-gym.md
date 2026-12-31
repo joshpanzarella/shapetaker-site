@@ -20,7 +20,7 @@ It was built in a Claude chat in December 2026 and moved here so the rest of the
 | `public/riff-gym/sounds/<voice>/<midi note>.mp3` | Recordings: clean, acoustic, dist, bass, ep |
 | `src/components/riff-gym/recordings.js` | Which of shapetaker's own notes exist. Written by the cutting script, don't edit by hand |
 | `scripts/cut-riff-gym.mjs` | Cuts long recordings into single notes, checks them, and installs them |
-| `scripts/test-riff-gym.mjs` | Browser test (59 checks), in Chromium or Safari's engine |
+| `scripts/test-riff-gym.mjs` | Browser test (60 checks), in Chromium or Safari's engine |
 | `scripts/test-riff-gym-songs.mjs` | The same for the songs and their player (15 checks). Can run at the same time |
 | `public/riff-gym/practice.webp` | The picture on `/projects`: a capture of the A blues scale playing |
 
@@ -74,7 +74,7 @@ If Playwright has no browser yet: `npx playwright install chromium webkit`.
 - Lives under projects, with a banner on `/projects` (December 2026).
 - The app's name, tabs and section headings are lowercase like the site. Lesson, drill and scale titles keep their
   capitals, because chord names need them (Am is not am).
-- Keep it easy to navigate: Start, tempo and what you hear stay visible; everything else goes in the Options drawer.
+- Keep it easy to navigate: Start, loop, tempo and what you hear stay visible; everything else goes in the Options drawer.
   Progress charts only show under "start here" and "drills".
 - The aim: someone who only uses this app should become a fairly decent player. So there is plenty in every section, the
   whole neck gets used, and each level asks for more than the last.
@@ -86,6 +86,7 @@ If Playwright has no browser yet: `npx playwright install chromium webkit`.
   near the same hand position that keeps its ringing strings and stays in the key. Test case: 7x0670, Bm(add9,11).
 - Finger exercises alone get old. Music comes in between: the path mixes licks in with the drills, and the daily workout
   ends on one. Licks are original phrases, tasteful before fast, with space in them.
+- At least ten drills in every section, for guitar and for bass (124 in all).
 - Exercises change every few bars (`J`), and the tab shows the name of each part. Later ones should be a real challenge.
 - **Loop is off by default** and sits next to Start, not in the drawer. The space bar starts and stops.
 - For the playing engine the target is always more features, better sound, and easier to use.
@@ -93,8 +94,10 @@ If Playwright has no browser yet: `npx playwright install chromium webkit`.
   plainly as the first lesson. Jazz has its own stage near the end of both paths.
 - The tuner listens through a microphone or an audio interface, whichever the visitor picks. It never starts by itself, and
   nothing it hears is recorded or sent.
-- **Keep it clean.** Josh has asked for this twice. Only Start and the thing that is chosen get a solid shape; switches are a
+- **Keep it clean.** Josh has asked for this three times. Only Start and the thing that is chosen get a solid shape; switches are a
   lamp and a word; instrument, tuning and left-handed live in one drawer; anything used now and then goes under Options.
+  Above the tab there is one line only: Start and loop on the left, the speed and goal on the right, with air around it. What you
+  hear sits below the neck.
   A new feature should not add a new row to look at if it can replace one.
 - Songs are original, start at full speed so people hear them first, and change speed without stopping. A part of a song that is
   picked loops by itself. A song is only rated when it was played whole, all of it at one speed.

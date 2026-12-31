@@ -196,9 +196,19 @@ const parts = await page.evaluate(() => {
   }
   g.S.o.inst = was;
   g.drills();
-  return { n, bad: bad.slice(0, 12) };
+  // every section of the program is worth opening
+  let few = 99;
+  for (const inst of ["guitar", "bass"]) {
+    g.S.o.inst = inst;
+    g.drills();
+    for (let lv = 0; lv < 6; lv++) few = Math.min(few, g.D.filter((d) => d.lv === lv).length);
+  }
+  g.S.o.inst = was;
+  g.drills();
+  return { n, few, bad: bad.slice(0, 12) };
 });
-check("exercises change as they go", parts.n === 83 && !parts.bad.length, `${parts.n} exercises ${JSON.stringify(parts.bad)}`);
+check("at least ten drills in every section", parts.few >= 10, `${parts.few}`);
+check("exercises change as they go", parts.n === 124 && !parts.bad.length, `${parts.n} exercises ${JSON.stringify(parts.bad)}`);
 // tab reading: bends, releases, vibrato, slides, palm mutes
 const tab = await page.evaluate(() => {
   const g = window.__riffGym;
@@ -475,7 +485,7 @@ check("your goals are in the file too", goals === "88,200", goals);
 const back = await page.evaluate(() => ({ steps: document.querySelector("#pcnt").textContent, b: window.__riffGym.S.m.zz.b, y: Object.keys(window.__riffGym.S.y), img: document.querySelectorAll(".riff-gym img").length }));
 check("progress goes to a file and comes back", back.steps === before && back.steps.startsWith("4 of") && back.b === 2 && !back.y.includes("soon") && !back.img, `${back.steps}; ${await text("#sv")}`);
 await page.click("[data-m=prog]");
-check("drills", (await page.locator("#prog [data-d]").count()) === 55);
+check("drills", (await page.locator("#prog [data-d]").count()) === 64);
 
 // choosing a lesson, a drill or a lick puts the practice panel right below the site's header
 const landed = [];

@@ -156,14 +156,6 @@ export const markup = `
           </span>
         </div>
       </div>
-      <div class="row hear" role="group" aria-label="What you hear">
-        <span class="lab">Hear</span>
-        <button type="button" class="tg" data-o="gtr">The notes</button>
-        <button type="button" class="tg" data-o="oth">Other guitar</button>
-        <button type="button" class="tg" data-o="bk">Backing band</button>
-        <button type="button" class="tg" data-o="click">Click</button>
-        <button type="button" class="tg" data-o="turn">Take turns</button>
-      </div>
       <div id="rate" hidden>
         <b id="rq"></b>
         <div class="row">
@@ -208,6 +200,14 @@ export const markup = `
           Open
         </span>
         <span id="legp" hidden>Under the tab: i is index, m is middle</span>
+      </div>
+      <div class="row hear" role="group" aria-label="What you hear">
+        <span class="lab">Hear</span>
+        <button type="button" class="tg" data-o="gtr">The notes</button>
+        <button type="button" class="tg" data-o="oth">Other guitar</button>
+        <button type="button" class="tg" data-o="bk">Backing band</button>
+        <button type="button" class="tg" data-o="click">Click</button>
+        <button type="button" class="tg" data-o="turn">Take turns</button>
       </div>
       <details id="opts">
         <summary>Options</summary>
